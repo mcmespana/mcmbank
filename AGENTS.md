@@ -17,14 +17,14 @@ Este documento reúne las normas de trabajo para todo el repositorio. Si editas 
 - Desarrollo local: `pnpm dev` (Next.js en `http://localhost:3000`).
 - Build de producción: `pnpm build`.
 - Servir la build: `pnpm start`.
-- Linter: `pnpm lint`.
+- Linter: `pnpm lint` (oxlint, `.oxlintrc.json`).
 
 ## ✨ Estilo de código
 - TypeScript estricto, componentes de React como funciones.
 - Nombres de archivo en kebab-case (`amount-display.tsx`), componentes exportados en PascalCase y variables/funciones en camelCase.
 - Usa Tailwind CSS y utilidades como `cn(...)` de `@/lib/utils` para combinar clases.
 - Prefiere imports absolutos con `@/` en lugar de rutas relativas profundas.
-- Respeta el formateo por defecto de ESLint/Next (indentación de 2 espacios).
+- Indentación de 2 espacios.
 
 ## 🧪 Testing
 - Todavía no hay runner configurado. Si agregas tests, usa React Testing Library + Vitest.

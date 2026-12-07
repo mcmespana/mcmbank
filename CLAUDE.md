@@ -18,8 +18,8 @@ pnpm start            # Serve production build
 
 ### Code Quality
 ```bash
-pnpm lint             # Run ESLint in check mode
-pnpm lint:fix         # Run ESLint with auto-fix
+pnpm lint             # oxlint (.oxlintrc.json; sustituye a ESLint desde el 07/12/2026)
+pnpm lint:fix         # oxlint con autofix
 ```
 
 ### Node Version
@@ -687,11 +687,13 @@ Docs: `docs/manual/21.-api-externa-solo-pros.md`,
 - File naming: kebab-case (`transaction-table.tsx`)
 - Components: PascalCase exports, functional components
 - Variables/functions: camelCase
-- 2-space indentation (ESLint configured)
-- ESLint 9 flat config (`eslint.config.js`): extends `next/core-web-vitals` and `next/typescript`
-  - `@typescript-eslint/no-explicit-any`: off
-  - `@typescript-eslint/no-unused-vars`: warn
-  - Ignored paths: `.next/`, `node_modules/`, `scripts/`, `*.min.js`
+- 2-space indentation
+- Linter: **oxlint** (`.oxlintrc.json`), traducción de la config de ESLint que había (`eslint-config-next` + reglas propias):
+  - plugins `react` (incluye las reglas de hooks y del React Compiler), `nextjs`, `typescript`, `jsx-a11y`, `import`, `oxc`
+  - `typescript/no-explicit-any`: off; `no-unused-vars`: warn (se ignora lo que empieza por `_`)
+  - Las reglas del React Compiler (`set-state-in-effect`, `refs`, `purity`…) van en warn: oxlint las aplica más a fondo que el plugin de ESLint y saca casos que antes no salían
+  - Los comentarios `eslint-disable` siguen valiendo (oxlint los entiende)
+  - Ignora `.next/`, `scripts/`, `*.min.js`
 - No test runner configured yet (use React Testing Library + Vitest if adding tests)
 
 ## Configuration Notes

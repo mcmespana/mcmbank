@@ -240,7 +240,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
         selectedContacto={contactoId}
         onContactoChange={setContactoId}
         isPending={isPending}
-        hint="Sin filtro se muestra todo el periodo. Elige una actividad o un contacto para cuadrarlo."
+        hint="Sin filtro, todo el periodo. Elige actividad o contacto para cuadrarlo."
       />
 
       {error ? (
@@ -352,7 +352,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                 <CardTitle className="flex items-center gap-2 text-base">
                   <ListOrdered className="h-4 w-4" aria-hidden />
                   Movimientos{hasFilter ? " de la selección" : ""}
-                  <span className="ml-1 text-sm font-normal text-muted-foreground">
+                  <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">
                     ({movimientos.length.toLocaleString("es-ES")})
                   </span>
                 </CardTitle>
@@ -426,8 +426,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
               </Table>
               {movimientos.length > MOVEMENTS_PREVIEW_LIMIT && (
                 <p className="mt-3 text-center text-xs text-muted-foreground">
-                  Mostrando los {MOVEMENTS_PREVIEW_LIMIT} más recientes de {movimientos.length.toLocaleString("es-ES")}. Usa &quot;Ver en
-                  transacciones&quot; para el listado completo.
+                  Los {MOVEMENTS_PREVIEW_LIMIT} más recientes de {movimientos.length.toLocaleString("es-ES")}.
                 </p>
               )}
             </CardContent>

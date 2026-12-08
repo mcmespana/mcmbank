@@ -101,8 +101,8 @@ export function ConsentAlertBanner() {
               )}
             >
               {hayCaducados
-                ? "Una o más cuentas han dejado de sincronizar automáticamente. Renueva el consentimiento para reanudar la importación de movimientos."
-                : "El consentimiento de banca abierta caduca pronto. Renuévalo para que la sincronización diaria no se interrumpa."}
+                ? "Hay cuentas que ya no se sincronizan. Renueva el consentimiento para volver a importar movimientos."
+                : "El consentimiento de banca abierta caduca pronto. Renuévalo para no cortar la sincronización diaria."}
             </p>
           </div>
 

@@ -32,7 +32,7 @@ interface Props {
 export function TimeframeFilter({ value, onChange }: Props) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-auto min-w-[200px]">
+      <SelectTrigger className="w-auto min-w-[200px]" aria-label="Periodo">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

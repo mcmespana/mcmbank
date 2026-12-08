@@ -1,6 +1,6 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { useMonthlyTrendData } from "@/hooks/use-monthly-trend-data"
 import { memo, useMemo } from "react"
 import { parse, format } from "date-fns"
@@ -42,11 +42,10 @@ export const MonthlyTrend = memo(function MonthlyTrend({ from, to }: Props) {
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Tendencia mensual</h2>
+      {/* Sin subtítulo dentro de la tarjeta: "Lo que entra y lo que sale cada
+          mes" repetía el h2, y la leyenda ya dice qué es cada cosa. */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Lo que entra y lo que sale cada mes</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           {error ? (
             <ErrorMessage message={`No hemos podido cargar la tendencia: ${error}`} />
           ) : loading ? (

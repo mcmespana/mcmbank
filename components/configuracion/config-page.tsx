@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { type ReactNode, useEffect, useMemo, useState } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { supabase } from "@/lib/supabase/client"
 import { toast } from "sonner"
 import { describirError } from "@/lib/utils/describir-error"
+import { cn } from "@/lib/utils"
 import type { Delegacion } from "@/lib/types/database"
 import { useIsAdminState } from "@/hooks/use-is-admin"
 import { PlantillaMemoriaSection } from "@/components/configuracion/plantilla-memoria-section"
@@ -15,8 +16,101 @@ import { EnableBankingHealthSection } from "@/components/configuracion/enable-ba
 import { ConexionesMcpSection } from "@/components/configuracion/conexiones-mcp-section"
 import { PageSkeleton } from "@/components/ui/page-skeleton"
 import { ConfirmButton } from "@/components/ui/confirm-button"
-import { Pencil } from "lucide-react"
+import { PageHeader } from "@/components/ui/page-header"
+import { Loader2, Pencil } from "lucide-react"
 import { useSubmitGuard } from "@/hooks/use-submit-guard"
+
+/** Lee el cuerpo de una respuesta sin reventar si no es JSON (un 502 de Vercel trae HTML). */
+async function leerRespuesta(res: Response): Promise<{ json: any; texto: string }> {
+  const texto = await res.text()
+  try {
+    return { json: texto ? JSON.parse(texto) : {}, texto }
+  } catch {
+    return { json: {}, texto }
+  }
+}
+
+/** El error que trae una respuesta fallida, o el código HTTP si no trae nada legible. */
+function errorDeRespuesta(json: any, texto: string, res: Response): string {
+  if (typeof json?.error === "string" && json.error.trim()) return json.error
+  const plano = texto.trim()
+  if (plano && !plano.startsWith("<")) return plano.slice(0, 200)
+  return `HTTP ${res.status}`
+}
+
+const formatoEntero = new Intl.NumberFormat("es-ES")
+
+type Membresia = { delegacion_id: string; rol: string }
+
+/**
+ * Lista de delegaciones con su rol, compartida por "Nuevo usuario" y "Editar
+ * usuario" (antes era el mismo bloque copiado dos veces).
+ */
+function MembresiasEditor({
+  delegaciones,
+  roles,
+  memberships,
+  onChange,
+}: {
+  delegaciones: DelegacionWithCount[]
+  roles: { value: string; label: string }[]
+  memberships: Membresia[]
+  onChange: (actualizar: (prev: Membresia[]) => Membresia[]) => void
+}) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">Delegaciones</legend>
+      <div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-border rounded-md border">
+        {delegaciones.length === 0 ? (
+          <p className="px-3 py-3 text-sm text-muted-foreground">No hay delegaciones cargadas.</p>
+        ) : (
+          delegaciones.map((d) => {
+            const current = memberships.find((m) => m.delegacion_id === d.id)
+            const checked = !!current
+            const idRol = `rol-${d.id}`
+            return (
+              <div key={d.id} className="flex min-h-11 items-center justify-between gap-3 px-3 py-1.5">
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 shrink-0 accent-primary"
+                    checked={checked}
+                    onChange={(e) => {
+                      const marcar = e.target.checked
+                      onChange((prev) => {
+                        const exists = prev.some((m) => m.delegacion_id === d.id)
+                        if (marcar) return exists ? prev : [...prev, { delegacion_id: d.id, rol: "tesorero" }]
+                        return prev.filter((m) => m.delegacion_id !== d.id)
+                      })
+                    }}
+                  />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{d.nombre}</span>
+                </label>
+                {checked && (
+                  <select
+                    id={idRol}
+                    aria-label={`Rol en ${d.nombre}`}
+                    // 16 px en móvil para que iOS no haga zoom al tocarlo.
+                    className="h-8 shrink-0 rounded-md border border-input bg-background px-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-7 md:text-sm"
+                    value={current?.rol || "tesorero"}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      onChange((prev) => prev.map((m) => (m.delegacion_id === d.id ? { ...m, rol: value } : m)))
+                    }}
+                  >
+                    {roles.map((r) => (
+                      <option key={r.value} value={r.value}>{r.label}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )
+          })
+        )}
+      </div>
+    </fieldset>
+  )
+}
 
 interface DelegacionWithCount extends Delegacion {
   movimientos?: number
@@ -48,6 +142,12 @@ export function ConfigPage() {
   const [editingUser, setEditingUser] = useState<UserData | null>(null)
   const [creatingUserOpen, setCreatingUserOpen] = useState(false)
   const [creatingDelegacionOpen, setCreatingDelegacionOpen] = useState(false)
+  // Sin estos dos, la tabla vacía de la primera carga se leía como "no hay
+  // ninguno" y un fallo de la API de usuarios no se veía nunca (se tragaba y
+  // dejaba la lista en blanco).
+  const [cargandoDatos, setCargandoDatos] = useState(true)
+  const [errorUsuarios, setErrorUsuarios] = useState<string | null>(null)
+  const [errorDelegaciones, setErrorDelegaciones] = useState<string | null>(null)
   const [userForm, setUserForm] = useState({
     email: "",
     name: "",
@@ -60,7 +160,12 @@ export function ConfigPage() {
 
   // Helpers to load data
   const loadDelegaciones = async () => {
-    const { data } = await (supabase as any).from("delegacion").select("id,codigo,nombre,organizacion_id")
+    const { data, error } = await (supabase as any).from("delegacion").select("id,codigo,nombre,organizacion_id")
+    if (error) {
+      setErrorDelegaciones(describirError(error, "No se han podido cargar las delegaciones"))
+      return
+    }
+    setErrorDelegaciones(null)
     const withCounts: DelegacionWithCount[] = await Promise.all(
       (data || []).map(async (d: any) => {
         const { count } = await (supabase as any)
@@ -79,14 +184,13 @@ export function ConfigPage() {
   const loadUsers = async () => {
     try {
       const res = await fetch("/api/admin/users")
-      const text = await res.text()
-      // Try to parse JSON if content looks like JSON
-      const json = text ? JSON.parse(text) : { users: [] }
+      const { json, texto } = await leerRespuesta(res)
       if (!res.ok) {
-        console.error("/api/admin/users error:", json?.error || text)
-        setUsers([])
+        console.error("/api/admin/users error:", json?.error || texto)
+        setErrorUsuarios(`No se han podido cargar los usuarios: ${errorDeRespuesta(json, texto, res)}`)
         return
       }
+      setErrorUsuarios(null)
       const users = Array.isArray(json.users) ? json.users : []
       const normalizedUsers: UserData[] = users.map((user: any) => ({
         id: user.id,
@@ -102,7 +206,7 @@ export function ConfigPage() {
       setUsers(sortedUsers)
     } catch (err) {
       console.error("Error cargando usuarios:", err)
-      setUsers([])
+      setErrorUsuarios(describirError(err, "No se han podido cargar los usuarios"))
     }
   }
 
@@ -112,17 +216,16 @@ export function ConfigPage() {
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (isAdmin) {
-      loadDelegaciones()
-      loadUsers()
+      Promise.all([loadDelegaciones(), loadUsers()]).finally(() => setCargandoDatos(false))
     }
   }, [isAdmin])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const roles = useMemo(
     () => [
-      { value: "gestor_central", label: "Gestor Central" },
+      { value: "gestor_central", label: "Gestor central" },
       { value: "tesorero", label: "Tesorería" },
-      { value: "solo_lectura", label: "Solo Lectura" },
+      { value: "solo_lectura", label: "Solo lectura" },
     ],
     [],
   )
@@ -135,11 +238,32 @@ export function ConfigPage() {
   }
 
   if (!isAdmin) {
-    return <p className="text-center text-muted-foreground">Acceso restringido</p>
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Configuración" />
+        <p className="text-sm text-muted-foreground">Solo la oficina técnica puede ver esta pantalla.</p>
+      </div>
+    )
   }
+
+  // Fila de estado dentro de una tabla: carga, error con reintento o vacío.
+  const filaEstado = (columnas: number, contenido: ReactNode) => (
+    <TableRow className="hover:bg-transparent">
+      <TableCell colSpan={columnas} className="py-6 text-center text-sm text-muted-foreground">
+        {contenido}
+      </TableCell>
+    </TableRow>
+  )
+  const cargandoFila = (
+    <span role="status" className="inline-flex items-center gap-2">
+      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+      Cargando…
+    </span>
+  )
 
   return (
     <div className="space-y-10">
+      <PageHeader title="Configuración" />
       <PlantillaMemoriaSection />
       <EnableBankingHealthSection />
       <ConexionesMcpSection />
@@ -147,7 +271,7 @@ export function ConfigPage() {
       {/* Delegaciones Section */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold">Delegaciones</h2>
+          <h2 className="text-lg font-semibold">Delegaciones</h2>
           <Button size="sm" onClick={() => setCreatingDelegacionOpen(true)}>Nueva delegación</Button>
         </div>
         <Table>
@@ -159,17 +283,34 @@ export function ConfigPage() {
                   columnas y es el dato menos útil de la fila para uso diario;
                   sigue disponible en desktop. */}
               <TableHead className="hidden md:table-cell">UUID</TableHead>
-              <TableHead>Movimientos</TableHead>
+              <TableHead className="text-right">Movimientos</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
+            {errorDelegaciones
+              ? filaEstado(
+                  5,
+                  <span role="alert" className="select-text text-destructive">
+                    {errorDelegaciones}{" "}
+                    <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void loadDelegaciones()}>
+                      Reintentar
+                    </Button>
+                  </span>,
+                )
+              : cargandoDatos && delegaciones.length === 0
+                ? filaEstado(5, cargandoFila)
+                : delegaciones.length === 0
+                  ? filaEstado(5, "Todavía no hay delegaciones.")
+                  : null}
             {delegaciones.map((d) => (
               <TableRow key={d.id}>
-                <TableCell>{d.nombre}</TableCell>
-                <TableCell>{d.codigo || "-"}</TableCell>
+                <TableCell className="[overflow-wrap:anywhere]">{d.nombre}</TableCell>
+                <TableCell className={cn("font-mono text-xs", !d.codigo && "text-muted-foreground")}>
+                  {d.codigo || "Sin código"}
+                </TableCell>
                 <TableCell className="hidden md:table-cell font-mono text-xs">{d.id}</TableCell>
-                <TableCell>{d.movimientos || 0}</TableCell>
+                <TableCell className="text-right tabular-nums">{formatoEntero.format(d.movimientos || 0)}</TableCell>
                 <TableCell className="text-right">
                   {/* En móvil solo el icono: con el texto, la columna de
                       acciones no cabía en la vista inicial de la tabla y no
@@ -194,7 +335,7 @@ export function ConfigPage() {
       {/* Usuarios Section */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold">Usuarios</h2>
+          <h2 className="text-lg font-semibold">Usuarios</h2>
           <Button size="sm" onClick={() => {
             setCreatingUserOpen(true)
             setUserForm({ email: "", name: "", password: "", memberships: [] })
@@ -205,13 +346,28 @@ export function ConfigPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Mail</TableHead>
+              <TableHead>Correo</TableHead>
               <TableHead>Rol</TableHead>
               <TableHead>Delegaciones</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
+            {errorUsuarios
+              ? filaEstado(
+                  4,
+                  <span role="alert" className="select-text text-destructive">
+                    {errorUsuarios}{" "}
+                    <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void loadUsers()}>
+                      Reintentar
+                    </Button>
+                  </span>,
+                )
+              : cargandoDatos && users.length === 0
+                ? filaEstado(4, cargandoFila)
+                : users.length === 0
+                  ? filaEstado(4, "Todavía no hay usuarios.")
+                  : null}
             {users.map((u) => {
               const uniqueRoles = new Set(u.membresias.map((m) => m.rol))
               const baseRole = uniqueRoles.size === 1 ? (u.membresias[0]?.rol || "-") : "múltiples"
@@ -229,7 +385,7 @@ export function ConfigPage() {
                       forzaba scroll horizontal en móvil. title conserva la
                       lista completa al mantener pulsado/hacer hover. */}
                   <TableCell className="hidden sm:table-cell max-w-[160px] truncate" title={delegs}>{delegs}</TableCell>
-                  <TableCell className="text-right space-x-2">
+                  <TableCell className="text-right whitespace-nowrap space-x-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -261,9 +417,15 @@ export function ConfigPage() {
                       busyLabel="Eliminando…"
                       className="px-2 sm:px-3"
                       onConfirm={async () => {
-                        const res = await fetch(`/api/admin/users/${u.id}`, { method: "DELETE" })
-                        if (!res.ok) {
-                          toast.error("No se ha podido eliminar el usuario")
+                        try {
+                          const res = await fetch(`/api/admin/users/${u.id}`, { method: "DELETE" })
+                          if (!res.ok) {
+                            const { json, texto } = await leerRespuesta(res)
+                            toast.error(`No se ha podido eliminar el usuario: ${errorDeRespuesta(json, texto, res)}`)
+                            return
+                          }
+                        } catch (err) {
+                          toast.error(describirError(err, "No se ha podido eliminar el usuario"))
                           return
                         }
                         setUsers((prev) => prev.filter((x) => x.id !== u.id))
@@ -292,10 +454,17 @@ export function ConfigPage() {
                 const formData = new FormData(e.currentTarget)
                 const nombre = formData.get("nombre") as string
                 const codigo = formData.get("codigo") as string
-                await (supabase as any)
+                // Antes no se miraba el error: si la base de datos lo
+                // rechazaba, la tabla enseñaba el cambio como guardado.
+                const { error } = await (supabase as any)
                   .from("delegacion")
                   .update({ nombre, codigo })
                   .eq("id", editingDelegacion.id)
+                if (error) {
+                  toast.error(describirError(error, "No se ha podido guardar la delegación"))
+                  return
+                }
+                toast.success("Delegación guardada")
                 setDelegaciones((prev) =>
                   prev.map((d) =>
                     d.id === editingDelegacion.id ? { ...d, nombre, codigo } : d
@@ -305,19 +474,22 @@ export function ConfigPage() {
               })}
             >
               <div className="space-y-2">
-                <label className="text-sm font-medium">UUID</label>
-                <Input value={editingDelegacion.id} disabled className="font-mono text-xs" />
+                <label htmlFor="deleg-editar-uuid" className="text-sm font-medium">UUID</label>
+                <Input id="deleg-editar-uuid" value={editingDelegacion.id} readOnly className="font-mono text-xs text-muted-foreground" />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Nombre</label>
-                <Input name="nombre" defaultValue={editingDelegacion.nombre} required />
+                <label htmlFor="deleg-editar-nombre" className="text-sm font-medium">Nombre</label>
+                <Input id="deleg-editar-nombre" name="nombre" defaultValue={editingDelegacion.nombre} required />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Código</label>
-                <Input name="codigo" defaultValue={editingDelegacion.codigo || ""} />
+                <label htmlFor="deleg-editar-codigo" className="text-sm font-medium">Código</label>
+                <Input id="deleg-editar-codigo" name="codigo" defaultValue={editingDelegacion.codigo || ""} />
               </div>
               <div className="pt-4 flex justify-end">
-                <Button type="submit" disabled={enviando}>{enviando ? "Guardando…" : "Guardar"}</Button>
+                <Button type="submit" disabled={enviando} aria-busy={enviando}>
+                  {enviando && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
+                  {enviando ? "Guardando…" : "Guardar cambios"}
+                </Button>
               </div>
             </form>
           )}
@@ -349,20 +521,24 @@ export function ConfigPage() {
                 toast.error(describirError(error, "No se ha podido crear la delegación"))
                 return
               }
+              toast.success("Delegación creada")
               await loadDelegaciones()
               setCreatingDelegacionOpen(false)
             })}
           >
             <div className="space-y-2">
-              <label className="text-sm font-medium">Nombre</label>
-              <Input name="nombre" required />
+              <label htmlFor="deleg-nueva-nombre" className="text-sm font-medium">Nombre</label>
+              <Input id="deleg-nueva-nombre" name="nombre" required />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Código</label>
-              <Input name="codigo" />
+              <label htmlFor="deleg-nueva-codigo" className="text-sm font-medium">Código</label>
+              <Input id="deleg-nueva-codigo" name="codigo" />
             </div>
             <div className="pt-4 flex justify-end">
-              <Button type="submit" disabled={enviando}>{enviando ? "Creando…" : "Crear"}</Button>
+              <Button type="submit" disabled={enviando} aria-busy={enviando}>
+                {enviando && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
+                {enviando ? "Creando…" : "Crear delegación"}
+              </Button>
             </div>
           </form>
         </SheetContent>
@@ -379,109 +555,65 @@ export function ConfigPage() {
               className="space-y-4 py-4"
               onSubmit={guardarEnvio(async (e) => {
                 e.preventDefault()
-                await fetch(`/api/admin/users/${editingUser.id}`, {
-                  method: "PUT",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    password: userForm.password || undefined,
-                    name: userForm.name || undefined,
-                    memberships: userForm.memberships,
-                  }),
-                })
-                  .then(async (res) => {
-                    const text = await res.text()
-                    const json = text ? JSON.parse(text) : {}
-                    if (!res.ok) {
-                      console.error('PUT /api/admin/users/:id error:', json?.error || text)
-                      toast.error(json?.error || 'No se pudo guardar el usuario')
-                      return
-                    }
-                    toast.success('Usuario actualizado')
-                    await loadUsers()
-                    setEditingUser(null)
+                try {
+                  const res = await fetch(`/api/admin/users/${editingUser.id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      password: userForm.password || undefined,
+                      name: userForm.name || undefined,
+                      memberships: userForm.memberships,
+                    }),
                   })
+                  const { json, texto } = await leerRespuesta(res)
+                  if (!res.ok) {
+                    console.error("PUT /api/admin/users/:id error:", json?.error || texto)
+                    toast.error(`No se ha podido guardar el usuario: ${errorDeRespuesta(json, texto, res)}`)
+                    return
+                  }
+                  toast.success("Usuario actualizado")
+                  await loadUsers()
+                  setEditingUser(null)
+                } catch (err) {
+                  toast.error(describirError(err, "No se ha podido guardar el usuario"))
+                }
               })}
             >
               <div className="space-y-2">
-                <label className="text-sm font-medium">Mail</label>
-                <Input value={editingUser.email} disabled />
+                <label htmlFor="usuario-editar-correo" className="text-sm font-medium">Correo</label>
+                <Input id="usuario-editar-correo" value={editingUser.email ?? ""} readOnly className="text-muted-foreground" />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Nombre</label>
+                <label htmlFor="usuario-editar-nombre" className="text-sm font-medium">Nombre</label>
                 <Input
+                  id="usuario-editar-nombre"
+                  autoComplete="off"
                   value={userForm.name}
                   onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder="Nombre completo"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Contraseña (opcional)</label>
+                <label htmlFor="usuario-editar-clave" className="text-sm font-medium">Contraseña nueva (opcional)</label>
                 <Input
+                  id="usuario-editar-clave"
                   type="password"
+                  autoComplete="new-password"
                   value={userForm.password}
                   onChange={(e) => setUserForm((f) => ({ ...f, password: e.target.value }))}
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Delegaciones</label>
-                <div className="max-h-64 overflow-y-auto space-y-3 p-3 border rounded-md">
-                  {delegaciones.map((d) => {
-                    const current = userForm.memberships.find((m) => m.delegacion_id === d.id)
-                    const checked = !!current
-                    return (
-                      <div key={d.id} className="flex items-center justify-between gap-2">
-                        <label className="flex items-center gap-2 text-sm">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={(e) => {
-                              setUserForm((f) => {
-                                const exists = f.memberships.find((m) => m.delegacion_id === d.id)
-                                if (e.target.checked) {
-                                  if (!exists) {
-                                    return {
-                                      ...f,
-                                      memberships: [
-                                        ...f.memberships,
-                                        { delegacion_id: d.id, rol: "tesorero" },
-                                      ],
-                                    }
-                                  }
-                                  return f
-                                }
-                                return {
-                                  ...f,
-                                  memberships: f.memberships.filter((m) => m.delegacion_id !== d.id),
-                                }
-                              })
-                            }}
-                          />
-                          <span>{d.nombre}</span>
-                        </label>
-                        {checked && (
-                          <select
-                            className="border rounded px-2 py-1 text-sm"
-                            value={current?.rol || "tesorero"}
-                            onChange={(e) => {
-                              const value = e.target.value
-                              setUserForm((f) => ({
-                                ...f,
-                                memberships: f.memberships.map((m) => (m.delegacion_id === d.id ? { ...m, rol: value } : m)),
-                              }))
-                            }}
-                          >
-                            {roles.map((r) => (
-                              <option key={r.value} value={r.value}>{r.label}</option>
-                            ))}
-                          </select>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
+              <MembresiasEditor
+                delegaciones={delegaciones}
+                roles={roles}
+                memberships={userForm.memberships}
+                onChange={(actualizar) => setUserForm((f) => ({ ...f, memberships: actualizar(f.memberships) }))}
+              />
               <div className="pt-4 flex justify-end">
-                <Button type="submit" disabled={enviando}>{enviando ? "Guardando…" : "Guardar"}</Button>
+                <Button type="submit" disabled={enviando} aria-busy={enviando}>
+                  {enviando && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
+                  {enviando ? "Guardando…" : "Guardar cambios"}
+                </Button>
               </div>
             </form>
           )}
@@ -499,34 +631,39 @@ export function ConfigPage() {
             onSubmit={guardarEnvio(async (e) => {
               e.preventDefault()
               if (!userForm.email || !userForm.password) return
-              await fetch(`/api/admin/users`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  email: userForm.email,
-                  password: userForm.password,
-                  name: userForm.name || undefined,
-                  memberships: userForm.memberships,
-                }),
-              })
-                .then(async (res) => {
-                  const text = await res.text()
-                  const json = text ? JSON.parse(text) : {}
-                  if (!res.ok) {
-                    console.error('POST /api/admin/users error:', json?.error || text)
-                    toast.error(json?.error || 'No se pudo crear el usuario')
-                    return
-                  }
-                  toast.success('Usuario creado')
-                  await loadUsers()
-                  setCreatingUserOpen(false)
-                  setUserForm({ email: "", name: "", password: "", memberships: [] })
+              try {
+                const res = await fetch(`/api/admin/users`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    email: userForm.email,
+                    password: userForm.password,
+                    name: userForm.name || undefined,
+                    memberships: userForm.memberships,
+                  }),
                 })
+                const { json, texto } = await leerRespuesta(res)
+                if (!res.ok) {
+                  console.error("POST /api/admin/users error:", json?.error || texto)
+                  toast.error(`No se ha podido crear el usuario: ${errorDeRespuesta(json, texto, res)}`)
+                  return
+                }
+                toast.success("Usuario creado")
+                await loadUsers()
+                setCreatingUserOpen(false)
+                setUserForm({ email: "", name: "", password: "", memberships: [] })
+              } catch (err) {
+                toast.error(describirError(err, "No se ha podido crear el usuario"))
+              }
             })}
           >
             <div className="space-y-2">
-              <label className="text-sm font-medium">Mail</label>
+              <label htmlFor="usuario-nuevo-correo" className="text-sm font-medium">Correo</label>
               <Input
+                id="usuario-nuevo-correo"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={userForm.email}
                 onChange={(e) => setUserForm((f) => ({ ...f, email: e.target.value }))}
                 type="email"
@@ -534,82 +671,37 @@ export function ConfigPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Nombre</label>
+              <label htmlFor="usuario-nuevo-nombre" className="text-sm font-medium">Nombre</label>
               <Input
+                id="usuario-nuevo-nombre"
+                autoComplete="off"
                 value={userForm.name}
                 onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="Nombre completo"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Contraseña</label>
+              <label htmlFor="usuario-nuevo-clave" className="text-sm font-medium">Contraseña</label>
               <Input
+                id="usuario-nuevo-clave"
                 type="password"
+                autoComplete="new-password"
                 value={userForm.password}
                 onChange={(e) => setUserForm((f) => ({ ...f, password: e.target.value }))}
                 required
               />
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Delegaciones</label>
-              <div className="max-h-64 overflow-y-auto space-y-3 p-3 border rounded-md">
-                {delegaciones.map((d) => {
-                  const current = userForm.memberships.find((m) => m.delegacion_id === d.id)
-                  const checked = !!current
-                  return (
-                    <div key={d.id} className="flex items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => {
-                            setUserForm((f) => {
-                              const exists = f.memberships.find((m) => m.delegacion_id === d.id)
-                              if (e.target.checked) {
-                                if (!exists) {
-                                  return {
-                                    ...f,
-                                    memberships: [
-                                      ...f.memberships,
-                                      { delegacion_id: d.id, rol: "tesorero" },
-                                    ],
-                                  }
-                                }
-                                return f
-                              }
-                              return {
-                                ...f,
-                                memberships: f.memberships.filter((m) => m.delegacion_id !== d.id),
-                              }
-                            })
-                          }}
-                        />
-                        <span>{d.nombre}</span>
-                      </label>
-                      {checked && (
-                        <select
-                          className="border rounded px-2 py-1 text-sm"
-                          value={current?.rol || "tesorero"}
-                          onChange={(e) => {
-                            const value = e.target.value
-                            setUserForm((f) => ({
-                              ...f,
-                              memberships: f.memberships.map((m) => (m.delegacion_id === d.id ? { ...m, rol: value } : m)),
-                            }))
-                          }}
-                        >
-                          {roles.map((r) => (
-                            <option key={r.value} value={r.value}>{r.label}</option>
-                          ))}
-                        </select>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+            <MembresiasEditor
+              delegaciones={delegaciones}
+              roles={roles}
+              memberships={userForm.memberships}
+              onChange={(actualizar) => setUserForm((f) => ({ ...f, memberships: actualizar(f.memberships) }))}
+            />
             <div className="pt-4 flex justify-end">
-              <Button type="submit" disabled={enviando}>{enviando ? "Creando…" : "Crear"}</Button>
+              <Button type="submit" disabled={enviando} aria-busy={enviando}>
+                {enviando && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
+                {enviando ? "Creando…" : "Crear usuario"}
+              </Button>
             </div>
           </form>
         </SheetContent>

@@ -120,7 +120,7 @@ export function FlujoChart({
       {/* Toda gráfica lleva su tabla (design.md §3.7 y §3.9): el tooltip solo
           llega con ratón, y un lector de pantalla no ve las barras. */}
       <details className="group text-sm">
-        <summary className="cursor-pointer select-none rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+        <summary className="toque w-fit cursor-pointer select-none rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           Ver datos
         </summary>
         <div className="mt-2 overflow-x-auto">

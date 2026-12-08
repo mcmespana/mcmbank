@@ -2,7 +2,7 @@
 
 import { memo, useState } from "react"
 import Link from "next/link"
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -37,19 +37,9 @@ export const RecentTransactions = memo(function RecentTransactions({ limit = 5 }
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-        <CardTitle className="text-xl font-semibold flex items-center gap-2">
-          <Calendar className="h-5 w-5" aria-hidden />
-          Últimas transacciones
-        </CardTitle>
-        <Button variant="ghost" asChild size="sm" className="h-auto p-2 hover:bg-primary/10">
-          <Link href="/transacciones" className="flex items-center gap-1">
-            Ver todas
-            <ArrowUpRight className="h-3 w-3" aria-hidden />
-          </Link>
-        </Button>
-      </CardHeader>
-      <CardContent>
+      {/* Sin cabecera propia: "Últimas transacciones" repetía el h2 "Actividad
+          reciente" que va justo encima. El enlace a la lista, al pie. */}
+      <CardContent className="space-y-3 pt-6">
         {error ? (
           <ErrorMessage message={`No hemos podido cargar los movimientos: ${error}`} />
         ) : esperando && latest.length === 0 ? (
@@ -139,6 +129,14 @@ export const RecentTransactions = memo(function RecentTransactions({ limit = 5 }
             ))}
           </ul>
         )}
+        <div className="flex justify-end">
+          <Button variant="ghost" asChild size="sm" className="gap-1">
+            <Link href="/transacciones">
+              Ver todas
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   )

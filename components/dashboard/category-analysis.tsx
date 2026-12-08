@@ -628,7 +628,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
         selectedContacto={contactoId}
         onContactoChange={setContactoId}
         isPending={isPending}
-        hint="Sin filtro se analiza todo el periodo. Elige una actividad o un contacto para acotarlo."
+        hint="Sin filtro, todo el periodo. Elige actividad o contacto para acotarlo."
       />
 
       {error ? (
@@ -704,11 +704,9 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                     <Scale className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                     Balance
                   </p>
-                  {/* whitespace-nowrap evita el salto a dos líneas, pero un
-                      text-2xl fijo seguía desbordando la propia tarjeta en anchos
-                      intermedios (tablet / portátil pequeño, grid de 3 columnas
-                      apretado) — el texto no tiene adónde encogerse con nowrap. El
-                      tamaño grande queda reservado a partir de lg (pantallas anchas). */}
+                  {/* Sin whitespace-nowrap: en tres columnas apretadas un importe de
+                      siete cifras se salía de la tarjeta; así, como mucho, el "€"
+                      baja de línea. El tamaño grande, solo desde lg. */}
                   <p
                     className={cn(
                       "text-lg font-bold tabular-nums lg:text-2xl",
@@ -749,7 +747,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Tags className="h-4 w-4" aria-hidden />
                     Detalle por categoría
-                    <span className="ml-1 text-sm font-normal text-muted-foreground">
+                    <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">
                       ({summary.length} categoría{summary.length !== 1 ? "s" : ""})
                     </span>
                   </CardTitle>
@@ -757,7 +755,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                     <Button
                       variant={grouped ? "ghost" : "secondary"}
                       size="sm"
-                      className="h-7 gap-1.5 px-2.5 text-xs"
+                      className="toque h-7 gap-1.5 px-2.5 text-xs"
                       onClick={() => setGrouped(false)}
                       aria-pressed={!grouped}
                     >
@@ -767,7 +765,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                     <Button
                       variant={grouped ? "secondary" : "ghost"}
                       size="sm"
-                      className="h-7 gap-1.5 px-2.5 text-xs"
+                      className="toque h-7 gap-1.5 px-2.5 text-xs"
                       onClick={() => setGrouped(true)}
                       aria-pressed={grouped}
                     >

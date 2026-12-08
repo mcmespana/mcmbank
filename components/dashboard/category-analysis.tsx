@@ -670,12 +670,14 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
           {/* KPIs del periodo */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="shrink-0 rounded-full bg-green-100 p-2 dark:bg-green-900/40">
-                  <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" aria-hidden />
-                </div>
+              <CardContent className="space-y-1 p-4">
+                {/* El icono va en la línea de la etiqueta, sin burbuja de color: la
+                    burbuja repetía el color de la cifra y le quitaba sitio. */}
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">Ingresos</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingUp className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+                    Ingresos
+                  </p>
                   <p className="text-lg font-bold tabular-nums lg:text-xl text-green-600 dark:text-green-400">
                     {formatCurrency(totals.income)}
                   </p>
@@ -683,12 +685,12 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="shrink-0 rounded-full bg-red-100 p-2 dark:bg-red-900/40">
-                  <TrendingDown className="h-5 w-5 text-red-600 dark:text-red-400" aria-hidden />
-                </div>
+              <CardContent className="space-y-1 p-4">
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">Gastos</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingDown className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+                    Gastos
+                  </p>
                   <p className="text-lg font-bold tabular-nums lg:text-xl text-red-600 dark:text-red-400">
                     {formatCurrency(totals.expense)}
                   </p>
@@ -696,12 +698,12 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
               </CardContent>
             </Card>
             <Card className="border-primary/40 bg-primary/5 shadow-sm">
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="shrink-0 rounded-full bg-primary/15 p-2">
-                  <Scale className="h-5 w-5 text-primary" aria-hidden />
-                </div>
+              <CardContent className="space-y-1 p-4">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-muted-foreground">Balance</p>
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Scale className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                    Balance
+                  </p>
                   {/* whitespace-nowrap evita el salto a dos líneas, pero un
                       text-2xl fijo seguía desbordando la propia tarjeta en anchos
                       intermedios (tablet / portátil pequeño, grid de 3 columnas

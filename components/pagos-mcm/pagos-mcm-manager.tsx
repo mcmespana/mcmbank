@@ -382,6 +382,7 @@ export function PagosMcmManager() {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por concepto, descripción o notas…"
+          aria-label="Buscar pagos"
           className="pl-9"
         />
       </div>
@@ -389,7 +390,9 @@ export function PagosMcmManager() {
       {selectionActive && (
         <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 shadow-sm duration-200 ease-panel animate-in fade-in-0 slide-in-from-top-2 motion-reduce:animate-none">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-semibold tracking-tight">{selectedIds.size} pago(s) seleccionados</p>
+            <p className="text-sm font-semibold tabular-nums tracking-tight" aria-live="polite">
+              {selectedIds.size} {selectedIds.size === 1 ? "pago seleccionado" : "pagos seleccionados"}
+            </p>
             <div className="flex flex-wrap items-center gap-1.5">
               {borradoresSeleccionados.length > 0 && (
                 <Button size="sm" variant="secondary" onClick={handleConfirmarBorradoresSeleccionados}>
@@ -420,6 +423,17 @@ export function PagosMcmManager() {
         </div>
       ) : error ? (
         <EmptyState title="No se pudieron cargar los pagos" description={error} />
+      ) : pagos.length === 0 && busquedaDebounced.trim() ? (
+        // Vacío por la búsqueda, no porque no haya pagos.
+        <EmptyState
+          icon={<Search className="h-6 w-6" />}
+          title="Ningún pago coincide con la búsqueda"
+          description={`No hay nada que encaje con «${busquedaDebounced.trim()}» en esta pestaña.`}
+        >
+          <Button variant="outline" onClick={() => setBusqueda("")}>
+            Borrar búsqueda
+          </Button>
+        </EmptyState>
       ) : pagos.length === 0 ? (
         <EmptyState
           icon={<Wallet className="h-6 w-6" />}

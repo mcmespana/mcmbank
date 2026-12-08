@@ -98,7 +98,7 @@ export function VincularMovimientoDialog({
             {titulo}
             {factura.importe != null && (
               <>
-                {" "}· <span className="font-semibold">{formatCurrency(Number(factura.importe))}</span>
+                {" "}· <span className="font-semibold tabular-nums">{formatCurrency(Number(factura.importe))}</span>
               </>
             )}
             {factura.contacto?.nombre && <> · {factura.contacto.nombre}</>}

@@ -145,7 +145,9 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
               <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-medium">{a.nombre_original}</div>
+              <div className="truncate text-xs font-medium" title={a.nombre_original}>
+                {a.nombre_original}
+              </div>
               <div className="text-[10px] text-muted-foreground">
                 {FileService.formatFileSize(a.tamano_bytes)}
               </div>
@@ -198,7 +200,7 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
         )
       })}
 
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
 
       {loading && archivos.length === 0 && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">

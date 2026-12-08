@@ -168,6 +168,7 @@ export function MarcarPagadoDialog({
               key={m}
               type="button"
               onClick={() => setMode(m)}
+              aria-pressed={mode === m}
               className={cn(
                 "flex-1 rounded-lg px-3 py-1.5 text-xs font-medium tracking-tight transition-colors",
                 mode === m ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
@@ -274,10 +275,12 @@ export function MarcarPagadoDialog({
           </Button>
           {mode === "crear" ? (
             <Button onClick={handleConvert} disabled={busy || !cuentaId}>
+              {busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
               {busy ? "Creando…" : "Crear movimiento y marcar pagado"}
             </Button>
           ) : (
             <Button onClick={handleLink} disabled={busy || !seleccionMov}>
+              {busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
               {busy ? "Vinculando…" : "Vincular y marcar pagado"}
             </Button>
           )}

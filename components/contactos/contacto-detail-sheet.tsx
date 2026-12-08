@@ -118,13 +118,13 @@ export function ContactoDetailSheet({
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <ContactoTipoBadge tipo={contacto.tipo} size="sm" />
                     {contacto.es_global && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-[10px] text-muted-foreground">
-                        <Globe className="h-2.5 w-2.5" /> Global
+                      <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
+                        <Globe className="h-3 w-3" aria-hidden /> Global
                       </span>
                     )}
                     {archivadoEfectivoContacto(contacto) && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-[10px] text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-                        <Archive className="h-2.5 w-2.5" /> Archivado
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
+                        <Archive className="h-3 w-3" aria-hidden /> Archivado
                       </span>
                     )}
                   </div>

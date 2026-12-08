@@ -349,7 +349,7 @@ export function FacturaPanel({
           />
         ) : null}
         <div className="min-w-0 flex-1 space-y-1.5">
-          <h2 className="line-clamp-2 text-lg font-semibold tracking-tight [overflow-wrap:anywhere]" title={titulo}>
+          <h2 className="line-clamp-2 text-balance text-lg font-semibold tracking-tight [overflow-wrap:anywhere]" title={titulo}>
             {titulo}
           </h2>
           <div className="flex flex-wrap items-center gap-2">

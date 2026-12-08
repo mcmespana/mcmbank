@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { toast } from "sonner"
-import { AlertTriangle } from "lucide-react"
+import { AlertTriangle, Loader2 } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -46,8 +46,8 @@ export function DeleteFacturaDialog({ factura, open, onOpenChange, onDelete }: D
     <Dialog open={open} onOpenChange={(v) => !busy && onOpenChange(v)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
+          <DialogTitle className="flex items-center gap-2 text-destructive">
+            <AlertTriangle className="h-5 w-5" aria-hidden />
             Eliminar factura
           </DialogTitle>
           <DialogDescription>
@@ -64,8 +64,8 @@ export function DeleteFacturaDialog({ factura, open, onOpenChange, onDelete }: D
         <Alert>
           <AlertDescription>
             <div className="space-y-1">
-              <div className="font-semibold">{titulo}</div>
-              <div className="text-sm text-muted-foreground">
+              <div className="font-semibold [overflow-wrap:anywhere]">{titulo}</div>
+              <div className="text-sm tabular-nums text-muted-foreground">
                 {factura.contacto?.nombre ?? "Sin proveedor"}
                 {factura.importe != null && <> · {formatCurrency(Number(factura.importe))}</>}
               </div>
@@ -78,7 +78,13 @@ export function DeleteFacturaDialog({ factura, open, onOpenChange, onDelete }: D
             Cancelar
           </Button>
           <Button variant="destructive" disabled={busy} onClick={handleDelete}>
-            {busy ? "Eliminando…" : "Eliminar"}
+            {busy ? (
+              <>
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> Eliminando…
+              </>
+            ) : (
+              "Eliminar factura"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

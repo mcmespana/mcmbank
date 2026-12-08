@@ -441,22 +441,22 @@ function ContactoCard({
             <div className="mt-1 flex flex-wrap items-center gap-1">
               <ContactoTipoBadge tipo={contacto.tipo} size="sm" short />
               {contacto.en_catalogo ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                  <Globe className="h-2.5 w-2.5" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  <Globe className="h-3 w-3" aria-hidden />
                   {contacto.usos_delegaciones && contacto.usos_delegaciones > 0
                     ? `En MCM · lo usan ${contacto.usos_delegaciones} ${contacto.usos_delegaciones === 1 ? "delegación" : "delegaciones"}`
                     : "En el catálogo de MCM"}
                 </span>
               ) : (
                 contacto.es_global && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-[10px] text-muted-foreground">
-                    <Globe className="h-2.5 w-2.5" /> Compartido
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
+                    <Globe className="h-3 w-3" aria-hidden /> Compartido
                   </span>
                 )
               )}
               {archivadoEfectivoContacto(contacto) && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-[10px] text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-                  <Archive className="h-2.5 w-2.5" /> Archivado
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
+                  <Archive className="h-3 w-3" aria-hidden /> Archivado
                 </span>
               )}
             </div>

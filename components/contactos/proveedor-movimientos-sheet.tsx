@@ -181,9 +181,9 @@ export function ProveedorMovimientosSheet({
                   className="group flex cursor-pointer items-center gap-3 rounded-lg border border-border/50 bg-card p-3 transition-colors hover:border-border hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium leading-tight">{movimiento.concepto}</p>
+                    <p className="truncate text-sm font-medium leading-tight" title={movimiento.concepto ?? undefined}>{movimiento.concepto}</p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                      <span>{formatDate(movimiento.fecha)}</span>
+                      <span className="tabular-nums">{formatDate(movimiento.fecha)}</span>
                       {movimiento.categoria && (
                         <>
                           <span aria-hidden>·</span>
@@ -211,7 +211,8 @@ export function ProveedorMovimientosSheet({
                     variant="ghost"
                     size="icon"
                     asChild
-                    className="h-8 w-8 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                    // En táctil no hay hover: por debajo de sm se ve siempre (design.md §3.7).
+                    className="h-8 w-8 shrink-0 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                   >
                     <a
                       href={`/transacciones?mov=${movimiento.id}`}
@@ -220,7 +221,7 @@ export function ProveedorMovimientosSheet({
                       onClick={(event) => event.stopPropagation()}
                       title="Abrir este movimiento en una ventana nueva"
                     >
-                      <ArrowUpRight className="h-4 w-4" />
+                      <ArrowUpRight className="h-4 w-4" aria-hidden />
                       <span className="sr-only">Abrir en una ventana nueva</span>
                     </a>
                   </Button>

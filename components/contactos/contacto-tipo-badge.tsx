@@ -20,7 +20,7 @@ export function ContactoTipoBadge({ tipo, size = "md", short = false, className 
         info.bgClass,
         info.textClass,
         info.borderClass,
-        size === "sm" ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-0.5 text-xs",
+        size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-xs",
         className,
       )}
     >

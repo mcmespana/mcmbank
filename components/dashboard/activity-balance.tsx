@@ -277,12 +277,14 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
           {/* KPIs de la selección */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="shrink-0 rounded-full bg-green-100 p-2 dark:bg-green-900/40">
-                  <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" aria-hidden />
-                </div>
+              <CardContent className="space-y-1 p-4">
+                {/* El icono va en la línea de la etiqueta, sin burbuja de color: la
+                    burbuja repetía el color de la cifra y le quitaba sitio. */}
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">Ingresos</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingUp className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+                    Ingresos
+                  </p>
                   <p className="text-lg font-bold tabular-nums lg:text-xl text-green-600 dark:text-green-400">
                     {formatCurrency(summary.ingresos)}
                   </p>
@@ -290,12 +292,12 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="shrink-0 rounded-full bg-red-100 p-2 dark:bg-red-900/40">
-                  <TrendingDown className="h-5 w-5 text-red-600 dark:text-red-400" aria-hidden />
-                </div>
+              <CardContent className="space-y-1 p-4">
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">Gastos</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingDown className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+                    Gastos
+                  </p>
                   <p className="text-lg font-bold tabular-nums lg:text-xl text-red-600 dark:text-red-400">
                     {formatCurrency(summary.gastos)}
                   </p>
@@ -303,12 +305,10 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="shrink-0 rounded-full bg-muted p-2">
-                  <Scale className="h-5 w-5 text-foreground" aria-hidden />
-                </div>
+              <CardContent className="space-y-1 p-4">
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Scale className="h-4 w-4 shrink-0 text-foreground" aria-hidden />
                     {hasFilter ? "Balance de la selección" : "Balance"}
                   </p>
                   <p

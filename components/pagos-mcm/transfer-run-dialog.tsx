@@ -153,7 +153,9 @@ export function TransferRunDialog({
 
   const advance = () => {
     if (index + 1 >= total) {
-      toast.success(`Modo transferencia terminado · ${completados.length} pago(s) marcado(s)`)
+      toast.success(
+        `Modo transferencia terminado: ${completados.length} ${completados.length === 1 ? "pago marcado" : "pagos marcados"}`,
+      )
       onOpenChange(false)
     } else {
       setIndex((i) => i + 1)

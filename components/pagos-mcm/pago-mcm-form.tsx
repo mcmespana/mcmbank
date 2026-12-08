@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -285,6 +285,7 @@ export function PagoMcmForm({
                   key={t}
                   type="button"
                   onClick={() => setTipoCalculo(t)}
+                  aria-pressed={active}
                   className={cn(
                     "flex-1 rounded-lg px-2 py-1.5 text-xs font-medium tracking-tight transition-colors",
                     active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
@@ -335,6 +336,7 @@ export function PagoMcmForm({
                       key={p}
                       type="button"
                       onClick={() => setPreset(p)}
+                      aria-pressed={active}
                       className={cn(
                         "rounded-full border px-2.5 py-1 text-[11px] font-medium tracking-tight transition-colors tabular-nums",
                         active
@@ -381,7 +383,7 @@ export function PagoMcmForm({
         <div className="space-y-1.5">
           <Label htmlFor="importe">Importe *</Label>
           {tipoCalculo === "gasolina_km" ? (
-            <div className="flex items-center justify-between rounded-xl border-2 border-input bg-muted/30 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-input bg-muted/30 px-3 py-2" aria-live="polite">
               <span className="text-xs text-muted-foreground tabular-nums">
                 {parseFloat(km.replace(",", ".")) || 0} km{idaVuelta ? " × 2" : ""} × {precioKm} €
               </span>
@@ -418,7 +420,7 @@ export function PagoMcmForm({
             className="flex w-full items-center justify-between text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             Detalles
-            <ChevronDown className={cn("h-4 w-4 transition-transform", detallesOpen && "rotate-180")} />
+            <ChevronDown className={cn("h-4 w-4 transition-transform duration-200 ease-panel", detallesOpen && "rotate-180")} aria-hidden />
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-4 pt-3">
@@ -468,9 +470,11 @@ export function PagoMcmForm({
           onClick={() => handleSubmit("borrador")}
           disabled={loading != null}
         >
+          {loading === "borrador" && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
           {loading === "borrador" ? "Guardando…" : "Guardar borrador"}
         </Button>
         <Button type="button" onClick={() => handleSubmit("pendiente")} disabled={loading != null}>
+          {loading === "pendiente" && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />}
           {loading === "pendiente" ? "Guardando…" : "Guardar como pendiente"}
         </Button>
       </div>

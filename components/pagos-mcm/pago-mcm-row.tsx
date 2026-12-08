@@ -114,7 +114,7 @@ export const PagoMcmRow = memo(function PagoMcmRow({
           </span>
         </div>
         {pago.contacto && !pago.contacto.iban && (
-          <div className="text-[11px] text-amber-700 dark:text-amber-300">Sin IBAN</div>
+          <div className="text-[11px] text-warn">Sin IBAN</div>
         )}
       </div>
     </div>

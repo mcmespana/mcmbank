@@ -109,8 +109,8 @@ export async function exportMovementsToExcel(
     }
 
     const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Transacciones")
-    const fileName = `transacciones-${new Date().toISOString().split("T")[0]}.xlsx`
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Movimientos")
+    const fileName = `movimientos-${new Date().toISOString().split("T")[0]}.xlsx`
     XLSX.writeFile(workbook, fileName)
   } catch (error) {
     console.error("Excel export failed", error)

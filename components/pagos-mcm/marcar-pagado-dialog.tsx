@@ -182,7 +182,7 @@ export function MarcarPagadoDialog({
         {mode === "crear" ? (
           <div className="space-y-4 pt-1">
             <Alert className="border-amber-300/60 bg-amber-50/60 dark:bg-amber-950/30">
-              <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300" />
+              <AlertTriangle className="h-4 w-4 text-warn" />
               <AlertDescription className="text-xs text-amber-900 dark:text-amber-200">
                 Esto crea un movimiento manual en MCM Bank; no realiza la transferencia en el banco.
               </AlertDescription>
@@ -248,7 +248,7 @@ export function MarcarPagadoDialog({
                         <span className="min-w-0 truncate font-medium" title={m.concepto}>
                           {m.concepto}
                         </span>
-                        <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-rose-700 dark:text-rose-400">
+                        <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-bad">
                           {formatCurrency(Number(m.importe))}
                         </span>
                       </div>
@@ -256,7 +256,7 @@ export function MarcarPagadoDialog({
                         <span className="tabular-nums">{formatDate(m.fecha)}</span>
                         {m.cuenta?.nombre && <span>· {m.cuenta.nombre}</span>}
                         {sameContacto && (
-                          <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-ok dark:bg-emerald-950/50">
                             mismo contacto
                           </span>
                         )}

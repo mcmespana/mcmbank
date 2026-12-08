@@ -284,7 +284,7 @@ export function TransferRunDialog({
         </div>
 
         <Alert className="border-amber-300/60 bg-amber-50/60 py-2 dark:bg-amber-950/30">
-          <ShieldAlert className="h-4 w-4 text-amber-700 dark:text-amber-300" />
+          <ShieldAlert className="h-4 w-4 text-warn" />
           <AlertDescription className="text-xs text-amber-900 dark:text-amber-200">
             Esto no hace la transferencia: solo registra el pago como hecho.
           </AlertDescription>
@@ -413,7 +413,7 @@ function CopyRow({
       <span
         className={cn(
           "flex min-w-[4.75rem] shrink-0 items-center justify-end gap-1 text-xs font-medium",
-          copied ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground group-hover:text-primary",
+          copied ? "text-ok" : "text-muted-foreground group-hover:text-primary",
         )}
       >
         {copied ? (

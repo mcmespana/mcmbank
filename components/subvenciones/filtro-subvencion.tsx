@@ -110,7 +110,7 @@ export function FiltroSubvencion({
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           soloGastos
-            ? "border-red-300 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+            ? "border-red-300 bg-red-50 text-bad dark:border-red-900/60 dark:bg-red-950/40"
             : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
         )}
       >

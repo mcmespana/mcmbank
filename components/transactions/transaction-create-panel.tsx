@@ -104,7 +104,7 @@ export function TransactionCreatePanel({
       onOpenChange(false)
     } catch (error) {
       console.error("Error creating transaction:", error)
-      toast.error(describirError(error, "No se ha podido crear la transacción"))
+      toast.error(describirError(error, "No se ha podido crear el movimiento"))
     } finally {
       setIsCreating(false)
     }
@@ -131,7 +131,7 @@ export function TransactionCreatePanel({
         <SheetHeader className="space-y-3 pb-6 border-b">
           <SheetTitle className="flex items-center gap-2 text-xl">
             <Building2 className="h-5 w-5 text-primary" />
-            Nueva transacción
+            Nuevo movimiento
           </SheetTitle>
         </SheetHeader>
 
@@ -172,7 +172,7 @@ export function TransactionCreatePanel({
             <Input
               value={formData.concepto || ""}
               onChange={(e) => setFormData({ ...formData, concepto: e.target.value })}
-              placeholder="Descripción de la transacción"
+              placeholder="Descripción del movimiento"
               className={cn(
                 "transition-colors",
                 formData.concepto?.trim()
@@ -357,7 +357,7 @@ export function TransactionCreatePanel({
               ) : (
                 <>
                   <Save className="h-4 w-4 mr-2" />
-                  Crear transacción
+                  Crear movimiento
                 </>
               )}
             </Button>

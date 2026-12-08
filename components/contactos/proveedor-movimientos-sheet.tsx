@@ -136,7 +136,7 @@ export function ProveedorMovimientosSheet({
               </SheetTitle>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {movimientos.length} {movimientos.length === 1 ? "movimiento" : "movimientos"} ·{" "}
-                <span className={cn("font-semibold tabular-nums", total < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400")}>
+                <span className={cn("font-semibold tabular-nums", total < 0 ? "text-bad" : "text-ok")}>
                   {formatCurrency(total)}
                 </span>
               </p>
@@ -146,7 +146,7 @@ export function ProveedorMovimientosSheet({
           <Button variant="outline" size="sm" asChild className="w-fit">
             <a href={urlEnTransacciones()} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-              Verlos en Transacciones
+              Verlos en Movimientos
             </a>
           </Button>
         </SheetHeader>
@@ -199,7 +199,7 @@ export function ProveedorMovimientosSheet({
                   <span
                     className={cn(
                       "shrink-0 text-sm font-semibold tabular-nums",
-                      movimiento.importe < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400",
+                      movimiento.importe < 0 ? "text-bad" : "text-ok",
                     )}
                   >
                     {formatCurrency(movimiento.importe)}

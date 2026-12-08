@@ -123,7 +123,7 @@ export function ContactoDetailSheet({
                       </span>
                     )}
                     {archivadoEfectivoContacto(contacto) && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-warn dark:border-amber-900/60 dark:bg-amber-950/30">
                         <Archive className="h-3 w-3" aria-hidden /> Archivado
                       </span>
                     )}
@@ -283,9 +283,9 @@ export function ContactoDetailSheet({
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
                                 {m.importe >= 0 ? (
-                                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+                                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ok" aria-hidden />
                                 ) : (
-                                  <ArrowDownRight className="h-3.5 w-3.5 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+                                  <ArrowDownRight className="h-3.5 w-3.5 shrink-0 text-bad" aria-hidden />
                                 )}
                                 <span className="truncate font-medium" title={m.concepto ?? undefined}>{m.concepto}</span>
                               </div>
@@ -352,7 +352,7 @@ function CopyableRow({
         <div className={cn("text-sm [overflow-wrap:anywhere]", mono && "font-mono")}>{value}</div>
       </div>
       {copied ? (
-        <Check className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+        <Check className="h-4 w-4 shrink-0 text-ok" aria-hidden />
       ) : (
         <Copy className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       )}
@@ -367,7 +367,7 @@ function Stat({ label, value, positive, neutral }: { label: string; value: numbe
       <div
         className={cn(
           "mt-0.5 text-sm font-semibold tabular-nums [overflow-wrap:anywhere]",
-          !neutral && (positive ? "text-green-600 dark:text-green-400" : value < 0 ? "text-red-600 dark:text-red-400" : ""),
+          !neutral && (positive ? "text-ok" : value < 0 ? "text-bad" : ""),
         )}
       >
         {formatCurrency(value)}

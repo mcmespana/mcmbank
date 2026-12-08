@@ -734,7 +734,7 @@ export function CuentasManager() {
                                   onClick={() => copyToClipboard(cuenta.iban!)}
                                   aria-label={copiedIban === cuenta.iban ? "IBAN copiado" : `Copiar IBAN de ${cuenta.nombre}`}
                                   className={`relative h-7 w-7 sm:h-8 sm:w-8 p-0 hover:bg-muted flex-shrink-0 transition-colors duration-200 after:absolute after:-inset-1.5 after:content-[''] ${copiedIban === cuenta.iban
-                                    ? "bg-green-100 hover:bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400"
+                                    ? "bg-green-100 hover:bg-green-100 text-ok dark:bg-green-900"
                                     : "hover:bg-muted"
                                     }`}
                                 >
@@ -844,8 +844,8 @@ export function CuentasManager() {
                                 onClick={() => handleRenew(cuenta)}
                                 disabled={isCreating || isUpdating || isDeleting}
                                 className={`h-8 sm:h-9 px-2 sm:px-3 gap-1.5 ${consentStatus.expirado
-                                  ? "text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-950"
-                                  : "text-amber-600 hover:text-amber-700 hover:bg-amber-50 hover:border-amber-200 dark:hover:bg-amber-950"
+                                  ? "text-bad hover:text-red-700 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-950"
+                                  : "text-warn hover:text-amber-700 hover:bg-amber-50 hover:border-amber-200 dark:hover:bg-amber-950"
                                   }`}
                                 title="Renovar la conexión con el banco (Enable Banking)"
                               >
@@ -862,7 +862,7 @@ export function CuentasManager() {
                                   size="sm"
                                   onClick={() => setSyncingCuenta(cuenta)}
                                   disabled={isCreating || isUpdating || isDeleting}
-                                  className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-green-600 hover:text-green-700 hover:bg-green-50 hover:border-green-200 dark:hover:bg-green-950"
+                                  className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-ok hover:text-green-700 hover:bg-green-50 hover:border-green-200 dark:hover:bg-green-950"
                                   title={
                                     cuenta.last_sync_at
                                       ? `Sincronizar (última: ${new Date(cuenta.last_sync_at).toLocaleString("es-ES")})`
@@ -892,7 +892,7 @@ export function CuentasManager() {
                               onClick={() => handleToggleActiva(cuenta)}
                               disabled={isCreating || isUpdating || isDeleting}
                               className={`h-8 w-8 sm:h-9 sm:w-9 p-0 disabled:opacity-50 disabled:cursor-not-allowed ${isInactive
-                                ? "text-green-600 hover:text-green-700 hover:bg-green-50 hover:border-green-200 dark:hover:bg-green-950"
+                                ? "text-ok hover:text-green-700 hover:bg-green-50 hover:border-green-200 dark:hover:bg-green-950"
                                 : "text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300 dark:hover:bg-gray-900"
                                 }`}
                               title={isInactive ? "Reactivar cuenta" : "Desactivar cuenta (se conserva como copia, fuera de estadísticas)"}
@@ -917,7 +917,7 @@ export function CuentasManager() {
                               size="sm"
                               onClick={() => setDeletingCuenta(cuenta)}
                               disabled={isCreating || isUpdating || isDeleting}
-                              className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-950 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-bad hover:text-red-700 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-950 disabled:opacity-50 disabled:cursor-not-allowed"
                               title="Eliminar cuenta"
                               aria-label={`Eliminar ${cuenta.nombre}`}
                             >
@@ -1044,7 +1044,7 @@ export function CuentasManager() {
           open={!!deactivatingCuenta}
           onOpenChange={(o) => !o && setDeactivatingCuenta(null)}
           title="Desactivar cuenta"
-          description={`¿Desactivar "${deactivatingCuenta.nombre}"? La cuenta y sus movimientos dejarán de aparecer en transacciones y estadísticas, pero se conservan como copia. Puedes reactivarla cuando quieras.`}
+          description={`¿Desactivar "${deactivatingCuenta.nombre}"? La cuenta y sus movimientos dejarán de aparecer en Movimientos y estadísticas, pero se conservan como copia. Puedes reactivarla cuando quieras.`}
           confirmLabel="Desactivar"
           confirmingLabel="Desactivando…"
           onConfirm={confirmDeactivate}

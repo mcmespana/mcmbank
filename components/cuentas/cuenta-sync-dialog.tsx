@@ -146,7 +146,7 @@ function ResultView({ result }: { result: SyncResult }) {
       <div className="rounded-lg border p-4 space-y-3">
         <div className="flex items-center gap-2">
           {result.estado === "ok" ? (
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CheckCircle2 className="h-5 w-5 text-ok" />
           ) : (
             <AlertCircle className="h-5 w-5 text-yellow-600" />
           )}
@@ -212,7 +212,7 @@ function ImportedList({
                 // Un importe no va en mono: va con `tabular-nums`, que alinea
                 // las columnas sin cambiar de familia (design.md §3.2).
                 "text-xs font-semibold tabular-nums shrink-0 " +
-                (m.importe >= 0 ? "text-green-600" : "text-red-600")
+                (m.importe >= 0 ? "text-ok" : "text-bad")
               }
             >
               {m.importe.toLocaleString("es-ES", { style: "currency", currency: "EUR" })}
@@ -241,7 +241,7 @@ function Stat({
       <div
         className={
           "text-lg font-semibold tabular-nums " +
-          (danger ? "text-red-600" : highlight ? "text-green-600" : "")
+          (danger ? "text-bad" : highlight ? "text-ok" : "")
         }
       >
         {value}
@@ -268,7 +268,7 @@ function LogRow({ step }: { step: BancoSyncLogStep }) {
   const colors: Record<string, string> = {
     info: "text-blue-600 dark:text-blue-400",
     warn: "text-yellow-600 dark:text-yellow-400",
-    error: "text-red-600 dark:text-red-400",
+    error: "text-bad",
     debug: "text-muted-foreground",
   }
   const hasData = !!step.data && Object.keys(step.data).length > 0

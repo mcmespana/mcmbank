@@ -237,7 +237,7 @@ export function SubvencionDetail({ id }: { id: string }) {
             acciones={<AccionesSubvencion subvencion={subvencion} onBorrada={() => router.push("/subvenciones")} />}
           />
           {fueraCount > 0 && (
-            <p className="mt-4 flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-warn">
               <CalendarRange className="h-3.5 w-3.5 shrink-0" />
               {fueraCount} {fueraCount === 1 ? "movimiento cae" : "movimientos caen"} fuera del periodo de gastos.
             </p>
@@ -398,7 +398,7 @@ function CopiarIdsButton({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" disabled={!cuantos}>
-          {copiado ? <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-4 w-4" />}
+          {copiado ? <Check className="h-4 w-4 text-ok" /> : <Copy className="h-4 w-4" />}
           Copiar {cuantos} {cuantos === 1 ? "id" : "ids"}
           {deSeleccion && <span className="text-muted-foreground">(selección)</span>}
         </Button>
@@ -466,7 +466,7 @@ function MovimientoFila({
           </span>
           {fuera && (
             <span
-              className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-700 dark:text-amber-300"
+              className="inline-flex shrink-0 items-center gap-1 text-xs text-warn"
               title="La fecha cae fuera del periodo de gastos de la subvención"
             >
               <CalendarRange className="h-3 w-3" />
@@ -520,7 +520,7 @@ function MovimientoFila({
             Factura
           </span>
         ) : m.factura_pendiente ? (
-          <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300" title="Marcado como falta factura">
+          <span className="inline-flex items-center gap-1 text-warn" title="Marcado como falta factura">
             <AlertTriangle className="h-3.5 w-3.5" />
             Falta factura
           </span>

@@ -272,7 +272,7 @@ function MovimientoCandidato({
         <span className="min-w-0 truncate font-medium" title={movimiento.concepto}>
           {movimiento.concepto}
         </span>
-        <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-rose-700 dark:text-rose-400">
+        <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-bad">
           {formatCurrency(Number(movimiento.importe))}
         </span>
       </div>
@@ -306,10 +306,10 @@ function Etiqueta({
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium",
         tono === "primary" && "bg-primary/10 font-semibold text-primary",
-        tono === "emerald" && "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+        tono === "emerald" && "bg-emerald-100 text-ok dark:bg-emerald-950/50",
         tono === "sky" && "bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300",
         tono === "violet" && "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300",
-        tono === "rose" && "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300",
+        tono === "rose" && "bg-rose-100 text-bad dark:bg-rose-950/50",
       )}
     >
       {children}

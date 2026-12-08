@@ -55,7 +55,7 @@ export function CuentaConfirmDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" aria-hidden />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-warn" aria-hidden />
             {title}
           </DialogTitle>
           <DialogDescription className="[overflow-wrap:anywhere]">{description}</DialogDescription>

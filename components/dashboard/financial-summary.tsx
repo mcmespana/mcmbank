@@ -85,23 +85,23 @@ export const FinancialSummary = memo(function FinancialSummary({ from, to }: Pro
 
         <Card>
           <Kpi
-            icon={<TrendingUp className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden />}
+            icon={<TrendingUp className="h-4 w-4 shrink-0 text-ok" aria-hidden />}
             label="Ingresos"
             loading={loading}
             foot="en el periodo"
           >
-            <span className="text-green-600 dark:text-green-400">{formatCurrency(summary.ingresos)}</span>
+            <span className="text-ok">{formatCurrency(summary.ingresos)}</span>
           </Kpi>
         </Card>
 
         <Card>
           <Kpi
-            icon={<TrendingDown className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />}
+            icon={<TrendingDown className="h-4 w-4 shrink-0 text-bad" aria-hidden />}
             label="Gastos"
             loading={loading}
             foot="en el periodo"
           >
-            <span className="text-red-600 dark:text-red-400">{formatCurrency(summary.gastos)}</span>
+            <span className="text-bad">{formatCurrency(summary.gastos)}</span>
           </Kpi>
         </Card>
 
@@ -111,11 +111,11 @@ export const FinancialSummary = memo(function FinancialSummary({ from, to }: Pro
             label="Balance"
             loading={loading}
             foot={`${summary.total_movimientos.toLocaleString("es-ES")} ${
-              summary.total_movimientos === 1 ? "transacción" : "transacciones"
+              summary.total_movimientos === 1 ? "movimiento" : "movimientos"
             }`}
           >
             <span
-              className={summary.balance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}
+              className={summary.balance >= 0 ? "text-ok" : "text-bad"}
             >
               {summary.balance > 0 ? "+" : ""}
               {formatCurrency(summary.balance)}
@@ -142,9 +142,9 @@ export const FinancialSummary = memo(function FinancialSummary({ from, to }: Pro
             <Kpi
               icon={
                 pendientes > 0 || loading ? (
-                  <Tag className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+                  <Tag className="h-4 w-4 shrink-0 text-warn" aria-hidden />
                 ) : (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-ok" aria-hidden />
                 )
               }
               label="Sin categorizar"

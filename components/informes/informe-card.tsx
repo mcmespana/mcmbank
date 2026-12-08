@@ -192,9 +192,9 @@ function Stat({
   const color =
     colorize && value != null
       ? value > 0
-        ? "text-emerald-600 dark:text-emerald-400"
+        ? "text-ok"
         : value < 0
-          ? "text-red-600 dark:text-red-400"
+          ? "text-bad"
           : "text-foreground"
       : "text-foreground"
   return (

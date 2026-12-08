@@ -80,11 +80,11 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
         <div className="space-y-4">
           {/* Warning Alert */}
           <Alert className="border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30">
-            <AlertTriangle className="h-4 w-4 text-red-600" />
+            <AlertTriangle className="h-4 w-4 text-bad" />
             <AlertDescription className="text-red-800 dark:text-red-200">
               <strong>Cuenta a eliminar:</strong> {cuenta.nombre}
               {cuenta.tipo === "banco" && cuenta.banco_nombre && (
-                <span className="block text-sm text-red-700 mt-1 dark:text-red-300">
+                <span className="block text-sm text-bad mt-1">
                   Banco: {cuenta.banco_nombre}
                 </span>
               )}
@@ -103,7 +103,7 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
             </p>
           ) : (
             <Alert className="border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/30">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertTriangle className="h-4 w-4 text-warn" />
               <AlertDescription className="text-amber-800 text-sm dark:text-amber-200">
                 Tiene <strong>{totalMovimientos.toLocaleString("es-ES")}</strong>{" "}
                 {totalMovimientos === 1 ? "movimiento" : "movimientos"}
@@ -149,7 +149,7 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
                     </SelectContent>
                   </Select>
                   <Alert className="border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/30">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
+                    <AlertTriangle className="h-4 w-4 text-warn" />
                     <AlertDescription className="text-amber-800 text-xs dark:text-amber-200">
                       Los movimientos pasarán a <strong>{targetNombre || "la cuenta destino"}</strong>. Revisa
                       después el <strong>saldo inicial</strong> de esa cuenta: si ya estaba sincronizada con el

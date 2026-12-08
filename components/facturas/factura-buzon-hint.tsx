@@ -54,7 +54,7 @@ export function FacturaBuzonHint({ aliasEmail, delegacionNombre }: FacturaBuzonH
       >
         <span className="min-w-0 [overflow-wrap:anywhere]">{direccion}</span>
         {copiado ? (
-          <Check className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <Check className="h-3 w-3 shrink-0 text-ok" aria-hidden />
         ) : (
           <Copy className="h-3 w-3 shrink-0 opacity-60" aria-hidden />
         )}

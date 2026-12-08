@@ -124,7 +124,7 @@ export function TransactionRowIndicators({
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="h-[18px] w-[18px] sm:h-5 sm:w-5 rounded-full bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center" role="img" aria-label="Pago MCM">
-                <HandCoins className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
+                <HandCoins className="h-3 w-3 text-ok" />
               </div>
             </TooltipTrigger>
             <TooltipContent side="top">Vinculado a un Pago MCM</TooltipContent>
@@ -162,7 +162,7 @@ export function TransactionRowIndicators({
                 className="h-[18px] w-[18px] sm:h-5 sm:w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center"
                 role="img" aria-label="Falta factura"
               >
-                <AlertTriangle className="h-3 w-3 text-amber-700 dark:text-amber-300" />
+                <AlertTriangle className="h-3 w-3 text-warn" />
               </div>
             </TooltipTrigger>
             <TooltipContent side="top">Falta la factura de este movimiento</TooltipContent>

@@ -8,12 +8,12 @@ import { Plus, Upload, List, Tag, ArrowRight } from "lucide-react"
 // "Organizar y personalizar" repetían el título con otras palabras.
 const ACTIONS: { title: string; description?: string; icon: typeof List; href: string }[] = [
   {
-    title: "Ver transacciones",
+    title: "Ver movimientos",
     icon: List,
     href: "/transacciones",
   },
   {
-    title: "Nueva transacción",
+    title: "Nuevo movimiento",
     description: "Registrar ingreso o gasto",
     icon: Plus,
     href: "/transacciones?panel=create",

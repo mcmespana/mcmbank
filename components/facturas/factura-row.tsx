@@ -91,7 +91,7 @@ export const FacturaRow = memo(function FacturaRow({
           </span>
           {faltaNif && (
             <span
-              className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+              className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-warn dark:bg-amber-950/60"
               title="Falta el NIF/CIF de este proveedor"
             >
               <span aria-hidden>!</span>
@@ -227,7 +227,7 @@ export const FacturaRow = memo(function FacturaRow({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-8 gap-1.5 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"
+                  className="h-8 gap-1.5 text-bad hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"
                   onClick={() => {
                     onDesvincular(m.id)
                     setElegirDesvincular(false)

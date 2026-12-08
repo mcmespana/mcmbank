@@ -478,7 +478,7 @@ export function TransactionImportPanel({
                     .eq('descripcion', originalTrx.descripcion || null)
                     .limit(1)
 
-                  let conflictReason = "Transacción idéntica ya existe"
+                  let conflictReason = "Ya existe un movimiento idéntico"
                   if (existingData && existingData.length > 0) {
                     const existing = existingData[0]
                     if (existing.descripcion !== originalTrx.descripcion) {
@@ -508,10 +508,10 @@ export function TransactionImportPanel({
             setDuplicateTransactions(duplicateList)
 
             const summaryParts: string[] = []
-            if (successCount > 0) summaryParts.push(`Se han importado ${successCount} transacciones`)
+            if (successCount > 0) summaryParts.push(`Se han importado ${successCount} movimientos`)
             if (duplicates > 0) summaryParts.push(`${duplicates} posibles duplicados detectados`)
             setMessage(
-              (summaryParts.length > 0 ? summaryParts.join(". ") + "." : "No se importó ninguna transacción.") +
+              (summaryParts.length > 0 ? summaryParts.join(". ") + "." : "No se importó ningún movimiento.") +
                 importSummary,
             )
 
@@ -532,7 +532,7 @@ export function TransactionImportPanel({
         } else {
           // Todas las transacciones se insertaron correctamente
           const insertCount = insertedData?.length || toInsert.length
-          setMessage(`Se han importado ${insertCount} transacciones${importSummary}`)
+          setMessage(`Se han importado ${insertCount} movimientos${importSummary}`)
 
           // Llamar a onImported si se importaron transacciones exitosamente
           if (insertCount > 0 && onImported) {
@@ -540,7 +540,7 @@ export function TransactionImportPanel({
           }
         }
       } else {
-        setMessage(`No se encontraron transacciones para importar${importSummary}`)
+        setMessage(`No se encontraron movimientos para importar${importSummary}`)
       }
     } catch (err: any) {
       console.error('Error durante la importación:', err)
@@ -617,14 +617,14 @@ export function TransactionImportPanel({
     >
       <SheetContent className="w-full sm:max-w-lg overflow-y-auto" ref={sheetContentRef}>
         <SheetHeader className="space-y-3 pb-6 border-b">
-          <SheetTitle className="text-xl">Importar transacciones</SheetTitle>
+          <SheetTitle className="text-xl">Importar movimientos</SheetTitle>
         </SheetHeader>
 
         <div className="space-y-6 mt-6">
           {/* Source Section */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${source ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${source ? 'bg-green-100 text-ok' : 'bg-blue-100 text-blue-700'}`}>
                 {source ? <Check className="h-3.5 w-3.5" aria-label="Hecho" /> : '1'}
               </div>
               <Label className="text-base font-medium">Origen de los datos</Label>
@@ -700,7 +700,7 @@ export function TransactionImportPanel({
           {source && (source === "caixabank" || source === "sabadell" || source === "manual") && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${file ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${file ? 'bg-green-100 text-ok' : 'bg-blue-100 text-blue-700'}`}>
                   {file ? <Check className="h-3.5 w-3.5" aria-label="Hecho" /> : '2'}
                 </div>
                 <Label className="text-base font-medium">
@@ -726,7 +726,7 @@ export function TransactionImportPanel({
           {/* Account Section */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${accountId ? 'bg-green-100 text-green-700' : source ? 'bg-blue-100 text-blue-700' : 'bg-muted text-muted-foreground'}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${accountId ? 'bg-green-100 text-ok' : source ? 'bg-blue-100 text-blue-700' : 'bg-muted text-muted-foreground'}`}>
                 {accountId ? <Check className="h-3.5 w-3.5" aria-label="Hecho" /> : '3'}
               </div>
               <Label className="text-base font-medium">Cuenta de destino</Label>
@@ -754,7 +754,7 @@ export function TransactionImportPanel({
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
                     <span className="font-medium">Falta:</span>
                   </div>
-                  <ul className="mt-1 text-xs text-red-700 dark:text-red-300 ml-6 list-disc">
+                  <ul className="mt-1 text-xs text-bad ml-6 list-disc">
                     {!file && <li>El archivo {source === "manual" ? "(CSV o Excel)" : "Excel"}</li>}
                     {!accountId && <li>La cuenta de destino</li>}
                   </ul>
@@ -772,7 +772,7 @@ export function TransactionImportPanel({
                     <span className="tabular-nums">Importando… {progress} %</span>
                   </div>
                 ) : (
-                  "Importar transacciones"
+                  "Importar movimientos"
                 )}
               </Button>
             </div>
@@ -800,7 +800,7 @@ export function TransactionImportPanel({
                   variant="outline"
                   size="sm"
                   onClick={() => setShowDuplicates(!showDuplicates)}
-                  className="text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+                  className="text-warn border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/40"
                 >
                   {showDuplicates ? 'Ocultar' : 'Ver'} duplicados
                 </Button>
@@ -832,8 +832,8 @@ export function TransactionImportPanel({
                           </div>
                         )}
                         <div className="col-span-2">
-                          <span className="font-medium text-amber-700 dark:text-amber-300">Conflicto:</span>
-                          <span className="text-amber-600 dark:text-amber-400 text-xs"> {dup.conflictReason}</span>
+                          <span className="font-medium text-warn">Conflicto:</span>
+                          <span className="text-warn text-xs"> {dup.conflictReason}</span>
                         </div>
                       </div>
                       <div className="flex justify-end pt-2 border-t border-gray-100">

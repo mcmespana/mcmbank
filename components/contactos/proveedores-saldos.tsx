@@ -162,11 +162,11 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
                 </div>
 
                 <div className="flex items-center justify-between gap-2 lg:block lg:text-right">
-                  <span className="text-sm font-semibold tabular-nums text-red-600 dark:text-red-400">
+                  <span className="text-sm font-semibold tabular-nums text-bad">
                     {gastos > 0 ? `−${formatCurrency(gastos)}` : formatCurrency(0)}
                   </span>
                   {ingresos > 0 && (
-                    <span className="block text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <span className="block text-[11px] tabular-nums text-ok">
                       +{formatCurrency(ingresos)}
                     </span>
                   )}
@@ -192,11 +192,11 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
             </span>
             <span className="hidden lg:block" />
             <div className="lg:text-right">
-              <span className="text-sm font-bold tabular-nums text-red-600 dark:text-red-400">
+              <span className="text-sm font-bold tabular-nums text-bad">
                 −{formatCurrency(totales.gastos)}
               </span>
               {totales.ingresos > 0 && (
-                <span className="block text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+                <span className="block text-[11px] tabular-nums text-ok">
                   +{formatCurrency(totales.ingresos)}
                 </span>
               )}

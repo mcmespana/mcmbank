@@ -221,9 +221,9 @@ function Tira({ children, tono }: { children: React.ReactNode; tono: "ok" | "avi
         className={cn(
           "h-3.5 w-3.5 shrink-0",
           tono === "aviso"
-            ? "text-amber-600 dark:text-amber-400"
+            ? "text-warn"
             : tono === "ok"
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-ok"
               : "text-muted-foreground",
         )}
         aria-hidden

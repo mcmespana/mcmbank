@@ -220,7 +220,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
   const hasFilteredMovements = movimientos.length > 0
   const hasFilter = selectedCategories.length > 0 || Boolean(contactoId)
 
-  // "Ver en transacciones" lleva lo mismo que se está mirando aquí: periodo,
+  // "Ver en Movimientos" lleva lo mismo que se está mirando aquí: periodo,
   // actividades y contacto. Sin el periodo, la lista de allí no cuadraba con
   // el recuento de aquí.
   const hrefTransacciones = (() => {
@@ -282,10 +282,10 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                     burbuja repetía el color de la cifra y le quitaba sitio. */}
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <TrendingUp className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+                    <TrendingUp className="h-4 w-4 shrink-0 text-ok" aria-hidden />
                     Ingresos
                   </p>
-                  <p className="text-lg font-bold tabular-nums lg:text-xl text-green-600 dark:text-green-400">
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-ok">
                     {formatCurrency(summary.ingresos)}
                   </p>
                 </div>
@@ -295,10 +295,10 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
               <CardContent className="space-y-1 p-4">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <TrendingDown className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+                    <TrendingDown className="h-4 w-4 shrink-0 text-bad" aria-hidden />
                     Gastos
                   </p>
-                  <p className="text-lg font-bold tabular-nums lg:text-xl text-red-600 dark:text-red-400">
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-bad">
                     {formatCurrency(summary.gastos)}
                   </p>
                 </div>
@@ -315,8 +315,8 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                     className={cn(
                       "text-lg font-bold tabular-nums lg:text-xl",
                       summary.balance >= 0
-                        ? "text-green-600 dark:text-green-400"
-                        : "text-red-600 dark:text-red-400",
+                        ? "text-ok"
+                        : "text-bad",
                     )}
                   >
                     {summary.balance > 0 ? "+" : ""}
@@ -358,7 +358,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                 </CardTitle>
                 <Button variant="ghost" size="sm" asChild className="gap-1 text-muted-foreground">
                   <Link href={hrefTransacciones}>
-                    Ver en transacciones
+                    Ver en Movimientos
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 </Button>
@@ -400,7 +400,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                             </span>
                           </span>
                         ) : (
-                          <Badge variant="outline" className="whitespace-nowrap border-amber-300 text-xs text-amber-700 dark:border-amber-800 dark:text-amber-400">
+                          <Badge variant="outline" className="whitespace-nowrap border-amber-300 text-xs text-warn dark:border-amber-800">
                             Sin categoría
                           </Badge>
                         )}
@@ -413,8 +413,8 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                         className={cn(
                           "whitespace-nowrap text-right font-semibold tabular-nums",
                           m.importe >= 0
-                            ? "text-green-600 dark:text-green-400"
-                            : "text-red-600 dark:text-red-400",
+                            ? "text-ok"
+                            : "text-bad",
                         )}
                       >
                         {m.importe > 0 ? "+" : ""}

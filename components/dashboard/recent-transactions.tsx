@@ -74,9 +74,9 @@ export const RecentTransactions = memo(function RecentTransactions({ limit = 5 }
                       }`}
                     >
                       {mov.importe >= 0 ? (
-                        <ArrowUpRight className="h-4 w-4 text-green-600 dark:text-green-400" aria-hidden />
+                        <ArrowUpRight className="h-4 w-4 text-ok" aria-hidden />
                       ) : (
-                        <ArrowDownRight className="h-4 w-4 text-red-600 dark:text-red-400" aria-hidden />
+                        <ArrowDownRight className="h-4 w-4 text-bad" aria-hidden />
                       )}
                     </div>
                     {/* min-w-0 + truncate: sin esto, un concepto largo empujaba el
@@ -107,7 +107,7 @@ export const RecentTransactions = memo(function RecentTransactions({ limit = 5 }
                   <div className="text-right shrink-0">
                     <div
                       className={`font-semibold tabular-nums ${
-                        mov.importe >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
+                        mov.importe >= 0 ? "text-ok" : "text-bad"
                       }`}
                     >
                       {/* formatCurrency, no un `€${...toFixed(2)}` a mano: ese

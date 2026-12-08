@@ -57,7 +57,7 @@ function Indicador({ guardando, hecho }: { guardando: boolean; hecho: boolean })
   if (hecho)
     return (
       <Check
-        className="h-3.5 w-3.5 shrink-0 text-emerald-600 animate-in fade-in-0 zoom-in-50 duration-200 motion-reduce:animate-none dark:text-emerald-400"
+        className="h-3.5 w-3.5 shrink-0 text-ok animate-in fade-in-0 zoom-in-50 duration-200 motion-reduce:animate-none"
         aria-label="Guardado"
       />
     )

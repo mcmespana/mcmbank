@@ -455,7 +455,7 @@ function ContactoCard({
                 )
               )}
               {archivadoEfectivoContacto(contacto) && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-warn dark:border-amber-900/60 dark:bg-amber-950/30">
                   <Archive className="h-3 w-3" aria-hidden /> Archivado
                 </span>
               )}
@@ -466,7 +466,7 @@ function ContactoCard({
               contacto.tipo === "proveedor" &&
               !archivadoEfectivoContacto(contacto) && (
                 <div
-                  className="mt-1 flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"
+                  className="mt-1 flex items-center gap-1 text-[11px] text-warn"
                   title="Falta el NIF/CIF de este proveedor"
                 >
                   <TriangleAlert className="h-3 w-3 shrink-0" />
@@ -595,7 +595,7 @@ function CopyChip({
       <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
       <span className={cn("flex-1 truncate", mono && "font-mono")}>{value}</span>
       {copied ? (
-        <Check className="h-3 w-3 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+        <Check className="h-3 w-3 shrink-0 text-ok" aria-hidden />
       ) : (
         <Copy className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
       )}

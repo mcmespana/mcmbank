@@ -670,6 +670,11 @@ Docs: `docs/manual/21.-api-externa-solo-pros.md`,
 - Component library: Radix UI primitives + custom styling (shadcn/ui pattern via `components.json`)
 - Dark mode support via `next-themes` with system preference detection
 - Color system for accounts and categories using Tailwind color names (`lib/utils/category-colors.ts`)
+- **Status colours are tokens, not Tailwind names**: `text-ok` / `text-warn` / `text-bad` for text,
+  `bg-ok-fill` / `bg-warn-fill` / `bg-bad-fill` for dots and tints (`/[0.14]` for opacity). They
+  already switch in dark mode, so they need no `dark:` pair
+- **In the UI it is always «movimiento», never «transacción»** (the route `/transacciones` and the
+  code identifiers stay as they are)
 - Icon library: `lucide-react`
 - Toast notifications via `sonner`
 - **Un `Popover` con una lista que se desplaza lleva `modal`** si puede abrirse dentro de un

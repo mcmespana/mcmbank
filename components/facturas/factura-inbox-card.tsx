@@ -201,9 +201,9 @@ function Insignia({
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium shadow-sm ring-1",
         tono === "ok"
-          ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-900"
+          ? "bg-emerald-50 text-ok ring-emerald-200/70 dark:bg-emerald-950/70 dark:ring-emerald-900"
           : tono === "aviso"
-            ? "bg-amber-50 text-amber-700 ring-amber-200/70 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-900"
+            ? "bg-amber-50 text-warn ring-amber-200/70 dark:bg-amber-950/70 dark:ring-amber-900"
             : "bg-background/90 text-muted-foreground ring-border/60",
       )}
     >

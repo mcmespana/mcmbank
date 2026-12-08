@@ -327,7 +327,7 @@ export function TransactionList({
             </Button>
           ) : onCreate ? (
             <Button variant="outline" size="sm" onClick={onCreate}>
-              Añadir transacción
+              Añadir movimiento
             </Button>
           ) : null}
         </EmptyState>

@@ -272,7 +272,7 @@ export function TransactionManager() {
           rangeIds.forEach((id) => merged.add(id))
           return Array.from(merged)
         })
-        toast.success(`Has seleccionado ${rangeIds.length} transacciones del rango.`)
+        toast.success(`Has seleccionado ${rangeIds.length} movimientos del rango.`)
         return
       }
     }
@@ -370,7 +370,7 @@ export function TransactionManager() {
       await ejecutarEnLote(selectedMovementIds, "Asignando categoría", (movementId) =>
         handleMovementUpdate(movementId, { categoria_id: categoryId } as Partial<MovimientoConRelaciones>),
       )
-      toast.success(`Categoría actualizada en ${selectionCount} transacciones. Selección mantenida para más acciones.`)
+      toast.success(`Categoría actualizada en ${selectionCount} movimientos. Selección mantenida para más acciones.`)
       refreshUncategorizedCount()
       setBulkCategoryOpen(false)
       // Mantener selección para permitir acciones adicionales
@@ -415,7 +415,7 @@ export function TransactionManager() {
       await ejecutarEnLote(selectedMovementIds, "Unificando concepto", (movementId) =>
         handleMovementUpdate(movementId, { concepto: nextConcept }),
       )
-      toast.success(`Concepto actualizado en ${selectionCount} transacciones. Selección mantenida para más acciones.`)
+      toast.success(`Concepto actualizado en ${selectionCount} movimientos. Selección mantenida para más acciones.`)
       setBulkConceptOpen(false)
       setBulkConceptValue("")
       // Mantener selección para permitir acciones adicionales
@@ -441,7 +441,7 @@ export function TransactionManager() {
         const newDescription = currentDescription ? `${currentDescription}\n${appendText}` : appendText
         return handleMovementUpdate(movement.id, { descripcion: newDescription })
       })
-      toast.success(`Descripción ampliada en ${selectionCount} transacciones. Selección mantenida para más acciones.`)
+      toast.success(`Descripción ampliada en ${selectionCount} movimientos. Selección mantenida para más acciones.`)
       setBulkDescriptionOpen(false)
       setBulkDescriptionValue("")
       // Mantener selección para permitir acciones adicionales
@@ -516,7 +516,7 @@ export function TransactionManager() {
       // tenía vuelta atrás. Se reinsertan con su id original, así que lo que
       // vuelve es el movimiento y no una copia. Doce segundos porque darse
       // cuenta de que has borrado el mes equivocado lleva más de cinco.
-      toast.success(`Has eliminado ${cuantos} ${cuantos === 1 ? "transacción" : "transacciones"}`, {
+      toast.success(`Has eliminado ${cuantos} ${cuantos === 1 ? "movimiento" : "movimientos"}`, {
         duration: 12000,
         action:
           borrados.length > 0
@@ -532,7 +532,7 @@ export function TransactionManager() {
       })
     } catch (error) {
       console.error("Error deleting movements in bulk", error)
-      toast.error(describirError(error, "No se pudieron eliminar las transacciones"))
+      toast.error(describirError(error, "No se pudieron eliminar los movimientos"))
     } finally {
       setBulkDeleting(false)
     }
@@ -599,7 +599,7 @@ export function TransactionManager() {
       setCreateFormOpen(false)
     } catch (error) {
       console.error("Error creating movement:", error)
-      toast.error("Error al crear la transacción")
+      toast.error("Error al crear el movimiento")
       throw error
     }
   }
@@ -882,7 +882,7 @@ export function TransactionManager() {
                 size="sm"
                 onClick={() => setCreateFormOpen(true)}
                 className="flex-shrink-0"
-                title="Añadir transacción"
+                title="Añadir movimiento"
               >
                 <Plus className="h-4 w-4" />
                 <span className="sr-only md:not-sr-only md:ml-2">Añadir</span>
@@ -893,7 +893,7 @@ export function TransactionManager() {
                 variant="outline"
                 size="sm"
                 className="flex-shrink-0 bg-transparent"
-                title="Importar transacciones"
+                title="Importar movimientos"
                 onClick={() => setImportOpen(true)}
               >
                 <Upload className="h-4 w-4" />
@@ -908,7 +908,7 @@ export function TransactionManager() {
                 disabled={downloadState === "downloading"}
                 className={`flex-shrink-0 bg-transparent ${downloadState === "success" ? "bg-green-500 hover:bg-green-600 text-white" : ""
                   }`}
-                title="Descargar transacciones"
+                title="Descargar movimientos"
               >
                 {downloadState === "downloading" ? (
                   <LoadingSpinner size="sm" />
@@ -1197,7 +1197,7 @@ export function TransactionManager() {
           <DialogHeader className="sr-only">
             <DialogTitle>Seleccionar categoría en bloque</DialogTitle>
             <DialogDescription>
-              Selecciona la categoría que se aplicará a las {selectionCount} transacciones seleccionadas.
+              Selecciona la categoría que se aplicará a los {selectionCount} movimientos seleccionados.
             </DialogDescription>
           </DialogHeader>
           <CategoryMegaSelector
@@ -1205,7 +1205,7 @@ export function TransactionManager() {
             selectedCategoryId={undefined}
             onSelect={handleBulkCategorySelect}
             onClose={() => setBulkCategoryOpen(false)}
-            bulkSelectionLabel={`${selectionCount} transacciones seleccionadas`}
+            bulkSelectionLabel={`${selectionCount} movimientos seleccionados`}
             onCreateCategory={(parent) => {
               setBulkCategoryOpen(false)
               requestCreateCategory(handleBulkCategorySelect, parent)
@@ -1255,7 +1255,7 @@ export function TransactionManager() {
           <DialogHeader>
             <DialogTitle>Unificar concepto</DialogTitle>
             <DialogDescription>
-              El nuevo concepto se aplicará a las {selectionCount} transacciones seleccionadas.
+              El nuevo concepto se aplicará a los {selectionCount} movimientos seleccionados.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

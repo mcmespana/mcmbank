@@ -308,12 +308,12 @@ export function ContactoForm({
                 title="Copiar IBAN"
                 aria-label={isCopied(ibanNormalizado) ? "IBAN copiado" : "Copiar IBAN"}
               >
-                <Copy className={cn("h-4 w-4", isCopied(ibanNormalizado) && "text-green-600")} />
+                <Copy className={cn("h-4 w-4", isCopied(ibanNormalizado) && "text-ok")} />
               </Button>
             )}
           </div>
           {iban && !ibanValido && (
-            <p id="contacto-iban-error" className="text-xs text-red-600 dark:text-red-400">El dígito de control no cuadra. Revísalo o déjalo vacío.</p>
+            <p id="contacto-iban-error" className="text-xs text-bad">El dígito de control no cuadra. Revísalo o déjalo vacío.</p>
           )}
         </div>
         <div className="space-y-1.5">
@@ -328,7 +328,7 @@ export function ContactoForm({
             />
             {email && (
               <Button type="button" variant="outline" size="icon" onClick={() => copy(email.trim())} title="Copiar email" aria-label={isCopied(email.trim()) ? "Email copiado" : "Copiar email"}>
-                <Copy className={cn("h-4 w-4", isCopied(email.trim()) && "text-green-600")} />
+                <Copy className={cn("h-4 w-4", isCopied(email.trim()) && "text-ok")} />
               </Button>
             )}
           </div>
@@ -345,7 +345,7 @@ export function ContactoForm({
             />
             {telefono && (
               <Button type="button" variant="outline" size="icon" onClick={() => copy(telefono.trim())} title="Copiar teléfono" aria-label={isCopied(telefono.trim()) ? "Teléfono copiado" : "Copiar teléfono"}>
-                <Copy className={cn("h-4 w-4", isCopied(telefono.trim()) && "text-green-600")} />
+                <Copy className={cn("h-4 w-4", isCopied(telefono.trim()) && "text-ok")} />
               </Button>
             )}
           </div>

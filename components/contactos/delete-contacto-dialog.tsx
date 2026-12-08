@@ -168,7 +168,7 @@ export function DeleteContactoDialog({
             {bloqueadoPorPagos && (
               <Alert className="border-red-300/60 bg-red-50/70 dark:border-red-900/60 dark:bg-red-950/30">
                 <AlertDescription className="flex gap-2 text-xs">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
                   <span>
                     <strong>No se puede borrar.</strong> Tiene {usos.pagosMcm}{" "}
                     {usos.pagosMcm === 1 ? "pago MCM asociado" : "pagos MCM asociados"}, y un pago no puede quedarse sin
@@ -219,8 +219,8 @@ export function DeleteContactoDialog({
                           className={cn(
                             "shrink-0 text-xs font-semibold tabular-nums",
                             movimiento.importe < 0
-                              ? "text-red-600 dark:text-red-400"
-                              : "text-emerald-600 dark:text-emerald-400",
+                              ? "text-bad"
+                              : "text-ok",
                           )}
                         >
                           {formatCurrency(movimiento.importe)}
@@ -265,7 +265,7 @@ export function DeleteContactoDialog({
             {onArchive && !archivadoEfectivoContacto(contacto) && (
               <Alert className="border-amber-300/50 bg-amber-50/60 dark:border-amber-900/60 dark:bg-amber-950/30">
                 <AlertDescription className="flex gap-2 text-xs">
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
                   <span>
                     Si solo quieres dejar de verlo, <strong>archívalo</strong>. Desaparece de las listas y el histórico
                     se queda intacto.

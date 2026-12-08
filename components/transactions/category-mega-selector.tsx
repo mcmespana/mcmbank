@@ -226,7 +226,7 @@ export function CategoryMegaSelector({
               <span
                 className={cn(
                   "text-lg font-semibold",
-                  movement.importe >= 0 ? "text-emerald-600" : "text-rose-600",
+                  movement.importe >= 0 ? "text-ok" : "text-bad",
                 )}
               >
                 {formatCurrency(movement.importe)}

@@ -122,7 +122,7 @@ function CategoryDataRow({
       </TableCell>
       <TableCell className="whitespace-nowrap text-right tabular-nums">
         {row.income ? (
-          <span className="font-medium text-green-600 dark:text-green-400">{formatCurrency(row.income)}</span>
+          <span className="font-medium text-ok">{formatCurrency(row.income)}</span>
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
@@ -132,7 +132,7 @@ function CategoryDataRow({
       </TableCell>
       <TableCell className="whitespace-nowrap text-right tabular-nums">
         {row.expense ? (
-          <span className="font-medium text-red-600 dark:text-red-400">{formatCurrency(row.expense)}</span>
+          <span className="font-medium text-bad">{formatCurrency(row.expense)}</span>
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
@@ -146,7 +146,7 @@ function CategoryDataRow({
       <TableCell
         className={cn(
           "whitespace-nowrap text-right font-semibold tabular-nums",
-          rowBalance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
+          rowBalance >= 0 ? "text-ok" : "text-bad",
         )}
       >
         {rowBalance > 0 ? "+" : ""}
@@ -219,7 +219,7 @@ function CategoryMobileRow({
         <span
           className={cn(
             "shrink-0 font-semibold tabular-nums",
-            balance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
+            balance >= 0 ? "text-ok" : "text-bad",
           )}
         >
           {balance > 0 ? "+" : ""}
@@ -229,13 +229,13 @@ function CategoryMobileRow({
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
         <span>
           Ingresos{" "}
-          <span className="font-medium text-green-600 dark:text-green-400">
+          <span className="font-medium text-ok">
             {income ? formatCurrency(income) : "—"}
           </span>
         </span>
         <span>
           Gastos{" "}
-          <span className="font-medium text-red-600 dark:text-red-400">
+          <span className="font-medium text-bad">
             {expense ? formatCurrency(expense) : "—"}
           </span>
         </span>
@@ -675,10 +675,10 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                     burbuja repetía el color de la cifra y le quitaba sitio. */}
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <TrendingUp className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden />
+                    <TrendingUp className="h-4 w-4 shrink-0 text-ok" aria-hidden />
                     Ingresos
                   </p>
-                  <p className="text-lg font-bold tabular-nums lg:text-xl text-green-600 dark:text-green-400">
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-ok">
                     {formatCurrency(totals.income)}
                   </p>
                 </div>
@@ -688,10 +688,10 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
               <CardContent className="space-y-1 p-4">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <TrendingDown className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+                    <TrendingDown className="h-4 w-4 shrink-0 text-bad" aria-hidden />
                     Gastos
                   </p>
-                  <p className="text-lg font-bold tabular-nums lg:text-xl text-red-600 dark:text-red-400">
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-bad">
                     {formatCurrency(totals.expense)}
                   </p>
                 </div>
@@ -710,7 +710,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                   <p
                     className={cn(
                       "text-lg font-bold tabular-nums lg:text-2xl",
-                      totals.balance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
+                      totals.balance >= 0 ? "text-ok" : "text-bad",
                     )}
                   >
                     {totals.balance > 0 ? "+" : ""}
@@ -728,14 +728,14 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                 aggregate.ingresos,
                 "Ingresos por categoría",
                 totals.income,
-                <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" aria-hidden />,
+                <TrendingUp className="h-4 w-4 text-ok" aria-hidden />,
               )}
             {aggregate.gastos.length > 0 &&
               renderDonut(
                 aggregate.gastos,
                 "Gastos por categoría",
                 totals.expense,
-                <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" aria-hidden />,
+                <TrendingDown className="h-4 w-4 text-bad" aria-hidden />,
               )}
           </div>
 
@@ -926,7 +926,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap text-right tabular-nums">
                                   {g.income ? (
-                                    <span className="font-semibold text-green-600 dark:text-green-400">
+                                    <span className="font-semibold text-ok">
                                       {formatCurrency(g.income)}
                                     </span>
                                   ) : (
@@ -938,7 +938,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap text-right tabular-nums">
                                   {g.expense ? (
-                                    <span className="font-semibold text-red-600 dark:text-red-400">
+                                    <span className="font-semibold text-bad">
                                       {formatCurrency(g.expense)}
                                     </span>
                                   ) : (
@@ -952,8 +952,8 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                                   className={cn(
                                     "whitespace-nowrap text-right font-bold tabular-nums",
                                     groupBalance >= 0
-                                      ? "text-green-600 dark:text-green-400"
-                                      : "text-red-600 dark:text-red-400",
+                                      ? "text-ok"
+                                      : "text-bad",
                                   )}
                                 >
                                   {groupBalance > 0 ? "+" : ""}
@@ -983,11 +983,11 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                   <TableFooter>
                     <TableRow>
                       <TableCell className="sticky left-0 z-10 bg-muted font-semibold">Total</TableCell>
-                      <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums text-green-600 dark:text-green-400">
+                      <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums text-ok">
                         {formatCurrency(totals.income)}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell" />
-                      <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums text-red-600 dark:text-red-400">
+                      <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums text-bad">
                         {formatCurrency(totals.expense)}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell" />
@@ -995,8 +995,8 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                         className={cn(
                           "whitespace-nowrap text-right font-bold tabular-nums",
                           totals.balance >= 0
-                            ? "text-green-600 dark:text-green-400"
-                            : "text-red-600 dark:text-red-400",
+                            ? "text-ok"
+                            : "text-bad",
                         )}
                       >
                         {totals.balance > 0 ? "+" : ""}

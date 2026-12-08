@@ -234,7 +234,7 @@ export function CategoryCard({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 sm:h-7 sm:w-7 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 p-0"
+                      className="h-6 w-6 sm:h-7 sm:w-7 text-ok hover:bg-emerald-50 dark:hover:bg-emerald-950/30 p-0"
                       onClick={() => onAddSubcategory?.(category)}
                       aria-label={`Añadir subcategoría a ${category.nombre}`}
                       title={addSubcategoryTitle}
@@ -257,7 +257,7 @@ export function CategoryCard({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 sm:h-7 sm:w-7 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 p-0"
+                        className="h-6 w-6 sm:h-7 sm:w-7 text-warn hover:bg-amber-50 dark:hover:bg-amber-950/30 p-0"
                         onClick={() => onToggleActive?.(category)}
                         aria-label={isInactive ? `Mostrar ${category.nombre}` : `Ocultar ${category.nombre}`}
                         title={toggleTitle}
@@ -273,7 +273,7 @@ export function CategoryCard({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 sm:h-7 sm:w-7 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 p-0"
+                        className="h-6 w-6 sm:h-7 sm:w-7 text-bad hover:bg-red-50 dark:hover:bg-red-950/30 p-0"
                         onClick={() => onDelete(category)}
                         aria-label={`Eliminar ${category.nombre}`}
                         title="Eliminar categoría"

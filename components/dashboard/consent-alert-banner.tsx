@@ -60,7 +60,7 @@ export function ConsentAlertBanner() {
           "toque-encima absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           hayCaducados
             ? "text-red-500 hover:bg-red-200/50 dark:hover:bg-red-900/40"
-            : "text-amber-600 hover:bg-amber-200/50 dark:hover:bg-amber-900/40",
+            : "text-warn hover:bg-amber-200/50 dark:hover:bg-amber-900/40",
         )}
       >
         <X className="h-4 w-4" aria-hidden />
@@ -71,8 +71,8 @@ export function ConsentAlertBanner() {
           className={cn(
             "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
             hayCaducados
-              ? "bg-red-500/15 text-red-600 dark:text-red-400"
-              : "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+              ? "bg-red-500/15 text-bad"
+              : "bg-amber-500/15 text-warn",
           )}
         >
           <AlertTriangle className="h-5 w-5" aria-hidden />
@@ -132,8 +132,8 @@ export function ConsentAlertBanner() {
                   className={cn(
                     "whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold",
                     a.expirado
-                      ? "bg-red-500/15 text-red-700 dark:text-red-300"
-                      : "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                      ? "bg-red-500/15 text-bad"
+                      : "bg-amber-500/15 text-warn",
                   )}
                 >
                   {textoEstado(a)}

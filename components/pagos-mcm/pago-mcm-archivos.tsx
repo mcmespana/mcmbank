@@ -97,7 +97,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
         )}
       </div>
 
-      {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p className="text-xs text-bad">{error}</p>}
 
       {loading && archivos.length === 0 && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">

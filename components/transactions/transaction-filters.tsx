@@ -113,7 +113,7 @@ export function TransactionFiltersComponent({
         className={`w-full justify-start gap-2 ${
           filters.facturaPendiente
             ? "bg-amber-500 hover:bg-amber-600 text-white"
-            : "bg-background hover:bg-amber-50 border-amber-200 text-amber-700 dark:hover:bg-amber-950/20 dark:text-amber-400"
+            : "bg-background hover:bg-amber-50 border-amber-200 text-warn dark:hover:bg-amber-950/20"
         }`}
       >
         <AlertTriangle className="h-4 w-4" />
@@ -197,7 +197,7 @@ export function TransactionFiltersComponent({
                 <SelectItem key={account.id} value={account.id}>
                   <div className="flex items-center gap-2">
                     {account.tipo === "caja" ? (
-                      <PiggyBank className="h-4 w-4 text-amber-600" />
+                      <PiggyBank className="h-4 w-4 text-warn" />
                     ) : (
                       <Building2 className="h-4 w-4 text-blue-600" />
                     )}

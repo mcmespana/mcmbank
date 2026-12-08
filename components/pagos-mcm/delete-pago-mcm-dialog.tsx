@@ -51,7 +51,7 @@ export function DeletePagoMcmDialog({ pago, open, onOpenChange, onDelete }: Dele
           <DialogDescription>
             El pago se eliminará. Tendrás unos segundos para deshacerlo desde el aviso.
             {pago.movimiento && (
-              <span className="mt-2 block text-amber-700 dark:text-amber-300">
+              <span className="mt-2 block text-warn">
                 Este pago está vinculado a un movimiento bancario. El movimiento NO se eliminará, solo perderá el
                 vínculo (que se recupera si deshaces).
               </span>

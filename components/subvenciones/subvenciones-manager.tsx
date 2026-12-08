@@ -835,7 +835,7 @@ function SubvencionRow({
             onGuardar={(e) => g({ estado: e }, `${nombreCorto}: ${SUBVENCION_ESTADO_INFO[e].label}`)}
           />
           {s.justificacion_completa && (
-            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Justificación completa" />
+            <Check className="h-3.5 w-3.5 shrink-0 text-ok" aria-label="Justificación completa" />
           )}
         </div>
 

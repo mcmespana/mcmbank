@@ -354,7 +354,7 @@ export function TransactionDetail({
         {!movement ? (
           <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground">
             <LoadingSpinner size="md" />
-            <span>Cargando transacción...</span>
+            <span>Cargando movimiento…</span>
           </div>
         ) : (
           <>
@@ -366,7 +366,7 @@ export function TransactionDetail({
                       <ArrowLeft className="h-4 w-4" />
                     </Button>
                   )}
-                  <SheetTitle className="text-xl font-semibold text-left">Transacción</SheetTitle>
+                  <SheetTitle className="text-xl font-semibold text-left">Movimiento</SheetTitle>
                 </div>
 
                 <div className="bg-muted/30 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 mt-4">
@@ -404,7 +404,7 @@ export function TransactionDetail({
                         onClick={handleAmountClick}
                         className={cn(
                           "text-center font-bold tabular-nums text-xl sm:text-2xl hover:bg-muted/50 px-3 py-2 rounded transition-colors",
-                          (formData.importe || 0) >= 0 ? "text-green-600" : "text-red-600",
+                          (formData.importe || 0) >= 0 ? "text-ok" : "text-bad",
                         )}
                       >
                         {formatCurrency(formData.importe || 0)}
@@ -488,7 +488,7 @@ export function TransactionDetail({
                 <TabsContent value="datos" className="space-y-4 mt-4">
                   {showAmountConfirm && (
                     <Alert className="border border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
-                      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                      <AlertTriangle className="h-4 w-4 text-warn" />
                       <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-sm">
                         <span className="font-medium">¿Seguro que quieres editar el importe?</span>
                         <div className="flex flex-row-reverse items-center gap-2">
@@ -526,7 +526,7 @@ export function TransactionDetail({
                         id="concepto"
                         value={formData.concepto || ""}
                         onChange={(e) => setFormData((prev) => ({ ...prev, concepto: e.target.value }))}
-                        placeholder="Concepto de la transacción"
+                        placeholder="Concepto del movimiento"
                       />
                     </div>
 
@@ -584,7 +584,7 @@ export function TransactionDetail({
                         href={`/facturas?factura=${facturaVinculada.id}${movement?.id ? `&mov=${movement.id}` : ""}`}
                         className="flex items-center gap-2.5 rounded-lg border border-emerald-200/70 bg-emerald-50/60 px-3 py-2 text-emerald-900 transition-colors hover:bg-emerald-100/60 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-ok dark:bg-emerald-900/60">
                           <ReceiptText className="h-3.5 w-3.5" />
                         </span>
                         <span className="min-w-0 flex-1 text-xs">
@@ -685,7 +685,7 @@ export function TransactionDetail({
                     saveStatus === "saving"
                       ? "bg-background/90 text-muted-foreground"
                       : saveStatus === "saved"
-                      ? "bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-300 border-green-200 dark:border-green-800"
+                      ? "bg-green-50 text-ok dark:bg-green-950/30 border-green-200 dark:border-green-800"
                       : "bg-muted/80 text-muted-foreground dark:bg-background/70",
                   )}
                 >
@@ -700,7 +700,7 @@ export function TransactionDetail({
                         className={cn(
                           "h-4 w-4",
                           saveStatus === "saved"
-                            ? "text-green-600 dark:text-green-400"
+                            ? "text-ok"
                             : "text-muted-foreground",
                         )}
                       />

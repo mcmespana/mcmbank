@@ -249,7 +249,7 @@ export function ConciliacionSheet({
         <span
           className={cn(
             "shrink-0 text-sm font-semibold tabular-nums",
-            item.importe >= 0 ? "text-emerald-600" : "text-red-500",
+            item.importe >= 0 ? "text-ok" : "text-red-500",
             item.arreglado && "line-through opacity-60",
           )}
         >
@@ -318,7 +318,7 @@ export function ConciliacionSheet({
             ) : (
               <>
                 {todoConciliado && (
-                  <div className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
+                  <div className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-medium text-ok dark:border-emerald-800 dark:bg-emerald-900/20">
                     <PartyPopper className="h-5 w-5 shrink-0" />
                     ¡Todo conciliado! El informe ya recoge todos los movimientos.
                   </div>
@@ -382,7 +382,7 @@ export function ConciliacionSheet({
                           variant="ghost"
                           size="sm"
                           className="h-7 w-7 p-0 text-muted-foreground"
-                          title="Ver en Transacciones (nueva pestaña)"
+                          title="Ver en Movimientos (nueva pestaña)"
                           asChild
                         >
                           <a
@@ -414,7 +414,7 @@ export function ConciliacionSheet({
                         variant="ghost"
                         size="sm"
                         className="h-7 w-7 shrink-0 p-0 text-muted-foreground"
-                        title="Ver en Transacciones (nueva pestaña)"
+                        title="Ver en Movimientos (nueva pestaña)"
                         asChild
                       >
                         <a

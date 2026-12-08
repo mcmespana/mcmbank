@@ -223,9 +223,9 @@ function ValidacionPanel({
 
       {r.cuadra ? (
         <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">
-          Sumando entradas y salidas e incorporando el remanente, terminas el ejercicio con{" "}
-          <strong className="tabular-nums">{eur(r.disponibleFinal)}</strong> — exactamente el saldo
-          real de tus cuentas al {finLabel}. 👌
+          Remanente más entradas menos salidas: terminas con{" "}
+          <strong className="tabular-nums">{eur(r.disponibleFinal)}</strong>, exactamente el saldo real
+          de tus cuentas al {finLabel}.
         </p>
       ) : (
         <div className="mt-2 space-y-1.5">
@@ -258,7 +258,7 @@ function ValidacionPanel({
             <ul className="space-y-1 rounded-md bg-background/70 p-2.5 text-xs text-muted-foreground">
               {hayNoRecogido && (
                 <li className="flex gap-1.5">
-                  <span>•</span>
+                  <span aria-hidden>•</span>
                   <span>
                     <strong>{r.noRecogidoMovs} movimientos del periodo no los recoge ninguna fila</strong>
                     {": "}
@@ -275,7 +275,7 @@ function ValidacionPanel({
               )}
               {hayDoble && (
                 <li className="flex gap-1.5">
-                  <span>•</span>
+                  <span aria-hidden>•</span>
                   <span>
                     <strong>Importes contados más de una vez</strong>
                     {": "}
@@ -293,7 +293,7 @@ function ValidacionPanel({
               )}
               {remananteDistinto && (
                 <li className="flex gap-1.5">
-                  <span>•</span>
+                  <span aria-hidden>•</span>
                   <span>
                     El remanente del informe (<span className="tabular-nums">{eur(r.remanenteInforme)}</span>)
                     no coincide con el saldo inicial real (
@@ -1017,7 +1017,7 @@ export function GenerarInformeDialog({
                     <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       El saldo real al cierre es {eur(result.resumen.saldoFinalReal)} (descuadre de{" "}
-                      {eur(Math.abs(result.resumen.descuadre))}) — repásalo en el Sheet.
+                      {eur(Math.abs(result.resumen.descuadre))}). Repásalo en el Sheet.
                     </p>
                   ))}
               </div>

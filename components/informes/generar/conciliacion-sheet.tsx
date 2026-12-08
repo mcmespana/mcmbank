@@ -294,7 +294,7 @@ export function ConciliacionSheet({
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full w-full origin-left rounded-full bg-emerald-500 transition-transform duration-500 ease-out"
+                    className="h-full w-full origin-left rounded-full bg-emerald-500 transition-transform duration-200 ease-out"
                     style={{ transform: `scaleX(${total ? arreglados / total : 0})` }}
                   />
                 </div>

@@ -133,7 +133,7 @@ export function SubirInformeSheet({
     const valid: File[] = []
     for (const f of accepted) {
       if (f.size > INFORME_MAX_FILE_SIZE) {
-        toast.error(`"${f.name}" supera el tamaño máximo (25MB)`)
+        toast.error(`"${f.name}" supera el tamaño máximo (25 MB)`)
         continue
       }
       if (f.type && !INFORME_MIME_TYPES.includes(f.type)) {
@@ -356,7 +356,7 @@ export function SubirInformeSheet({
               <input {...getInputProps()} />
               <UploadCloud className="mb-2 h-8 w-8 text-muted-foreground" aria-hidden />
               <p className="text-sm font-medium">Arrastra archivos o pulsa para elegirlos</p>
-              <p className="mt-1 text-xs text-muted-foreground">PDF, Word (.docx) o Excel (.xlsx) · máx 25MB</p>
+              <p className="mt-1 text-xs text-muted-foreground">PDF, Word (.docx) o Excel (.xlsx), máx. 25 MB</p>
             </div>
             {files.length > 0 && (
               <div className="space-y-1.5 pt-1">

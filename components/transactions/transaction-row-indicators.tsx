@@ -123,7 +123,7 @@ export function TransactionRowIndicators({
         <TooltipProvider delayDuration={150}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <div className="h-[18px] w-[18px] sm:h-5 sm:w-5 rounded-full bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center" aria-label="Pago MCM">
+              <div className="h-[18px] w-[18px] sm:h-5 sm:w-5 rounded-full bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center" role="img" aria-label="Pago MCM">
                 <HandCoins className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
               </div>
             </TooltipTrigger>
@@ -142,7 +142,7 @@ export function TransactionRowIndicators({
             <TooltipTrigger asChild>
               <div
                 className="h-[18px] w-[18px] sm:h-5 sm:w-5 rounded-full bg-sky-100 dark:bg-sky-950/40 flex items-center justify-center"
-                aria-label="Factura vinculada"
+                role="img" aria-label="Factura vinculada"
               >
                 <Receipt className="h-3 w-3 text-sky-700 dark:text-sky-300" />
               </div>
@@ -160,7 +160,7 @@ export function TransactionRowIndicators({
             <TooltipTrigger asChild>
               <div
                 className="h-[18px] w-[18px] sm:h-5 sm:w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center"
-                aria-label="Falta factura"
+                role="img" aria-label="Falta factura"
               >
                 <AlertTriangle className="h-3 w-3 text-amber-700 dark:text-amber-300" />
               </div>
@@ -179,7 +179,7 @@ export function TransactionRowIndicators({
             e.stopPropagation()
             onOpenFiles?.()
           }}
-          aria-label="Archivos adjuntos"
+          aria-label={fileCount === 1 ? "1 archivo adjunto" : `${fileCount} archivos adjuntos`}
         >
           <div className="h-[18px] w-[18px] sm:h-5 sm:w-5 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
             <FileText className="h-3 w-3 text-gray-600 dark:text-gray-400" />

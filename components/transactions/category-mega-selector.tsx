@@ -198,7 +198,7 @@ export function CategoryMegaSelector({
                   <BankAvatar account={account || undefined} size="sm" />
                 </div>
                 <div className="space-y-1 min-w-0">
-                  <p className="text-[11px] tracking-wide text-muted-foreground uppercase">
+                  <p className="text-xs text-muted-foreground">
                     {account?.nombre || account?.banco_nombre || "Cuenta sin nombre"}
                   </p>
                   <h2 className="text-base font-semibold leading-tight line-clamp-2 sm:line-clamp-1">{movement.concepto}</h2>
@@ -210,17 +210,9 @@ export function CategoryMegaSelector({
                 </div>
               </>
             ) : bulkSelectionLabel ? (
-              <div className="flex items-start gap-3">
-                <div className="hidden h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary/15 text-xl text-primary sm:flex">
-                  ✨
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Selección múltiple</p>
-                  <h2 className="text-base font-semibold leading-tight sm:text-lg">{bulkSelectionLabel}</h2>
-                  <p className="text-xs text-muted-foreground">
-                    Todas recibirán la misma categoría en un abrir y cerrar de ojos.
-                  </p>
-                </div>
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold leading-tight sm:text-lg">{bulkSelectionLabel}</h2>
+                <p className="text-xs text-muted-foreground">Todas recibirán la misma categoría.</p>
               </div>
             ) : title ? (
               <div className="flex items-start gap-3">

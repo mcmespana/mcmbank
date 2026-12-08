@@ -948,7 +948,7 @@ export function TransactionManager() {
                   <div className="min-w-0 space-y-1">
                     <SelectionSummary movements={selectedMovements as unknown as MovimientoConRelaciones[]} />
                     <p className="text-xs text-muted-foreground">
-                      <kbd className="rounded border bg-background/80 px-1 py-0.5 font-mono text-[10px]">Shift</kbd>
+                      <kbd className="rounded border bg-background/80 px-1 py-0.5 font-mono text-xs">Shift</kbd>
                       +Click sobre otro círculo para seleccionar todo el rango.
                     </p>
                   </div>
@@ -1121,6 +1121,9 @@ export function TransactionManager() {
             selectedMovementIds={selectedMovementIds}
             onMovementSelectionChange={handleMovementSelectionChange}
             onRequestCreateCategory={requestCreateCategory}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
+            onCreate={() => setCreateFormOpen(true)}
           />
         </div>
       </div>

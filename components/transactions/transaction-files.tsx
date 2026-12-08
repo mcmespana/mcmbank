@@ -234,7 +234,7 @@ export function TransactionFiles({ movementId, delegacionId, onCountChange }: Tr
                 <ReceiptText className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700/80 dark:text-emerald-400/80">
+                <p className="text-xs font-medium uppercase tracking-wide text-emerald-700/80 dark:text-emerald-400/80">
                   Vinculada con la factura
                 </p>
                 <p className="truncate text-sm font-semibold">

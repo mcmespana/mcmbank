@@ -551,7 +551,7 @@ export function TransactionDetail({
                   <div className="space-y-2">
                     <Label htmlFor="contacto" className="text-sm font-medium flex items-center gap-1.5">
                       Contacto
-                      <span className="text-[11px] font-normal text-muted-foreground">(opcional)</span>
+                      <span className="text-xs font-normal text-muted-foreground">(opcional)</span>
                     </Label>
                     <ContactoSelector
                       contactos={contactos}
@@ -572,7 +572,7 @@ export function TransactionDetail({
                       placeholder="Sin contacto vinculado"
                     />
                     {movement?.contacto && (
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Tipo:{" "}
                         <span className="font-medium">
                           {CONTACTO_TIPO_INFO[movement.contacto.tipo].label}
@@ -621,7 +621,7 @@ export function TransactionDetail({
                       />
                       <span className="text-sm">
                         <span className="font-medium">Falta la factura</span>
-                        <span className="block text-[11px] text-muted-foreground">
+                        <span className="block text-xs text-muted-foreground">
                           Márcalo para acordarte de subirla o vincularla más tarde.
                         </span>
                       </span>

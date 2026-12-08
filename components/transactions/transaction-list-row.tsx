@@ -311,7 +311,7 @@ export const TransactionListRow = memo(function TransactionListRow({
                   {movement.contacto && (
                     <span
                       className={cn(
-                        "hidden sm:inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+                        "hidden sm:inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-medium",
                         CONTACTO_TIPO_INFO[movement.contacto.tipo].bgClass,
                         CONTACTO_TIPO_INFO[movement.contacto.tipo].textClass,
                         CONTACTO_TIPO_INFO[movement.contacto.tipo].borderClass,
@@ -340,7 +340,7 @@ export const TransactionListRow = memo(function TransactionListRow({
                   <div className="mb-0.5">
                     <AmountDisplay amount={movement.importe} size="sm" />
                   </div>
-                  <div className="text-xs text-muted-foreground bg-muted/30 px-1.5 sm:px-2 py-0.5 rounded-md whitespace-nowrap inline-block">
+                  <div className="text-xs text-muted-foreground tabular-nums bg-muted/30 px-1.5 sm:px-2 py-0.5 rounded-md whitespace-nowrap inline-block">
                     {formatDate(movement.fecha)}
                   </div>
                 </div>

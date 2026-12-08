@@ -60,11 +60,10 @@ export function TransactionFiltersComponent({
   return (
     <div className="space-y-4">
       {hasActiveFilters && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 p-2.5 rounded-lg border border-blue-200 dark:border-blue-800">
+        <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="h-2 w-2 bg-blue-500 rounded-full shrink-0"></div>
-              <span className="text-xs font-medium text-blue-700 dark:text-blue-300 truncate">
+              <span className="text-xs font-medium text-primary tabular-nums truncate" aria-live="polite">
                 {activeFilterCount} filtro{activeFilterCount !== 1 ? "s" : ""} activo{activeFilterCount !== 1 ? "s" : ""}
               </span>
             </div>
@@ -72,10 +71,10 @@ export function TransactionFiltersComponent({
               variant="outline"
               size="sm"
               onClick={onClearFilters}
-              className="h-7 px-2 text-xs bg-white/80 hover:bg-white border-blue-300 text-blue-700 hover:text-blue-800 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950/70"
+              className="h-7 px-2 text-xs"
             >
               <X className="mr-1 h-3.5 w-3.5" />
-              Quitar
+              Quitar filtros
             </Button>
           </div>
         </div>
@@ -231,10 +230,11 @@ export function TransactionFiltersComponent({
                 key={t}
                 type="button"
                 onClick={() => toggleContactoTipo(t)}
+                aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] transition-colors",
+                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors",
                   active
-                    ? `${info.bgClass} ${info.textClass} ${info.borderClass} shadow-sm`
+                    ? `${info.bgClass} ${info.textClass} ${info.borderClass}`
                     : "border-border/40 bg-background/60 text-muted-foreground hover:bg-muted",
                 )}
               >

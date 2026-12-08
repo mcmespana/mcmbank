@@ -7,6 +7,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { ErrorMessage } from "@/components/ui/error-message"
 import { TransactionListRow } from "./transaction-list-row"
 import { TransactionListSkeleton } from "./transaction-list-skeleton"
+import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { MousePointerClick, SearchX } from "lucide-react"
 import type {
@@ -116,6 +117,11 @@ interface TransactionListProps {
     assign: (categoryId: string) => void | Promise<void>,
     parent?: Categoria,
   ) => void
+  /** Si el vacío viene de los filtros, el estado vacío ofrece quitarlos. */
+  hasActiveFilters?: boolean
+  onClearFilters?: () => void
+  /** Salida del vacío cuando no hay filtros: crear o importar. */
+  onCreate?: () => void
 }
 
 export function TransactionList({
@@ -134,6 +140,9 @@ export function TransactionList({
   selectedMovementIds,
   onMovementSelectionChange,
   onRequestCreateCategory,
+  hasActiveFilters,
+  onClearFilters,
+  onCreate,
 }: TransactionListProps) {
   // Refs de callback guardadas en estado (no en useRef): tanto el
   // virtualizador como el IntersectionObserver necesitan re-ejecutarse en
@@ -309,10 +318,19 @@ export function TransactionList({
     return (
       <div className="h-full overflow-auto">
         <EmptyState
-          title="No se encontraron transacciones"
-          description="Prueba ajustando los filtros o agrega una nueva transacción para comenzar."
+          title={hasActiveFilters ? "Ningún movimiento con estos filtros" : "Aún no hay movimientos"}
           icon={<SearchX className="h-6 w-6" />}
-        />
+        >
+          {hasActiveFilters && onClearFilters ? (
+            <Button variant="outline" size="sm" onClick={onClearFilters}>
+              Quitar filtros
+            </Button>
+          ) : onCreate ? (
+            <Button variant="outline" size="sm" onClick={onCreate}>
+              Añadir transacción
+            </Button>
+          ) : null}
+        </EmptyState>
       </div>
     )
   }
@@ -331,7 +349,7 @@ export function TransactionList({
             <MousePointerClick className="h-3.5 w-3.5" />
             <span>
               Click sobre el círculo para seleccionar varias ·{" "}
-              <kbd className="rounded border bg-muted px-1 py-0.5 font-mono text-[10px]">Shift</kbd>+Click para un
+              <kbd className="rounded border bg-muted px-1 py-0.5 font-mono text-xs">Shift</kbd>+Click para un
               rango
             </span>
           </p>

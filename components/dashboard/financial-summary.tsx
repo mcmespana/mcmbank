@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, type ReactNode } from "react"
+import { memo, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -60,7 +60,7 @@ export const FinancialSummary = memo(function FinancialSummary({ from, to }: Pro
   // No depende del periodo seleccionado — es el dinero que hay ahora. Fecha
   // local, no `toISOString()`: entre las 00:00 y las 02:00 en España esa da
   // el día de ayer y deja fuera los movimientos de hoy.
-  const today = toLocalDateString(new Date())
+  const [today] = useState(() => toLocalDateString(new Date()))
   const { summary: allTime, loading: loadingAllTime, error: errorAllTime } = useFinancialSummary("1970-01-01", today)
 
   const pendientes = summary.sin_categoria

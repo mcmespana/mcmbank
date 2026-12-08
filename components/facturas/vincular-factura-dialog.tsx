@@ -18,6 +18,7 @@ import { DatabaseService } from "@/lib/services/database"
 import { formatCurrency, formatDate } from "@/lib/utils/format"
 import { FACTURA_ESTADO_INFO } from "@/lib/utils/facturas"
 import type { FacturaConRelaciones } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface VincularFacturaDialogProps {
   movimientoId: string | null
@@ -66,7 +67,7 @@ export function VincularFacturaDialog({
       onOpenChange(false)
       await onLinked?.()
     } catch (err) {
-      toast.error("No se pudo vincular: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido vincular"))
     } finally {
       setBusy(false)
     }

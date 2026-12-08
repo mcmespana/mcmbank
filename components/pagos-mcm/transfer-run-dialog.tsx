@@ -34,6 +34,7 @@ import { formatCurrency, formatDate } from "@/lib/utils/format"
 import { formatearIban, normalizarIban } from "@/lib/utils/iban"
 import { formatImporteBanco, getConceptoTransferenciaSugerido } from "@/lib/utils/transferencia"
 import type { PagoMcmConRelaciones } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface TransferRunDialogProps {
   pagos: PagoMcmConRelaciones[]
@@ -180,7 +181,7 @@ export function TransferRunDialog({
       setCompletados((prev) => [...prev, pago.id])
       advance()
     } catch (err) {
-      toast.error("No se pudo marcar como pagado: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se ha podido marcar como pagado"))
     } finally {
       setBusy(false)
     }
@@ -232,7 +233,7 @@ export function TransferRunDialog({
         <div className="rounded-lg border bg-muted/30 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Beneficiario
               </div>
               <div className="truncate text-lg font-semibold">
@@ -243,7 +244,7 @@ export function TransferRunDialog({
               )}
             </div>
             <div className="shrink-0 text-right">
-              <div className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Importe
               </div>
               <div className="text-2xl font-bold tabular-nums text-primary">
@@ -283,7 +284,7 @@ export function TransferRunDialog({
         <Alert className="border-amber-300/60 bg-amber-50/60 py-2 dark:bg-amber-950/30">
           <ShieldAlert className="h-4 w-4 text-amber-700 dark:text-amber-300" />
           <AlertDescription className="text-xs text-amber-900 dark:text-amber-200">
-            Este asistente no realiza transferencias de verdad: sólo registra el pago como hecho.
+            Esto no hace la transferencia: solo registra el pago como hecho.
           </AlertDescription>
         </Alert>
 
@@ -295,6 +296,7 @@ export function TransferRunDialog({
             copyValue={sugerencia.iban}
             copied={justCopied === "iban"}
             onCopy={() => doCopy("iban", sugerencia.iban)}
+            mono
           />
           <CopyRow
             label="Importe"
@@ -302,7 +304,6 @@ export function TransferRunDialog({
             copyValue={sugerencia.importe}
             copied={justCopied === "importe"}
             onCopy={() => doCopy("importe", sugerencia.importe)}
-            mono
           />
           <CopyRow
             label="Concepto"
@@ -392,22 +393,24 @@ function CopyRow({
       )}
     >
       <div className="flex w-24 shrink-0 flex-col">
-        <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
           {label}
         </span>
       </div>
       <div
         className={cn(
-          "min-w-0 flex-1 break-all text-sm",
-          mono && "font-mono tabular-nums",
-          multiline ? "whitespace-pre-wrap" : "truncate",
+          // Nunca se recorta: es lo que se teclea en el banco, y un IBAN con
+          // puntos suspensivos a 320 px no se puede comprobar a ojo.
+          "min-w-0 flex-1 text-sm tabular-nums [overflow-wrap:anywhere]",
+          mono && "font-mono",
+          multiline && "whitespace-pre-wrap",
         )}
       >
         {value || <span className="text-muted-foreground italic">(vacío)</span>}
       </div>
       <span
         className={cn(
-          "flex shrink-0 items-center gap-1 text-xs font-medium",
+          "flex min-w-[4.75rem] shrink-0 items-center justify-end gap-1 text-xs font-medium",
           copied ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground group-hover:text-primary",
         )}
       >

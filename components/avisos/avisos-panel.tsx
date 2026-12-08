@@ -135,7 +135,8 @@ export function AvisosPanel({
       className={cn(
         "flex h-full w-full flex-col overflow-hidden bg-card",
         "sm:h-auto sm:max-h-[min(80vh,680px)] sm:rounded-xl sm:border sm:border-border",
-        "sm:shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-12px_rgba(0,0,0,0.18),0_40px_80px_-32px_rgba(0,0,0,0.26)]",
+        // Elevado: sombra en claro; en oscuro basta el borde (design.md §3.1).
+        "sm:shadow-xl dark:sm:shadow-none",
       )}
     >
       {/* Cabecera */}
@@ -150,13 +151,13 @@ export function AvisosPanel({
             <ChevronLeft className="h-[22px] w-[22px]" aria-hidden />
           </button>
           <div className="flex min-w-0 flex-col gap-1.5">
-            <h2 className="text-[17px] font-semibold leading-[1.1] tracking-[-0.01em] sm:text-[16px] sm:leading-[1.2]">
+            <h2 className="text-balance text-[17px] font-semibold leading-[1.1] tracking-[-0.01em] sm:text-[16px] sm:leading-[1.2]">
               Avisos y tareas
             </h2>
             <div className="flex items-center gap-[7px] text-[12px] leading-none text-muted-foreground">
-              <span className="truncate font-medium text-foreground">{miLadoLabel}</span>
+              <span className="truncate font-medium text-foreground" title={miLadoLabel}>{miLadoLabel}</span>
               <ArrowLeftRight className="h-[13px] w-[13px] shrink-0" aria-hidden />
-              <span className="truncate font-medium text-foreground">{otroLadoLabel}</span>
+              <span className="truncate font-medium text-foreground" title={otroLadoLabel}>{otroLadoLabel}</span>
             </div>
           </div>
         </div>
@@ -252,26 +253,21 @@ export function AvisosPanel({
       {/* Lista */}
       <div className="scrollbar-thin flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-0.5 sm:pb-[18px]">
         {error && (
-          <p className="my-2 rounded-xl bg-destructive/10 px-3 py-2 text-[12px] leading-snug text-destructive">
+          <p role="alert" className="my-2 rounded-lg bg-destructive/10 px-3 py-2 text-[12px] leading-snug text-destructive">
             {error}
           </p>
         )}
 
         {cargando && lista.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-[12.5px] text-muted-foreground">
+          <div role="status" className="flex items-center justify-center gap-2 py-12 text-[12.5px] text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
             Cargando…
           </div>
         ) : lista.length === 0 ? (
-          <div className="flex flex-col items-center gap-1.5 px-6 py-12 text-center">
-            <ClipboardList className="h-5 w-5 text-muted-foreground/40" aria-hidden />
-            <p className="text-[13px] font-medium text-foreground/80">
-              {pestana === "hechas" ? "Todavía no hay nada hecho" : "Nada por aquí"}
-            </p>
-            <p className="text-pretty text-[12px] leading-snug text-muted-foreground">
-              {pestana === "hechas"
-                ? "Lo que marquéis como hecho aparecerá aquí."
-                : "Cuando haya algo en esta dirección, aparecerá aquí."}
+          <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
+            <ClipboardList className="h-5 w-5 text-muted-foreground" aria-hidden />
+            <p className="text-pretty text-[13px] font-medium text-muted-foreground">
+              {pestana === "hechas" ? "Todavía no hay nada hecho" : "Nada pendiente en esta dirección"}
             </p>
           </div>
         ) : (

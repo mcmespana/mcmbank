@@ -218,7 +218,7 @@ export function PagosMcmManager() {
       await updatePago(pago.id, { estado: "cancelado" })
       toast.success("Pago cancelado")
     } catch (err) {
-      toast.error("No se pudo cancelar: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se ha podido cancelar"))
     }
   }
 
@@ -227,7 +227,7 @@ export function PagosMcmManager() {
       await updatePago(pago.id, { estado: "pendiente" })
       toast.success("Pago confirmado como pendiente")
     } catch (err) {
-      toast.error("No se pudo confirmar: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se ha podido confirmar"))
     }
   }
 
@@ -237,7 +237,7 @@ export function PagosMcmManager() {
       toast.success(`${borradoresSeleccionados.length} borrador(es) confirmados`)
       setSelectedIds(new Set())
     } catch (err) {
-      toast.error("No se pudieron confirmar todos: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se han podido confirmar todos"))
     }
   }
 
@@ -246,7 +246,7 @@ export function PagosMcmManager() {
       await unlinkFromMovimiento(pago.id)
       toast.success("Movimiento desvinculado")
     } catch (err) {
-      toast.error("No se pudo desvincular: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se ha podido desvincular"))
     }
   }
 

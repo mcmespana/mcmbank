@@ -19,6 +19,7 @@ import {
 import { cn } from "@/lib/utils"
 import type { Aviso, AvisoAsignable, AvisoDestinatario } from "@/lib/types/avisos"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { describirError } from "@/lib/utils/describir-error"
 import {
   descripcionDestinoCorreo,
   estaVencida,
@@ -42,13 +43,13 @@ interface AvisoItemProps {
   onCargarAsignables: (destinatario: AvisoDestinatario) => Promise<AvisoAsignable[]>
 }
 
-/** Insignia corta en mayúsculas de la fila superior de la tarjeta. */
+/** Insignia corta de la fila superior de la tarjeta. */
 function Insignia({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     <span
       className={cn(
         "inline-flex h-5 shrink-0 items-center gap-1 rounded-md px-2",
-        "text-[10.5px] font-bold uppercase leading-none tracking-[0.05em]",
+        "text-xs font-semibold leading-none",
         className,
       )}
     >
@@ -75,6 +76,7 @@ export function AvisoItem({
   const [asignarAbierto, setAsignarAbierto] = useState(false)
   const [asignables, setAsignables] = useState<AvisoAsignable[]>([])
   const [cargandoAsignables, setCargandoAsignables] = useState(false)
+  const [errorAsignables, setErrorAsignables] = useState<string | null>(null)
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -89,8 +91,10 @@ export function AvisoItem({
     setAsignarAbierto(siguiente)
     if (!siguiente) return
     setCargandoAsignables(true)
+    setErrorAsignables(null)
     onCargarAsignables(aviso.destinatario)
       .then(setAsignables)
+      .catch((err) => setErrorAsignables(describirError(err, "No se pudo cargar la lista")))
       .finally(() => setCargandoAsignables(false))
   }
 
@@ -143,6 +147,10 @@ export function AvisoItem({
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
           Cargando…
         </div>
+      ) : errorAsignables ? (
+        <p role="alert" className="select-text px-2 py-3 text-[12px] leading-snug text-destructive">
+          {errorAsignables}
+        </p>
       ) : asignables.length === 0 ? (
         <p className="px-2 py-3 text-[12px] leading-snug text-muted-foreground">
           No hay nadie a quien asignar en ese lado todavía.
@@ -160,7 +168,7 @@ export function AvisoItem({
                 persona.id === aviso.responsable_id && "font-medium",
               )}
             >
-              <span className="flex-1 truncate">{persona.nombre}</span>
+              <span className="flex-1 truncate" title={persona.nombre}>{persona.nombre}</span>
               {persona.id === aviso.responsable_id && (
                 <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
               )}
@@ -184,7 +192,7 @@ export function AvisoItem({
     <div
       onClick={aviso.noLeido ? () => onMarcarLeido(aviso.id) : undefined}
       className={cn(
-        "relative flex flex-col gap-[11px] rounded-[18px] border p-[15px] transition-colors duration-150",
+        "relative flex flex-col gap-[11px] rounded-xl border p-[15px] transition-colors duration-150",
         "sm:gap-2.5 sm:rounded-lg sm:p-3.5",
         hecha
           ? "border-border bg-muted/25"
@@ -197,13 +205,13 @@ export function AvisoItem({
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[7px] gap-y-1.5">
           {esTarea ? (
-            <Insignia className="bg-amber-500/[0.16] text-amber-800 dark:text-amber-300">Tarea</Insignia>
+            <Insignia className="bg-[oklch(var(--warn-fill)/0.16)] text-[oklch(var(--warn))]">Tarea</Insignia>
           ) : (
-            <Insignia className="bg-primary/[0.14] text-blue-700 dark:text-blue-300">Nota</Insignia>
+            <Insignia className="bg-primary/[0.14] text-accent-foreground">Nota</Insignia>
           )}
 
           {esTarea && aviso.urgente && !hecha && (
-            <Insignia className="bg-destructive/[0.12] text-red-700 dark:text-red-400">
+            <Insignia className="bg-destructive/[0.12] text-destructive">
               <Flag className="h-[11px] w-[11px]" aria-hidden />
               Urgente
             </Insignia>
@@ -211,7 +219,7 @@ export function AvisoItem({
 
           {/* Solo si no lo va a decir ya el indicador "Esperando" de la derecha */}
           {saliente && !hecha && !esTarea && (
-            <Insignia className="bg-muted font-semibold tracking-[0.04em] text-muted-foreground">
+            <Insignia className="bg-muted text-muted-foreground">
               Enviada por nosotros
             </Insignia>
           )}
@@ -219,13 +227,13 @@ export function AvisoItem({
 
         {/* Estado a la derecha: sin leer / esperando / leído */}
         {aviso.noLeido && !hecha ? (
-          <span className="inline-flex h-5 shrink-0 items-center gap-1.5 text-[11px] font-semibold leading-none text-blue-600 dark:text-blue-300">
+          <span className="inline-flex h-5 shrink-0 items-center gap-1.5 text-xs font-semibold leading-none text-accent-foreground">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />
             Sin leer
           </span>
         ) : saliente && esTarea && !hecha ? (
-          <span className="inline-flex h-5 shrink-0 items-center gap-1.5 text-[11px] font-medium leading-none text-muted-foreground">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          <span className="inline-flex h-5 shrink-0 items-center gap-1.5 text-xs font-medium leading-none text-muted-foreground">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[oklch(var(--warn-fill))]" />
             Esperando
           </span>
         ) : !esTarea && !hecha ? (
@@ -251,15 +259,16 @@ export function AvisoItem({
       {esTarea && aviso.responsable_id && (
         <div
           className={cn(
-            "flex items-center gap-2.5 rounded-xl border p-2.5 sm:gap-2.5 sm:rounded-[11px] sm:px-[11px] sm:py-[9px]",
-            aviso.esParaMi && !hecha ? "border-primary/35 bg-card" : "border-border bg-card",
+            // Fila tintada, no otra tarjeta con borde dentro de la tarjeta.
+            "flex items-center gap-2.5 rounded-lg p-2.5 sm:px-[11px] sm:py-[9px]",
+            aviso.esParaMi && !hecha ? "bg-primary/[0.07]" : "bg-muted/60",
           )}
         >
           <span
             className={cn(
               "flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-[26px] sm:w-[26px]",
               aviso.esParaMi && !hecha
-                ? "bg-primary/[0.12] text-blue-700 dark:text-blue-300"
+                ? "bg-primary/[0.12] text-accent-foreground"
                 : "bg-muted text-muted-foreground",
             )}
           >
@@ -268,29 +277,32 @@ export function AvisoItem({
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span
               className={cn(
-                "truncate text-[10.5px] font-semibold uppercase leading-none tracking-[0.05em]",
+                "truncate text-xs font-medium leading-none",
                 aviso.esParaMi && !hecha
-                  ? "text-blue-700 dark:text-blue-300"
+                  ? "text-accent-foreground"
                   : "text-muted-foreground",
               )}
             >
               {aviso.esParaMi && !hecha ? "Os lo han asignado a" : "Responsable"}
             </span>
-            <span className="truncate text-[13.5px] font-semibold leading-[1.1] sm:text-[13px]">
+            <span
+              className="truncate text-[13.5px] font-semibold leading-[1.1] sm:text-[13px]"
+              title={aviso.responsableNombre ?? undefined}
+            >
               {aviso.responsableNombre ?? "—"}
             </span>
           </span>
           {aviso.fecha_limite && (
             <span
               className={cn(
-                "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-semibold",
+                "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold tabular-nums",
                 vencida || aviso.urgente
-                  ? "bg-destructive/[0.10] text-red-700 dark:text-red-400"
+                  ? "bg-destructive/[0.10] text-destructive"
                   : "bg-muted text-muted-foreground",
               )}
             >
               <Calendar className="h-3 w-3" aria-hidden />
-              <span className="hidden sm:inline">{hecha ? "" : "Antes del "}</span>
+              {!hecha && <span className="sr-only sm:not-sr-only">Antes del </span>}
               {formatFechaLimiteCorta(aviso.fecha_limite)}
             </span>
           )}
@@ -300,8 +312,8 @@ export function AvisoItem({
       {/* Sin responsable: invitación a asignar */}
       {esTarea && !aviso.responsable_id && !hecha && puedeEscribir && (
         <Popover open={asignarAbierto} onOpenChange={abrirAsignar}>
-          <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-border bg-secondary/60 p-2.5 sm:rounded-[11px] sm:px-[11px] sm:py-[9px]">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground sm:h-[26px] sm:w-[26px]">
+          <div className="flex items-center gap-2.5 rounded-lg border border-dashed border-border p-2.5 sm:px-[11px] sm:py-[9px]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground sm:h-[26px] sm:w-[26px]">
               <UserPlus className="h-[15px] w-[15px] sm:h-3.5 sm:w-3.5" aria-hidden />
             </span>
             <span className="text-[12.5px] text-muted-foreground">Sin responsable asignado</span>
@@ -311,7 +323,7 @@ export function AvisoItem({
                 type="button"
                 disabled={ocupado === "asignar"}
                 onClick={(event) => event.stopPropagation()}
-                className="shrink-0 text-[12px] font-semibold text-blue-600 transition-colors hover:text-blue-700 disabled:opacity-50 dark:text-blue-300"
+                className="shrink-0 rounded-sm text-[12px] font-semibold text-accent-foreground transition-colors duration-150 hover:underline disabled:opacity-50"
               >
                 {ocupado === "asignar" ? "Asignando…" : "Asignar"}
               </button>
@@ -324,7 +336,10 @@ export function AvisoItem({
       {/* Meta: autor, dirección y cuándo */}
       <div className="flex flex-wrap items-center gap-x-[7px] gap-y-1.5 text-[12px] leading-none text-muted-foreground sm:text-[11.5px]">
         {aviso.referencia && (
-          <span className="inline-flex max-w-[160px] items-center truncate rounded-md bg-muted px-1.5 py-[3px] font-medium text-foreground/70">
+          <span
+            className="inline-block max-w-[10rem] truncate rounded-md bg-muted px-1.5 py-[3px] font-medium text-foreground/70"
+            title={aviso.referencia}
+          >
             {aviso.referencia}
           </span>
         )}
@@ -384,10 +399,11 @@ export function AvisoItem({
                   void ejecutar("completar", () => onCompletar(aviso.id))
                 }}
                 disabled={ocupado === "completar"}
+                aria-busy={ocupado === "completar"}
                 className={cn(
                   "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3.5 text-[14px] font-semibold",
                   "sm:h-8 sm:flex-none sm:justify-start sm:gap-1.5 sm:rounded-[9px] sm:px-[13px] sm:text-[12.5px]",
-                  "bg-foreground text-background transition-colors duration-150 hover:bg-foreground/90",
+                  "bg-foreground text-background transition-[background-color,transform] duration-150 hover:bg-foreground/90 active:scale-[0.97]",
                   "disabled:pointer-events-none disabled:opacity-60",
                 )}
               >
@@ -408,13 +424,14 @@ export function AvisoItem({
                   void ejecutar("notificar", () => onNotificar(aviso.id))
                 }}
                 disabled={ocupado === "notificar"}
+                aria-busy={ocupado === "notificar"}
                 title={notificado ? "Volver a avisar por correo" : "Avisar por correo"}
                 aria-label={notificado ? "Volver a avisar por correo" : "Avisar por correo"}
                 className={cn(
                   "inline-flex h-11 w-11 items-center justify-center gap-2 rounded-xl border border-border text-foreground/80",
                   "sm:h-8 sm:w-auto sm:rounded-[9px] sm:px-3 sm:text-[12.5px] sm:font-medium",
                   "transition-colors duration-150 hover:bg-muted disabled:pointer-events-none disabled:opacity-60",
-                  notificado && "text-blue-600 dark:text-blue-300",
+                  notificado && "text-accent-foreground",
                 )}
               >
                 {ocupado === "notificar" ? (

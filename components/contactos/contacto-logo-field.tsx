@@ -117,7 +117,7 @@ export function ContactoLogoField({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border/40 bg-card/40 p-4">
+    <div className="space-y-3 rounded-lg border border-border/60 p-4">
       <div className="flex items-start gap-3">
         <EntityAvatar
           name={nombre || "Proveedor"}

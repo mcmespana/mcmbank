@@ -183,15 +183,14 @@ export function FacturaConciliacionPanel({
         <p className="flex items-start gap-1.5 rounded-md bg-primary/5 px-2.5 py-1.5 text-xs text-primary">
           <PartyPopper className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>
-            Fijo que es este. Mismo importe y por las mismas fechas: ya te lo he marcado, tú solo
-            guarda.
+            Fijo que es este: mismo importe y mismas fechas. Ya está marcado, solo falta guardar.
           </span>
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">
           {importePendiente != null
-            ? "Gastos con un importe parecido (con un pelín de margen) sin factura vinculada, ordenados por afinidad."
-            : "Últimos gastos sin factura vinculada. Añade el importe a la factura para afinar la búsqueda."}
+            ? "Gastos sin factura con un importe parecido, de más a menos afinidad."
+            : "Últimos gastos sin factura. Pon el importe para afinar la búsqueda."}
         </p>
       )}
 
@@ -201,9 +200,8 @@ export function FacturaConciliacionPanel({
         </div>
       ) : candidatos.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-6 text-center text-sm text-muted-foreground">
-          No hay movimientos candidatos. Puede que aún no se haya importado del banco, que se pagara
-          fuera de MCM Bank, o que el importe del banco no sea exactamente el de la factura: búscalo a
-          mano aquí abajo.
+          Ningún gasto encaja. Puede que aún no se haya importado, que se pagara fuera de MCM Bank o
+          que el importe del banco no coincida: búscalo a mano aquí abajo.
         </div>
       ) : (
         <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">

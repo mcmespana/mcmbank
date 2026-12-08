@@ -142,17 +142,15 @@ export const FacturaRow = memo(function FacturaRow({
 
   return (
     <>
-      {/* borderClass, no dotClass: dotClass es "bg-emerald-500" (para el puntito
-          de los badges) — pasado como accentClass, ListRow pintaba TODA la fila
-          de verde sólido en vez de solo el borde izquierdo, dejando el texto
-          casi ilegible. borderClass ya es un color de borde sutil. */}
-      <ListRow accentClass={estadoInfo.borderClass} onClick={onOpenDetail}>
+      {/* Sin `accentClass`: la banda de color a la izquierda está retirada
+          (design.md §5.15). El estado ya va en su pastilla, con color y texto. */}
+      <ListRow onClick={onOpenDetail}>
         {/* Móvil / tablet: dos líneas explícitas */}
         <div className="flex flex-col gap-1.5 lg:hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               {proveedorBlock}
-              <span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:inline">— {titulo}</span>
+              <span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:inline">{titulo}</span>
             </div>
             <div className="shrink-0 text-right">
               {factura.importe != null ? (

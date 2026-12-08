@@ -67,7 +67,7 @@ export function DashboardFilters({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" className="gap-2" onClick={() => setSelectorOpen(true)}>
-          <Filter className="h-4 w-4" />
+          <Filter className="h-4 w-4" aria-hidden />
           {selectedCategories.length > 0 ? "Cambiar actividad" : "Actividad o categoría"}
         </Button>
 
@@ -88,7 +88,10 @@ export function DashboardFilters({
           </Button>
         )}
 
-        {isPending && <span className="text-xs text-muted-foreground">Aplicando filtros…</span>}
+        {/* Siempre montado: un aria-live que aparece con el texto ya dentro no se anuncia. */}
+        <span className="text-xs text-muted-foreground" aria-live="polite">
+          {isPending ? "Aplicando filtros…" : ""}
+        </span>
       </div>
 
       {(chipsCategorias.length > 0 || contacto) && (
@@ -104,29 +107,29 @@ export function DashboardFilters({
                 size="sm"
                 className="h-4 w-4 rounded"
               />
-              {nombreEfectivoContacto(contacto)}
+              <span className="min-w-0 [overflow-wrap:anywhere]">{nombreEfectivoContacto(contacto)}</span>
               <button
                 type="button"
                 onClick={() => onContactoChange(null)}
-                className="ml-0.5 rounded-full p-0.5 hover:bg-muted-foreground/20"
-                aria-label={`Quitar ${contacto.nombre}`}
+                className="toque ml-0.5 rounded-full p-0.5 transition-colors duration-150 hover:bg-muted-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`Quitar ${nombreEfectivoContacto(contacto)}`}
               >
-                <X className="h-3 w-3" />
+                <X className="h-3 w-3" aria-hidden />
               </button>
             </Badge>
           )}
 
           {chipsCategorias.map((c) => (
             <Badge key={c.id} variant="secondary" className="gap-1 pr-1 font-normal">
-              {c.emoji && <span>{c.emoji}</span>}
-              {c.nombre}
+              {c.emoji && <span aria-hidden>{c.emoji}</span>}
+              <span className="min-w-0 [overflow-wrap:anywhere]">{c.nombre}</span>
               <button
                 type="button"
                 onClick={() => onCategoriesChange(selectedCategories.filter((id) => id !== c.id))}
-                className="ml-0.5 rounded-full p-0.5 hover:bg-muted-foreground/20"
+                className="toque ml-0.5 rounded-full p-0.5 transition-colors duration-150 hover:bg-muted-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={`Quitar ${c.nombre}`}
               >
-                <X className="h-3 w-3" />
+                <X className="h-3 w-3" aria-hidden />
               </button>
             </Badge>
           ))}
@@ -135,13 +138,14 @@ export function DashboardFilters({
 
       {!hayFiltros && hint && (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Users className="h-3.5 w-3.5" />
+          <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {hint}
         </p>
       )}
 
       {selectorOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        // Velo de modal: el desenfoque va a 2 px, no a 4 (design.md §5.1).
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-[2px]">
           <CategoryMegaSelector
             categories={categorias}
             selectedCategories={selectedCategories}

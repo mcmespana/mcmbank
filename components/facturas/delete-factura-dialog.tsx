@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { formatCurrency } from "@/lib/utils/format"
 import type { FacturaConRelaciones } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface DeleteFacturaDialogProps {
   factura: FacturaConRelaciones | null
@@ -35,7 +36,7 @@ export function DeleteFacturaDialog({ factura, open, onOpenChange, onDelete }: D
     try {
       await onDelete(factura.id)
     } catch (err) {
-      toast.error("No se pudo eliminar: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido eliminar"))
     } finally {
       setBusy(false)
     }

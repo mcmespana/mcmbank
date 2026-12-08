@@ -5,6 +5,7 @@ import { FileQuestion, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getSignedFileUrl, type BucketArchivo } from "@/lib/utils/signed-file-url"
 import type { ArchivoAdjunto } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 /** Lo mínimo para pintar un adjunto: lo que trae `FacturaConRelaciones.archivos`. */
 export type ArchivoVisible = Pick<
@@ -48,7 +49,7 @@ export function FacturaVisorDocumento({ archivo, className }: FacturaVisorDocume
         if (!vigente) return
         setFallo({
           path,
-          mensaje: err instanceof Error ? err.message : "No se pudo abrir el documento",
+          mensaje: describirError(err, "No se ha podido abrir el documento"),
         })
       })
     return () => {

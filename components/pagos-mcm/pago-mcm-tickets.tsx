@@ -11,6 +11,7 @@ import { CONTACTO_TIPO_DEFAULT_EMOJIS } from "@/lib/utils/contacto-tipos"
 import { formatCurrency, formatDate } from "@/lib/utils/format"
 import { cn } from "@/lib/utils"
 import type { FacturaConRelaciones } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface PagoMcmTicketsProps {
   facturas: FacturaConRelaciones[]
@@ -60,7 +61,7 @@ export function PagoMcmTickets({
       await onEliminar(facturaId)
       toast.success("Ticket eliminado")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo eliminar el ticket")
+      toast.error(describirError(err, "No se ha podido eliminar el ticket"))
     } finally {
       setEliminando(null)
     }
@@ -72,7 +73,7 @@ export function PagoMcmTickets({
         <div
           {...getRootProps()}
           className={cn(
-            "group/dz flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border/70 bg-gradient-to-br from-muted/40 via-background to-muted/20 px-4 py-6 text-center transition-[border-color,background-color] duration-200",
+            "group/dz flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border/70 bg-muted/20 px-4 py-6 text-center transition-[border-color,background-color] duration-200",
             isDragActive ? "border-primary bg-primary/5" : "hover:border-primary/50 hover:bg-primary/[0.03]",
             bloqueado && "cursor-not-allowed opacity-60",
           )}

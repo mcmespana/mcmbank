@@ -35,6 +35,7 @@ import type {
   FacturaInsert,
   FacturaUpdate,
 } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 export interface FacturaPanelSubmit {
   insert?: Omit<FacturaInsert, "creado_en" | "actualizado_en">
@@ -245,7 +246,7 @@ export function FacturaPanel({
       )
       onClose()
     } catch (err) {
-      toast.error("No se pudo guardar: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido guardar"))
     } finally {
       setSaving(false)
     }
@@ -257,7 +258,7 @@ export function FacturaPanel({
       await onUnlinkMovimiento(factura.id, movimientoId)
       toast.success("Movimiento desvinculado")
     } catch (err) {
-      toast.error("No se pudo desvincular: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido desvincular"))
     }
   }
 
@@ -268,7 +269,7 @@ export function FacturaPanel({
       toast.success("Factura marcada como pagada fuera de MCM Bank")
       onClose()
     } catch (err) {
-      toast.error("No se pudo actualizar: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido actualizar"))
     }
   }
 
@@ -277,7 +278,7 @@ export function FacturaPanel({
     try {
       await onDelete(factura)
     } catch (err) {
-      toast.error("No se pudo eliminar: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido eliminar"))
     }
   }
 

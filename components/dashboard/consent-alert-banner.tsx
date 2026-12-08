@@ -9,12 +9,15 @@ import { useLocalStorageState } from "@/hooks/use-local-storage"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { textoConsentimiento } from "@/lib/utils/consent-status"
+import { toLocalDateString } from "@/lib/utils/format"
 
 // Solo quienes pueden renovar la conexión ven el aviso.
 const ROLES_GESTION = ["gestor_central", "tesorero"]
 
+// Día local, no `toISOString()`: con este último, ocultarlo pasadas las 22:00
+// (horario de verano) contaba como "hoy" en UTC y volvía a salir a medianoche.
 function hoyISO(): string {
-  return new Date().toISOString().slice(0, 10)
+  return toLocalDateString(new Date())
 }
 
 function textoEstado(a: ConsentAlert): string {
@@ -40,10 +43,12 @@ export function ConsentAlertBanner() {
   return (
     <div
       className={cn(
-        "relative rounded-xl border p-4 sm:p-5 shadow-sm",
+        // Superficie sólida: el degradado de fondo era un resto de la estética
+        // anterior (design.md §5.2).
+        "relative rounded-xl border p-4 shadow-sm sm:p-5",
         hayCaducados
-          ? "border-red-300 bg-gradient-to-br from-red-50 to-red-100/60 dark:border-red-900 dark:from-red-950/40 dark:to-red-900/20"
-          : "border-amber-300 bg-gradient-to-br from-amber-50 to-amber-100/60 dark:border-amber-900 dark:from-amber-950/40 dark:to-amber-900/20",
+          ? "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/40"
+          : "border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40",
       )}
       role="alert"
     >
@@ -52,13 +57,13 @@ export function ConsentAlertBanner() {
         onClick={() => setDismissedOn(hoyISO())}
         aria-label="Ocultar aviso por hoy"
         className={cn(
-          "absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors",
+          "toque-encima absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           hayCaducados
             ? "text-red-500 hover:bg-red-200/50 dark:hover:bg-red-900/40"
             : "text-amber-600 hover:bg-amber-200/50 dark:hover:bg-amber-900/40",
         )}
       >
-        <X className="h-4 w-4" />
+        <X className="h-4 w-4" aria-hidden />
       </button>
 
       <div className="flex items-start gap-3 pr-8">
@@ -70,7 +75,7 @@ export function ConsentAlertBanner() {
               : "bg-amber-500/15 text-amber-600 dark:text-amber-400",
           )}
         >
-          <AlertTriangle className="h-5 w-5" />
+          <AlertTriangle className="h-5 w-5" aria-hidden />
         </div>
 
         <div className="min-w-0 flex-1 space-y-2">
@@ -114,17 +119,18 @@ export function ConsentAlertBanner() {
               >
                 <span
                   className={cn(
-                    "inline-block h-1.5 w-1.5 rounded-full",
+                    "inline-block h-1.5 w-1.5 shrink-0 rounded-full",
                     a.expirado ? "bg-red-500" : "bg-amber-500",
                   )}
+                  aria-hidden
                 />
-                <span className="font-medium">{a.cuentaNombre}</span>
+                <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{a.cuentaNombre}</span>
                 {a.bancoNombre && (
                   <span className="text-muted-foreground">· {a.bancoNombre}</span>
                 )}
                 <span
                   className={cn(
-                    "rounded-full px-2 py-0.5 text-xs font-semibold",
+                    "whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold",
                     a.expirado
                       ? "bg-red-500/15 text-red-700 dark:text-red-300"
                       : "bg-amber-500/15 text-amber-700 dark:text-amber-300",

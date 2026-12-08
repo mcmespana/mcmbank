@@ -25,6 +25,7 @@ import type {
   MovimientoConRelaciones,
   PagoMcmConRelaciones,
 } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface MarcarPagadoDialogProps {
   pago: PagoMcmConRelaciones | null
@@ -125,7 +126,7 @@ export function MarcarPagadoDialog({
       toast.success("Movimiento creado y pago marcado como pagado")
       onOpenChange(false)
     } catch (err) {
-      toast.error("No se pudo convertir: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido convertir"))
     } finally {
       setBusy(false)
     }
@@ -139,7 +140,7 @@ export function MarcarPagadoDialog({
       toast.success("Pago vinculado al movimiento")
       onOpenChange(false)
     } catch (err) {
-      toast.error("No se pudo vincular: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido vincular"))
     } finally {
       setBusy(false)
     }
@@ -156,7 +157,8 @@ export function MarcarPagadoDialog({
             Marcar pago como pagado
           </DialogTitle>
           <DialogDescription>
-            {pago.concepto} · <span className="font-semibold">{formatCurrency(Number(pago.importe))}</span> · {pago.contacto?.nombre}
+            {pago.concepto} · <span className="font-semibold tabular-nums">{formatCurrency(Number(pago.importe))}</span>
+            {pago.contacto?.nombre && <> · {pago.contacto.nombre}</>}
           </DialogDescription>
         </DialogHeader>
 
@@ -233,6 +235,7 @@ export function MarcarPagadoDialog({
                       key={m.id}
                       type="button"
                       onClick={() => setSeleccionMov(m.id)}
+                      aria-pressed={selected}
                       className={cn(
                         "w-full rounded-lg border p-2.5 text-left text-sm transition-colors",
                         selected
@@ -241,13 +244,15 @@ export function MarcarPagadoDialog({
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium truncate">{m.concepto}</span>
-                        <span className="font-mono text-xs text-rose-700 dark:text-rose-400">
+                        <span className="min-w-0 truncate font-medium" title={m.concepto}>
+                          {m.concepto}
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-rose-700 dark:text-rose-400">
                           {formatCurrency(Number(m.importe))}
                         </span>
                       </div>
-                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                        <span>{formatDate(m.fecha)}</span>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                        <span className="tabular-nums">{formatDate(m.fecha)}</span>
                         {m.cuenta?.nombre && <span>· {m.cuenta.nombre}</span>}
                         {sameContacto && (
                           <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">

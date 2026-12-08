@@ -39,6 +39,7 @@ import type {
   PagoMcmTipoCalculo,
   PagoMcmUpdate,
 } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 export interface PagoMcmFormSubmit {
   insert?: Omit<PagoMcmInsert, "creado_en" | "actualizado_en">
@@ -232,7 +233,7 @@ export function PagoMcmForm({
       }
       toast.success(isEdit ? "Pago actualizado" : "Pago creado")
     } catch (err) {
-      toast.error("No se pudo guardar: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido guardar"))
     } finally {
       setLoading(null)
     }
@@ -300,7 +301,7 @@ export function PagoMcmForm({
           <div className="space-y-3 rounded-xl border border-border/60 bg-muted/30 p-3.5">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="km" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                <Label htmlFor="km">
                   Km (un trayecto)
                 </Label>
                 <Input
@@ -322,7 +323,7 @@ export function PagoMcmForm({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <Label>
                 Precio por kilómetro
               </Label>
               <div className="flex flex-wrap gap-1.5">

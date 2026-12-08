@@ -337,14 +337,15 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
                 <span className="truncate">{item.name}</span>
               </div>
               {item.count !== null && (
+                // Un contador informativo es solo una cifra; la cápsula de
+                // color se reserva al que pide que alguien mire (Facturas), para
+                // que destaque en vez de ser uno más de seis.
                 <span
                   className={cn(
-                    "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums",
-                    isDisabled
-                      ? "bg-muted text-muted-foreground"
-                      : hasAttention
-                        ? "bg-[oklch(var(--warn-fill))] text-[oklch(var(--n-950))]"
-                        : "bg-primary text-primary-foreground",
+                    "shrink-0 text-xs tabular-nums",
+                    hasAttention
+                      ? "rounded-full bg-[oklch(var(--warn-fill))] px-2 py-0.5 font-semibold text-[oklch(var(--n-950))]"
+                      : "font-medium text-muted-foreground",
                   )}
                 >
                   {item.count}

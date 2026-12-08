@@ -8,6 +8,7 @@ import { formatCurrency, formatDate } from "@/lib/utils/format"
 import { aceptarCategoriaIa, leerFacturaConIa } from "@/lib/services/factura-ia-client"
 import { categoriaPendienteDeAceptar, leerDatosIa } from "@/lib/types/factura-ia"
 import type { FacturaConRelaciones } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface FacturaIaPanelProps {
   factura: FacturaConRelaciones
@@ -65,7 +66,7 @@ export function FacturaIaPanel({
       }
       await onChanged()
     } catch (err) {
-      toast.error("No se pudo leer: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido leer"))
     } finally {
       setTrabajando(null)
     }
@@ -82,7 +83,7 @@ export function FacturaIaPanel({
       await onChanged()
     } catch (err) {
       setAceptadaAqui(false)
-      toast.error("No se pudo aplicar: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido aplicar"))
     } finally {
       setTrabajando(null)
     }
@@ -190,7 +191,7 @@ export function FacturaIaPanel({
             {categoriaPendiente.motivo && (
               <div className="truncate text-[11px] text-muted-foreground">{categoriaPendiente.motivo}</div>
             )}
-            <div className="text-[11px] text-muted-foreground">Toca aquí para ponerla.</div>
+            <div className="text-[11px] text-muted-foreground">Toca para ponerla.</div>
           </div>
           {trabajando === "aceptando" ? (
             <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden />

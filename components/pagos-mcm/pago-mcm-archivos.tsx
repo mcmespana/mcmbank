@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useDropzone } from "react-dropzone"
-import { Download, Loader2, Trash2, Upload } from "lucide-react"
+import { Download, FileImage, FileText, Loader2, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,6 +11,7 @@ import { getSignedFileUrl } from "@/lib/utils/signed-file-url"
 import { useDelegationContext } from "@/contexts/delegation-context"
 import { usePagoMcmArchivos } from "@/hooks/use-pago-mcm-archivos"
 import type { ArchivoAdjunto } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface PagoMcmArchivosProps {
   pagoId: string
@@ -35,7 +36,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
       }
       toast.success(accepted.length === 1 ? "Archivo subido" : `${accepted.length} archivos subidos`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo subir")
+      toast.error(describirError(err, "No se ha podido subir el archivo"))
     }
   }
 
@@ -52,7 +53,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
       await deleteFile(archivo)
       toast.success("Archivo eliminado")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo eliminar")
+      toast.error(describirError(err, "No se ha podido eliminar el archivo"))
     } finally {
       setDeletingId(null)
     }
@@ -63,7 +64,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
       const url = await getSignedFileUrl(archivo.path_storage, archivo.bucket as "facturas" | "documentos")
       window.open(url, "_blank", "noopener,noreferrer")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo abrir el archivo")
+      toast.error(describirError(err, "No se ha podido abrir el archivo"))
     }
   }
 
@@ -107,9 +108,11 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
           key={a.id}
           className="flex items-center gap-2 rounded-lg border border-border/60 bg-background px-2.5 py-1.5"
         >
-          <span className="text-base" aria-hidden>
-            {FileService.getFileIcon(a.nombre_original)}
-          </span>
+          {a.tipo_mime?.startsWith("image/") ? (
+            <FileImage className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          ) : (
+            <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          )}
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-medium">{a.nombre_original}</div>
             <div className="text-[10px] text-muted-foreground">

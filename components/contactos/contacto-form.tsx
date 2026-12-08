@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
-import { ChevronDown, Copy, Globe, MapPin } from "lucide-react"
+import { ChevronDown, Copy, Globe, Loader2, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -197,18 +197,19 @@ export function ContactoForm({
                 key={t}
                 type="button"
                 onClick={() => setTipo(t)}
+                aria-pressed={isSelected}
                 className={cn(
-                  "flex flex-col items-start gap-1 p-3 rounded-xl border-2 text-left transition-colors h-full",
+                  "flex min-w-0 flex-col items-start gap-1 p-3 rounded-lg border text-left transition-colors h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isSelected
-                    ? `${info.bgClass} ${info.borderClass} shadow-md`
-                    : "border-border/40 bg-card hover:border-border",
+                    ? `${info.bgClass} ${info.borderClass}`
+                    : "border-border/60 bg-card hover:border-border",
                 )}
               >
                 <div className="flex items-center gap-2 font-semibold text-sm">
                   <info.icon className={cn("h-3.5 w-3.5", isSelected ? info.textClass : "text-muted-foreground")} aria-hidden />
                   <span className={cn("leading-tight tracking-tight", isSelected && info.textClass)}>{info.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-tight">{info.descripcion}</p>
+                <p className="text-xs text-muted-foreground leading-tight">{info.descripcion}</p>
               </button>
             )
           })}
@@ -237,7 +238,7 @@ export function ContactoForm({
       )}
 
       {/* Identidad */}
-      <div className="space-y-3 rounded-xl border border-border/40 bg-card/40 p-4">
+      <div className="space-y-3 rounded-lg border border-border/60 p-4">
         <div className="space-y-1.5">
           <Label htmlFor="contacto-nombre">Nombre *</Label>
           <div className="flex items-center gap-1.5">
@@ -281,7 +282,7 @@ export function ContactoForm({
       )}
 
       {/* Contacto */}
-      <div className="space-y-3 rounded-xl border border-border/40 bg-card/40 p-4">
+      <div className="space-y-3 rounded-lg border border-border/60 p-4">
         <div className="space-y-1.5">
           <Label htmlFor="contacto-iban">IBAN</Label>
           <div className="flex gap-2">
@@ -291,7 +292,12 @@ export function ContactoForm({
               onChange={(e) => setIban(e.target.value)}
               onBlur={() => setIban(formatearIban(iban))}
               placeholder="ES91 2100 0418 4502 0005 1332"
-              className={cn(!ibanValido && "border-red-500 focus-visible:ring-red-500/30")}
+              aria-invalid={!ibanValido || undefined}
+              aria-describedby={iban && !ibanValido ? "contacto-iban-error" : undefined}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              className={cn("font-mono", !ibanValido && "border-red-500 focus-visible:ring-red-500/30")}
             />
             {ibanNormalizado && (
               <Button
@@ -300,17 +306,18 @@ export function ContactoForm({
                 size="icon"
                 onClick={() => copy(ibanNormalizado)}
                 title="Copiar IBAN"
+                aria-label={isCopied(ibanNormalizado) ? "IBAN copiado" : "Copiar IBAN"}
               >
                 <Copy className={cn("h-4 w-4", isCopied(ibanNormalizado) && "text-green-600")} />
               </Button>
             )}
           </div>
           {iban && !ibanValido && (
-            <p className="text-[11px] text-red-600">El dígito de control no cuadra. Revísalo o déjalo vacío.</p>
+            <p id="contacto-iban-error" className="text-xs text-red-600 dark:text-red-400">El dígito de control no cuadra. Revísalo o déjalo vacío.</p>
           )}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="contacto-email">Mail</Label>
+          <Label htmlFor="contacto-email">Email</Label>
           <div className="flex gap-2">
             <Input
               id="contacto-email"
@@ -320,7 +327,7 @@ export function ContactoForm({
               placeholder="hola@ejemplo.com"
             />
             {email && (
-              <Button type="button" variant="outline" size="icon" onClick={() => copy(email.trim())} title="Copiar email">
+              <Button type="button" variant="outline" size="icon" onClick={() => copy(email.trim())} title="Copiar email" aria-label={isCopied(email.trim()) ? "Email copiado" : "Copiar email"}>
                 <Copy className={cn("h-4 w-4", isCopied(email.trim()) && "text-green-600")} />
               </Button>
             )}
@@ -337,7 +344,7 @@ export function ContactoForm({
               placeholder="+34 600 000 000"
             />
             {telefono && (
-              <Button type="button" variant="outline" size="icon" onClick={() => copy(telefono.trim())} title="Copiar teléfono">
+              <Button type="button" variant="outline" size="icon" onClick={() => copy(telefono.trim())} title="Copiar teléfono" aria-label={isCopied(telefono.trim()) ? "Teléfono copiado" : "Copiar teléfono"}>
                 <Copy className={cn("h-4 w-4", isCopied(telefono.trim()) && "text-green-600")} />
               </Button>
             )}
@@ -346,16 +353,17 @@ export function ContactoForm({
       </div>
 
       {/* Dirección colapsable */}
-      <div className="rounded-xl border border-border/40 bg-card/40">
+      <div className="rounded-lg border border-border/60">
         <button
           type="button"
           onClick={() => setDireccionAbierta((v) => !v)}
-          className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium hover:bg-accent/40 transition-colors"
+          aria-expanded={direccionAbierta}
+          className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium hover:bg-accent/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex items-center gap-2 text-muted-foreground">
             <MapPin className="h-4 w-4" /> Dirección postal (opcional)
           </span>
-          <ChevronDown className={cn("h-4 w-4 transition-transform", direccionAbierta && "rotate-180")} />
+          <ChevronDown className={cn("h-4 w-4 transition-transform duration-200 motion-reduce:transition-none", direccionAbierta && "rotate-180")} aria-hidden />
         </button>
         {direccionAbierta && (
           <div className="space-y-3 px-4 pb-4">
@@ -431,8 +439,9 @@ export function ContactoForm({
 
       {/* Acciones */}
       <div className="flex gap-3 pt-2">
-        <Button type="submit" disabled={loading} className="flex-1">
-          {loading ? "Guardando…" : isEdit ? "Actualizar contacto" : "Crear contacto"}
+        <Button type="submit" disabled={loading} aria-busy={loading || undefined} className="flex-1">
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          {loading ? "Guardando…" : isEdit ? "Guardar cambios" : "Crear contacto"}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel} className="flex-1" disabled={loading}>
           Cancelar

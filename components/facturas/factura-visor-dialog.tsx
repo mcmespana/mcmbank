@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { VisuallyHidden } from "@/components/ui/visually-hidden"
 import { descargarArchivo, type BucketArchivo } from "@/lib/utils/signed-file-url"
 import { FacturaVisorDocumento, type ArchivoVisible } from "./factura-visor-documento"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface FacturaVisorDialogProps {
   archivo: (ArchivoVisible & { id?: string }) | null
@@ -41,7 +42,7 @@ export function FacturaVisorDialog({ archivo, open, onOpenChange }: FacturaVisor
         archivo.nombre_original,
       )
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo descargar el archivo")
+      toast.error(describirError(err, "No se ha podido descargar el archivo"))
     } finally {
       setDescargando(false)
     }

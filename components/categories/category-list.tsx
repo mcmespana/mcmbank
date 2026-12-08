@@ -99,7 +99,8 @@ export function CategoryList() {
 
   const registerAutoAnimate = useCallback((node: HTMLElement | null) => {
     if (node && !animatedRefs.current.has(node)) {
-      autoAnimate(node, { duration: 220, easing: "ease-in-out" })
+      // --ease-vaiven: la curva de reordenar (design.md §3.4)
+      autoAnimate(node, { duration: 220, easing: "cubic-bezier(0.77, 0, 0.175, 1)" })
       animatedRefs.current.add(node)
     }
   }, [])

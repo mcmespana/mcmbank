@@ -157,7 +157,7 @@ export function SubvencionesGraficoDialog({
         <DialogHeader>
           <DialogTitle>Subvenciones {etiqueta}</DialogTitle>
           <DialogDescription>
-            Pasa por encima para ver cuáles son y pulsa para quedarte solo con esas. Se combina con lo que elijas en la otra vista.
+            Pulsa un trozo para quedarte solo con esas. Se combina con lo elegido en la otra vista.
           </DialogDescription>
         </DialogHeader>
 
@@ -209,7 +209,7 @@ export function SubvencionesGraficoDialog({
                     endAngle={-270}
                     stroke="oklch(var(--background))"
                     strokeWidth={2}
-                    animationDuration={450}
+                    animationDuration={300}
                     onClick={(_: unknown, i: number) => alternar(conValor[i].clave)}
                     onMouseEnter={(_: unknown, i: number) => setEncima(conValor[i].clave)}
                     onMouseLeave={() => setEncima(null)}
@@ -280,8 +280,11 @@ export function SubvencionesGraficoDialog({
                       </span>
                       <span className="col-span-2 col-start-2 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
                         <span
-                          className={cn("block h-full rounded-full transition-[width,opacity] duration-300 ease-out", apagado(p) && "opacity-40")}
-                          style={{ width: `${total > 0 ? (v / total) * 100 : 0}%`, backgroundColor: p.color }}
+                          className={cn(
+                            "block h-full w-full origin-left rounded-full transition-[transform,opacity] duration-200 ease-out",
+                            apagado(p) && "opacity-40",
+                          )}
+                          style={{ transform: `scaleX(${total > 0 ? v / total : 0})`, backgroundColor: p.color }}
                         />
                       </span>
                     </button>

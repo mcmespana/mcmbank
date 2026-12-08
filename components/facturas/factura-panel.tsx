@@ -348,7 +348,9 @@ export function FacturaPanel({
           />
         ) : null}
         <div className="min-w-0 flex-1 space-y-1.5">
-          <h2 className="truncate text-lg font-semibold tracking-tight">{titulo}</h2>
+          <h2 className="line-clamp-2 text-lg font-semibold tracking-tight [overflow-wrap:anywhere]" title={titulo}>
+            {titulo}
+          </h2>
           <div className="flex flex-wrap items-center gap-2">
             {estadoInfo && (
               <StatusPill
@@ -493,16 +495,17 @@ export function FacturaPanel({
                   className="flex items-center gap-1.5 rounded-md border border-emerald-200/70 bg-emerald-50/60 px-2 py-1 text-[11px] text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200"
                 >
                   <Check className="h-3 w-3 shrink-0" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">
+                  <span className="min-w-0 flex-1 truncate tabular-nums" title={m.concepto}>
                     {formatDate(m.fecha)} · {formatCurrency(Number(m.importe))} · {m.concepto}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleUnlink(m.id)}
-                    className="shrink-0 rounded p-0.5 text-emerald-700/70 hover:bg-emerald-100 hover:text-emerald-900 dark:text-emerald-300/70 dark:hover:bg-emerald-900/40"
+                    className="shrink-0 rounded p-1 text-emerald-700/70 hover:bg-emerald-100 hover:text-emerald-900 dark:text-emerald-300/70 dark:hover:bg-emerald-900/40"
                     title="Desvincular este movimiento"
+                    aria-label={`Desvincular el movimiento del ${formatDate(m.fecha)}`}
                   >
-                    <Unlink className="h-3 w-3" />
+                    <Unlink className="h-3 w-3" aria-hidden />
                   </button>
                 </div>
               ))}
@@ -589,7 +592,7 @@ export function FacturaPanel({
           del primero dejaba la pantalla casi negra, y además tapaba el
           documento — justo lo que hace falta mirar para copiar el NIF. */}
       {onCreateContacto && contactoCreateOpen && (
-        <div className="absolute inset-0 z-30 flex flex-col bg-background animate-in slide-in-from-right-4 duration-200">
+        <div className="absolute inset-0 z-30 flex flex-col bg-background duration-200 ease-panel animate-in fade-in-0 slide-in-from-right-4">
           <div className="flex items-center gap-2 border-b border-border/40 px-4 py-3 sm:px-5">
             <Button
               type="button"

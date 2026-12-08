@@ -80,15 +80,12 @@ export function AppLayout({ children }: AppLayoutProps) {
   // Show loading state while auth is loading or redirecting
   if (loading || (isRedirecting && !user)) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center relative overflow-hidden">
-        <div className="fixed inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-50 pointer-events-none" />
-        <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,119,198,0.1),rgba(255,255,255,0))] pointer-events-none" />
-        <div className="text-center relative z-10">
-          <div className="relative inline-block">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-primary/20 border-t-primary mx-auto mb-6"></div>
-            <div className="absolute inset-0 rounded-full bg-primary/5 blur-xl"></div>
-          </div>
-          <p className="text-muted-foreground text-lg font-medium">{isRedirecting ? "Redirigiendo..." : "Cargando..."}</p>
+      // Fondo sólido: los degradados y el halo de detrás del spinner eran
+      // restos de la estética anterior (design.md §5.2 y §7).
+      <div className="min-h-screen bg-background flex items-center justify-center" role="status" aria-live="polite">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div aria-hidden className="h-10 w-10 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" />
+          <p className="text-sm font-medium text-muted-foreground">{isRedirecting ? "Redirigiendo…" : "Cargando…"}</p>
         </div>
       </div>
     )
@@ -100,10 +97,16 @@ export function AppLayout({ children }: AppLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 relative">
-      {/* Subtle animated background gradient */}
-      <div className="fixed inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-50 pointer-events-none" />
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,119,198,0.1),rgba(255,255,255,0))] pointer-events-none" />
+    <div className="min-h-screen bg-background relative">
+      {/* Saltar al contenido: la cabecera tiene más de dos controles y, sin
+          esto, quien navega con teclado atraviesa todo el menú lateral en
+          cada página (design.md §3.7). */}
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        Saltar al contenido
+      </a>
 
       {/* Desktop Sidebar */}
       <Sidebar
@@ -113,12 +116,14 @@ export function AppLayout({ children }: AppLayoutProps) {
       />
 
       {/* Main Content */}
-      <div className={cn("transition-[padding] duration-200 ease-out relative z-10", sidebarCollapsed ? "lg:pl-16" : "lg:pl-72")}>
+      <div className={cn("transition-[padding] duration-200 ease-panel relative z-10", sidebarCollapsed ? "lg:pl-16" : "lg:pl-72")}>
         {/* Topbar */}
         <Topbar selectedDelegation={selectedDelegation} onDelegationChange={(id) => setSelectedDelegation(id)} />
 
         {/* Page Content */}
-        <main className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8">{children}</main>
+        <main id="contenido" tabIndex={-1} className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8 focus:outline-none">
+          {children}
+        </main>
       </div>
 
       {/* Avisos y tareas: botón flotante disponible en toda la app */}

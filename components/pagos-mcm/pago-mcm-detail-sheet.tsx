@@ -112,7 +112,9 @@ export function PagoMcmDetailSheet({
                   borderClass={estadoInfo.borderClass}
                 />
               </div>
-              <p className="truncate text-sm text-muted-foreground">{pago.concepto}</p>
+              <p className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]" title={pago.concepto}>
+                {pago.concepto}
+              </p>
             </div>
             {canEdit && (
               <ActionMenu
@@ -147,7 +149,9 @@ export function PagoMcmDetailSheet({
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-[10px] font-bold text-muted-foreground">
                       IBAN
                     </div>
-                    <div className="min-w-0 flex-1 truncate font-mono text-sm">
+                    {/* Un IBAN se compara con el del banco: se parte en dos
+                        líneas antes que cortarse con puntos suspensivos. */}
+                    <div className="min-w-0 flex-1 font-mono text-sm [overflow-wrap:anywhere]">
                       {formatearIban(pago.contacto.iban)}
                     </div>
                     <Copy className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -227,7 +231,7 @@ export function PagoMcmDetailSheet({
               {pago.movimiento ? (
                 <div className="flex items-center gap-1.5 rounded-md border border-emerald-200/70 bg-emerald-50/60 px-2.5 py-2 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200">
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">
+                  <span className="min-w-0 flex-1 truncate tabular-nums" title={pago.movimiento.concepto}>
                     {formatDate(pago.movimiento.fecha)} · {formatCurrency(Number(pago.movimiento.importe))} ·{" "}
                     {pago.movimiento.concepto}
                   </span>
@@ -237,8 +241,9 @@ export function PagoMcmDetailSheet({
                       onClick={() => onDesvincular(pago)}
                       className="shrink-0 rounded p-0.5 text-emerald-700/70 hover:bg-emerald-100 hover:text-emerald-900 dark:text-emerald-300/70 dark:hover:bg-emerald-900/40"
                       title="Desvincular este movimiento"
+                      aria-label="Desvincular este movimiento"
                     >
-                      <Unlink className="h-3.5 w-3.5" />
+                      <Unlink className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   )}
                 </div>
@@ -262,7 +267,7 @@ export function PagoMcmDetailSheet({
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Descripción
                   </h3>
-                  <p className="whitespace-pre-wrap text-sm">{pago.descripcion}</p>
+                  <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{pago.descripcion}</p>
                 </div>
               </>
             )}
@@ -272,7 +277,7 @@ export function PagoMcmDetailSheet({
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Notas internas
                 </h3>
-                <p className="whitespace-pre-wrap text-sm text-muted-foreground">{pago.notas}</p>
+                <p className="whitespace-pre-wrap text-sm text-muted-foreground [overflow-wrap:anywhere]">{pago.notas}</p>
               </div>
             )}
           </div>

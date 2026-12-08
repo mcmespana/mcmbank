@@ -472,7 +472,9 @@ function TablaMovimientos({
           variant="outline"
           size="sm"
           className="h-8"
-          onClick={() => copiar(ids, `${movimientos.length} ids copiados, uno por línea`)}
+          onClick={() =>
+            copiar(ids, movimientos.length === 1 ? "Id copiado" : `${movimientos.length} ids copiados, uno por línea`)
+          }
         >
           {isCopied(ids) ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           Copiar ids
@@ -526,7 +528,7 @@ function TablaMovimientos({
                     >
                       <span className="truncate">{m.id}</span>
                       {isCopied(m.id) ? (
-                        <Check className="h-3 w-3 shrink-0 text-emerald-600" />
+                        <Check className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />
                       )}

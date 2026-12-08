@@ -126,11 +126,16 @@ export const TransactionListRow = memo(function TransactionListRow({
   }
 
   return (
-    <div className="relative" data-testid="transaction-row">
+    <div className="relative" data-testid="transaction-row" aria-busy={isUpdating || undefined}>
       <div
         className={cn(
-          "bg-card rounded-lg border border-border/50 p-2 sm:p-3 hover:bg-muted/50 hover:border-border transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer shadow-sm hover:shadow-md",
-          !category && "border-l-4 border-l-amber-400/60 bg-amber-50/30 dark:bg-amber-950/10",
+          // Sin sombra: en una lista de cientos de filas el borde basta
+          // (design.md §3.3, «bordes antes que sombras»).
+          "bg-card rounded-lg border border-border/50 p-2 sm:p-3 hover:bg-muted/50 hover:border-border transition-[background-color,border-color] duration-150 cursor-pointer",
+          // Sin categoría: tinte suave y nada más. La banda `border-l-4` que
+          // llevaba era el anti-default §5.15; lo que dice «falta» es el
+          // botón «Etiquetar» de la propia fila, con texto.
+          !category && "bg-amber-50/30 dark:bg-amber-950/10",
           isSelected && "border-primary/60 bg-primary/5 ring-1 ring-primary/40 hover:bg-primary/10",
         )}
         onClick={(e) => onClick(movement, e)}
@@ -155,7 +160,7 @@ export const TransactionListRow = memo(function TransactionListRow({
                 // proveedor: se sigue distinguiendo de qué cuenta sale el dinero.
                 style={{ backgroundColor: account?.color || "#4ECDC4" }}
                 data-testid="account-info"
-                title={`Cuenta: ${account?.nombre || 'Sin nombre'} - Delegación ID: ${account?.delegacion_id || 'Sin delegación'}`}
+                title={`Cuenta: ${account?.nombre || "Sin nombre"}`}
               >
                 {/* Cuando el movimiento tiene proveedor, manda el proveedor: es
                     lo que distingue una fila de otra de un vistazo, porque la
@@ -192,8 +197,8 @@ export const TransactionListRow = memo(function TransactionListRow({
               aria-checked={isSelected}
               aria-label={
                 isSelected
-                  ? "Quitar de la selección. Mantén Shift para seleccionar un rango."
-                  : "Seleccionar transacción. Mantén Shift para seleccionar un rango."
+                  ? `Quitar de la selección: ${movement.concepto}. Mantén Shift para seleccionar un rango.`
+                  : `Seleccionar: ${movement.concepto}. Mantén Shift para seleccionar un rango.`
               }
               title={
                 isSelected
@@ -220,9 +225,9 @@ export const TransactionListRow = memo(function TransactionListRow({
             >
               <span
                 className={cn(
-                  "h-9 w-9 rounded-full border-2 flex items-center justify-center transition-[background-color,border-color,color,box-shadow] duration-150 shadow-md",
+                  "h-9 w-9 rounded-full border-2 flex items-center justify-center transition-[background-color,border-color,color] duration-150",
                   isSelected
-                    ? "bg-primary border-primary text-primary-foreground shadow-lg"
+                    ? "bg-primary border-primary text-primary-foreground"
                     : "bg-background border-input text-transparent",
                 )}
                 aria-hidden="true"
@@ -245,9 +250,11 @@ export const TransactionListRow = memo(function TransactionListRow({
                       if (e.key === "Enter") handleConceptSave()
                       else if (e.key === "Escape") handleConceptCancel()
                     }}
-                    // Mismo tamaño que el texto que sustituye: si no, al tocar
-                    // para editar el concepto pegaba un salto.
-                    className="text-xs sm:text-sm font-semibold h-6 px-2"
+                    // Mismo tamaño que el texto que sustituye a partir de `sm`.
+                    // En móvil va a 16 px aunque el concepto se pinte a 12: por
+                    // debajo, iOS Safari hace zoom al enfocar y no lo deshace.
+                    className="text-base sm:text-sm font-semibold h-7 sm:h-6 px-2"
+                    aria-label="Concepto del movimiento"
                     autoFocus
                   />
                 ) : (
@@ -263,6 +270,7 @@ export const TransactionListRow = memo(function TransactionListRow({
                     <h3
                       className="font-semibold text-xs sm:text-sm leading-tight cursor-pointer hover:text-primary truncate transition-colors flex-1 min-w-0"
                       onClick={handleConceptClick}
+                      title={movement.concepto}
                     >
                       {movement.concepto}
                     </h3>
@@ -280,7 +288,7 @@ export const TransactionListRow = memo(function TransactionListRow({
                   {isUpdating ? (
                     <div className="flex items-center gap-2">
                       <LoadingSpinner size="sm" />
-                      <span className="text-xs text-muted-foreground hidden sm:inline">Actualizando...</span>
+                      <span className="text-xs text-muted-foreground sr-only sm:not-sr-only">Actualizando…</span>
                     </div>
                   ) : (
                     <CategoryChip
@@ -344,7 +352,7 @@ export const TransactionListRow = memo(function TransactionListRow({
                     e.stopPropagation()
                     onClick(movement, e)
                   }}
-                  aria-label="Editar transacción"
+                  aria-label={`Editar movimiento: ${movement.concepto}`}
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>

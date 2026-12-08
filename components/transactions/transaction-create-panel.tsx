@@ -6,7 +6,7 @@ import { describirError } from "@/lib/utils/describir-error"
 
 import { useState } from "react"
 import { format } from "date-fns"
-import { Building2, X, Save } from "lucide-react"
+import { Building2, Loader2, X, Save } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -131,24 +131,16 @@ export function TransactionCreatePanel({
         <SheetHeader className="space-y-3 pb-6 border-b">
           <SheetTitle className="flex items-center gap-2 text-xl">
             <Building2 className="h-5 w-5 text-primary" />
-            Nueva Transacción
+            Nueva transacción
           </SheetTitle>
-          <p className="text-sm text-muted-foreground">
-            Completa los datos para crear una nueva transacción
-          </p>
         </SheetHeader>
 
         <div className="space-y-6 mt-6">
           {/* Amount Section */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium text-muted-foreground">IMPORTE *</Label>
-              <div className={cn(
-                "text-xs px-2 py-1 rounded-full",
-                isFormValid ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400" : "bg-amber-100 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
-              )}>
-                {isFormValid ? "✓ Válido" : "Obligatorio"}
-              </div>
+              <Label className="text-sm font-medium text-muted-foreground">Importe</Label>
+              {!formData.importe && <span className="text-xs text-muted-foreground">Obligatorio</span>}
             </div>
             
             <div className="relative">
@@ -174,13 +166,8 @@ export function TransactionCreatePanel({
           {/* Concept */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium text-muted-foreground">CONCEPTO *</Label>
-              <div className={cn(
-                "text-xs px-2 py-1 rounded-full",
-                formData.concepto?.trim() ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400" : "bg-amber-100 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
-              )}>
-                {formData.concepto?.trim() ? "✓" : "Obligatorio"}
-              </div>
+              <Label className="text-sm font-medium text-muted-foreground">Concepto</Label>
+              {!formData.concepto?.trim() && <span className="text-xs text-muted-foreground">Obligatorio</span>}
             </div>
             <Input
               value={formData.concepto || ""}
@@ -197,7 +184,7 @@ export function TransactionCreatePanel({
 
           {/* Date */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-muted-foreground">FECHA</Label>
+            <Label className="text-sm font-medium text-muted-foreground">Fecha</Label>
             <DateField
               value={formData.fecha ?? null}
               onChange={(iso) => setFormData((prev) => ({ ...prev, fecha: iso }))}
@@ -207,13 +194,8 @@ export function TransactionCreatePanel({
           {/* Account Selection */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium text-muted-foreground">CUENTA *</Label>
-              <div className={cn(
-                "text-xs px-2 py-1 rounded-full",
-                formData.cuenta_id ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400" : "bg-amber-100 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
-              )}>
-                {formData.cuenta_id ? "✓" : "Obligatorio"}
-              </div>
+              <Label className="text-sm font-medium text-muted-foreground">Cuenta</Label>
+              {!formData.cuenta_id && <span className="text-xs text-muted-foreground">Obligatorio</span>}
             </div>
             <div className={cn(
               "rounded-lg p-3 transition-colors",
@@ -233,7 +215,7 @@ export function TransactionCreatePanel({
                     <div>
                       <div className="font-medium">{selectedAccount.nombre}</div>
                       <div className="text-sm text-muted-foreground">
-                        {selectedAccount.tipo} • {selectedAccount.banco_nombre || "Banco"}
+                        {selectedAccount.banco_nombre || (selectedAccount.tipo === "caja" ? "Caja" : "Banco")}
                       </div>
                     </div>
                   </div>
@@ -241,6 +223,7 @@ export function TransactionCreatePanel({
                     variant="ghost"
                     size="sm"
                     onClick={() => setFormData({ ...formData, cuenta_id: "" })}
+                    aria-label="Cambiar de cuenta"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -275,7 +258,7 @@ export function TransactionCreatePanel({
 
           {/* Category */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-muted-foreground">CATEGORÍA</Label>
+            <Label className="text-sm font-medium text-muted-foreground">Categoría</Label>
             <div className="bg-muted/30 rounded-lg p-3">
               {selectedCategory ? (
                 <div className="flex items-center justify-between">
@@ -287,6 +270,7 @@ export function TransactionCreatePanel({
                     variant="ghost"
                     size="sm"
                     onClick={() => setFormData({ ...formData, categoria_id: "" })}
+                    aria-label="Quitar la categoría"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -299,7 +283,7 @@ export function TransactionCreatePanel({
                     setFormData({ ...formData, categoria_id: categoryIds[0] || "" })
                   }}
                   allowMultiple={false}
-                  placeholder="Seleccionar categoría..."
+                  placeholder="Elegir categoría"
                 />
               )}
             </div>
@@ -307,11 +291,11 @@ export function TransactionCreatePanel({
 
           {/* Description */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-muted-foreground">DESCRIPCIÓN</Label>
+            <Label className="text-sm font-medium text-muted-foreground">Descripción</Label>
             <Textarea
               value={formData.descripcion || ""}
               onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
-              placeholder="Notas adicionales..."
+              placeholder="Notas"
               rows={3}
               className="bg-muted/30 resize-none"
             />
@@ -319,7 +303,7 @@ export function TransactionCreatePanel({
 
           {/* Contact */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-muted-foreground">CONTACTO <span className="text-[10px] font-normal normal-case">(opcional)</span></Label>
+            <Label className="text-sm font-medium text-muted-foreground">Contacto</Label>
             <ContactoSelector
               contactos={contactos}
               value={formData.contacto_id ?? null}
@@ -341,11 +325,8 @@ export function TransactionCreatePanel({
               const c = contactos.find((x) => x.id === formData.contacto_id)
               if (!c) return null
               return (
-                <p className="text-[11px] text-muted-foreground">
-                  Tipo: <span className="font-medium">{CONTACTO_TIPO_INFO[c.tipo].label}</span>
-                  {categoriaPredeterminadaEfectiva(c) && !formData.categoria_id && (
-                    <span> · Te sugerimos su categoría por defecto</span>
-                  )}
+                <p className="text-xs text-muted-foreground">
+                  {CONTACTO_TIPO_INFO[c.tipo].label}
                 </p>
               )
             })()}
@@ -370,13 +351,13 @@ export function TransactionCreatePanel({
             >
               {isCreating ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Creando...
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden />
+                  Creando…
                 </>
               ) : (
                 <>
                   <Save className="h-4 w-4 mr-2" />
-                  Crear
+                  Crear transacción
                 </>
               )}
             </Button>

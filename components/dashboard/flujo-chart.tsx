@@ -81,10 +81,32 @@ export function FlujoChart({
               tickFormatter={eurosEje}
             />
             <ReferenceLine y={0} stroke="oklch(var(--muted-foreground) / 0.5)" />
-            <Tooltip cursor={{ fill: "oklch(var(--muted) / 0.6)", stroke: "none" }} content={<TooltipFlujo lineaLabel={lineaLabel} />} />
-            <Bar dataKey="ingresos" stackId="flujo" fill={COLOR.ingresos} radius={[4, 4, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="gastosNeg" stackId="flujo" fill={COLOR.gastos} radius={[4, 4, 0, 0]} maxBarSize={40} />
+            {/* Sin animación: Recharts trae ~1,5 s de crecimiento por defecto y
+                lo repite en cada cambio de periodo o filtro. En una pantalla que
+                se abre a diario eso es espera, no información (design.md §3.4). */}
+            <Tooltip
+              isAnimationActive={false}
+              cursor={{ fill: "oklch(var(--muted) / 0.6)", stroke: "none" }}
+              content={<TooltipFlujo lineaLabel={lineaLabel} />}
+            />
+            <Bar
+              dataKey="ingresos"
+              stackId="flujo"
+              fill={COLOR.ingresos}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={40}
+              isAnimationActive={false}
+            />
+            <Bar
+              dataKey="gastosNeg"
+              stackId="flujo"
+              fill={COLOR.gastos}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={40}
+              isAnimationActive={false}
+            />
             <Line
+              isAnimationActive={false}
               type="monotone"
               dataKey="linea"
               stroke={COLOR.linea}
@@ -95,6 +117,40 @@ export function FlujoChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      {/* Toda gráfica lleva su tabla (design.md §3.7 y §3.9): el tooltip solo
+          llega con ratón, y un lector de pantalla no ve las barras. */}
+      <details className="group text-sm">
+        <summary className="cursor-pointer select-none rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+          Ver datos
+        </summary>
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full text-xs tabular-nums">
+            <thead>
+              <tr className="border-b text-muted-foreground">
+                <th scope="col" className="py-1.5 pr-3 text-left font-medium">Periodo</th>
+                <th scope="col" className="py-1.5 pr-3 text-right font-medium">Ingresos</th>
+                <th scope="col" className="py-1.5 pr-3 text-right font-medium">Gastos</th>
+                <th scope="col" className="py-1.5 text-right font-medium">{lineaLabel}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {datos.map((d) => (
+                <tr key={d.etiquetaLarga}>
+                  <th scope="row" className="py-1.5 pr-3 text-left font-normal first-letter:uppercase">
+                    {d.etiquetaLarga}
+                  </th>
+                  <td className="whitespace-nowrap py-1.5 pr-3 text-right">{formatCurrency(d.ingresos)}</td>
+                  <td className="whitespace-nowrap py-1.5 pr-3 text-right">{formatCurrency(-d.gastos)}</td>
+                  <td className="whitespace-nowrap py-1.5 text-right font-medium">
+                    {d.linea > 0 ? "+" : ""}
+                    {formatCurrency(d.linea)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   )
 }

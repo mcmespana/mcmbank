@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { EmptyState } from "@/components/ui/empty-state"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { CuentaEditForm } from "./cuenta-edit-form"
@@ -427,7 +428,7 @@ export function CuentasManager() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Cargando cuentas...</p>
+        <p className="text-muted-foreground">Cargando cuentas…</p>
       </div>
     )
   }
@@ -435,7 +436,7 @@ export function CuentasManager() {
   if (error) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-destructive">Error: {error}</p>
+        <p className="text-destructive [overflow-wrap:anywhere]">No se han podido cargar las cuentas: {error}</p>
       </div>
     )
   }
@@ -476,7 +477,8 @@ export function CuentasManager() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 type="text"
-                placeholder="Buscar cuentas..."
+                placeholder="Buscar cuentas…"
+                aria-label="Buscar cuentas"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 h-10"
@@ -508,74 +510,56 @@ export function CuentasManager() {
               disabled={Object.values(operationStates).some(state => state === 'creating')}
             >
               <Plus className="h-4 w-4 mr-2" />
-              Nueva Cuenta
+              Nueva cuenta
             </Button>
           </div>
         )}
 
+        {/* Resumen. Tarjetas sobrias (borde y superficie, sin degradado ni
+            sombra al pasar): no son botones y no deben parecerlo. */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 p-4 rounded-xl border border-blue-200 dark:border-blue-800 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-blue-700 dark:text-blue-300 mb-1">Total Cuentas</div>
-                <div className="whitespace-nowrap text-2xl font-bold text-blue-900 dark:text-blue-100 lg:text-3xl">{cuentas.length}</div>
-              </div>
-              <div className="h-12 w-12 rounded-full bg-blue-500/20 flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 p-4 rounded-xl border border-green-200 dark:border-green-800 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-green-700 dark:text-green-300 mb-1">Saldo Total</div>
-                {/* whitespace-nowrap + el salto a text-3xl movido a lg: a sm (3
-                    columnas ya activas) un saldo largo como "-11.982,51 €" partía
-                    en dos líneas dentro de la tarjeta. */}
-                <div className="whitespace-nowrap text-2xl font-bold tabular-nums text-green-900 dark:text-green-100 lg:text-3xl">
-                  {formatCurrency(Object.values(balances).reduce((sum, balance) => sum + balance, 0))}
+          {[
+            { label: "Cuentas", value: String(cuentas.length), icon: Building2 },
+            {
+              label: "Saldo total",
+              // whitespace-nowrap + text-3xl solo desde lg: a sm (3 columnas)
+              // un saldo largo como "-11.982,51 €" partía en dos líneas.
+              value: formatCurrency(Object.values(balances).reduce((sum, balance) => sum + balance, 0)),
+              icon: PiggyBank,
+            },
+            { label: "Bancos", value: String(bancosCount), icon: Building2 },
+          ].map(({ label, value, icon: Icon }) => (
+            <div key={label} className="flex items-center justify-between gap-3 rounded-lg border bg-card p-4">
+              <div className="min-w-0">
+                <div className="mb-1 text-sm font-medium text-muted-foreground">{label}</div>
+                <div className="whitespace-nowrap text-2xl font-semibold tabular-nums text-foreground lg:text-3xl">
+                  {value}
                 </div>
               </div>
-              <div className="h-12 w-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                <PiggyBank className="h-6 w-6 text-green-600 dark:text-green-400" />
-              </div>
+              <Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 p-4 rounded-xl border border-purple-200 dark:border-purple-800 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium text-purple-700 dark:text-purple-300 mb-1">Bancos</div>
-                <div className="whitespace-nowrap text-2xl font-bold text-purple-900 dark:text-purple-100 lg:text-3xl">
-                  {bancosCount}
-                </div>
-              </div>
-              <div className="h-12 w-12 rounded-full bg-purple-500/20 flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
       <div className="space-y-4">
         {filteredCuentas.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="mx-auto h-24 w-24 rounded-full bg-muted flex items-center justify-center mb-4">
-              <Building2 className="h-12 w-12 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">No hay cuentas</h3>
-            <p className="text-muted-foreground mb-4">
-              {searchTerm ? "No se encontraron cuentas con ese criterio" : "Comienza creando tu primera cuenta"}
-            </p>
-            {!searchTerm && (
+          <EmptyState
+            icon={<Building2 className="h-6 w-6" aria-hidden />}
+            title={searchTerm ? `Ninguna cuenta coincide con «${searchTerm}»` : "Aún no hay cuentas"}
+            className="[overflow-wrap:anywhere]"
+          >
+            {searchTerm ? (
+              <Button variant="outline" onClick={() => setSearchTerm("")}>
+                Quitar búsqueda
+              </Button>
+            ) : (
               <Button onClick={() => setIsCreateSheetOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
-                Crear Primera Cuenta
+                Crear cuenta
               </Button>
             )}
-          </div>
+          </EmptyState>
         ) : (
           // grid-cols-1, no un `grid` a secas: sin columnas explícitas el track
           // implícito de CSS Grid usa min-width:auto, así que si CUALQUIER
@@ -593,6 +577,7 @@ export function CuentasManager() {
               const isUpdating = operationStates[cuenta.id] === 'updating'
               const isDeleting = operationStates[cuenta.id] === 'deleting'
               const isInactive = (cuenta as any).activa === false
+              const isBusy = isCreating || isUpdating || isDeleting
               const consentStatus = cuenta.sync_enabled
                 ? getConsentStatus(cuenta.banco_conexion?.estado, cuenta.banco_conexion?.consent_valid_until)
                 : null
@@ -600,10 +585,10 @@ export function CuentasManager() {
               return (
                 <Card
                   key={cuenta.id}
-                  className={`group min-w-0 hover:shadow-lg transition-[background-color,box-shadow] duration-200 border-border bg-card ${isCreating ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950/20' :
-                    isUpdating ? 'ring-2 ring-yellow-500 bg-yellow-50 dark:bg-yellow-950/20' :
-                      isDeleting ? 'ring-2 ring-red-500 bg-red-50 dark:bg-red-950/20' : ''
-                    } ${isInactive ? 'opacity-50 grayscale' : ''}`}
+                  aria-busy={isBusy || undefined}
+                  // Fila ocupada (design.md §3.5): la tarjeta entera al 60 % con
+                  // pulso, en vez de anillos de color y puntos que laten.
+                  className={`min-w-0 border-border bg-card transition-opacity duration-200 ${isBusy ? "opacity-60 animate-pulse motion-reduce:animate-none" : ""} ${isInactive ? "opacity-50 grayscale" : ""}`}
                 >
                   <CardContent className="p-4 sm:p-6">
                     <div className="flex flex-col gap-4">
@@ -612,10 +597,7 @@ export function CuentasManager() {
                         {/* Account Icon */}
                         <div className="relative flex-shrink-0">
                           <div
-                            className={`h-12 w-12 sm:h-16 sm:w-16 rounded-full flex items-center justify-center shadow-sm ring-4 ring-white dark:ring-gray-800 overflow-hidden ${isCreating ? 'animate-pulse' :
-                              isUpdating ? 'animate-pulse' :
-                                isDeleting ? 'animate-pulse' : ''
-                              }`}
+                            className="h-12 w-12 sm:h-16 sm:w-16 rounded-full flex items-center justify-center overflow-hidden"
                             style={{ backgroundColor: bankColor }}
                           >
                             <BankAvatar
@@ -625,33 +607,15 @@ export function CuentasManager() {
                             />
                           </div>
 
-                          {/* Connection Status Badge */}
+                          {/* Conexión con el banco: punto fijo (sin latido ni halo)
+                              y con nombre, porque el color no puede ser la única señal. */}
                           {connectionStatus && (
-                            <div className="absolute -top-1 -right-1 h-4 w-4 sm:h-5 sm:w-5">
-                              {connectionStatus === "connected" && (
-                                <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-75 animate-ping" />
-                              )}
-                              <div
-                                className={`relative h-full w-full rounded-full ${getConnectionBadgeColor(connectionStatus)} border-2 sm:border-3 border-white dark:border-gray-800 ${connectionStatus === "connected" ? "shadow-[0_0_6px_2px_rgba(16,185,129,0.7)]" : "shadow-sm"}`}
-                              />
-                            </div>
-                          )}
-
-                          {/* Operation Status Badge */}
-                          {isCreating && (
-                            <div className="absolute -bottom-1 -right-1 h-5 w-5 sm:h-6 sm:w-6 rounded-full bg-blue-500 border-2 border-white dark:border-gray-800 shadow-sm flex items-center justify-center">
-                              <div className="h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-white animate-pulse" />
-                            </div>
-                          )}
-                          {isUpdating && (
-                            <div className="absolute -bottom-1 -right-1 h-5 w-5 sm:h-6 sm:w-6 rounded-full bg-yellow-500 border-2 border-white dark:border-gray-800 shadow-sm flex items-center justify-center">
-                              <div className="h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-white animate-pulse" />
-                            </div>
-                          )}
-                          {isDeleting && (
-                            <div className="absolute -bottom-1 -right-1 h-5 w-5 sm:h-6 sm:w-6 rounded-full bg-red-500 border-2 border-white dark:border-gray-800 shadow-sm flex items-center justify-center">
-                              <div className="h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-white animate-pulse" />
-                            </div>
+                            <span
+                              role="img"
+                              aria-label={connectionStatus === "connected" ? "Conectada al banco" : "Sin conexión con el banco"}
+                              title={connectionStatus === "connected" ? "Conectada al banco" : "Sin conexión con el banco"}
+                              className={`absolute -top-0.5 -right-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-full border-2 border-card ${getConnectionBadgeColor(connectionStatus)}`}
+                            />
                           )}
                         </div>
 
@@ -660,30 +624,22 @@ export function CuentasManager() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 mb-1">
-                                {/* min-w-0: sin él, `truncate` no hace nada — como flex
-                                    item, el h3 tiene min-width:auto por defecto y nunca
-                                    se encoge por debajo de su contenido. Con un nombre
-                                    largo (p. ej. "Pruebas EnableBanking con cuenta AJ
-                                    Central xd") esto desbordaba la tarjeta y toda la
-                                    página quedaba con scroll horizontal en móvil. */}
-                                <h3 className="min-w-0 text-lg sm:text-xl font-semibold text-foreground truncate leading-tight">
+                                {/* min-w-0: sin él, `truncate` no hace nada (como flex
+                                    item, el h3 tiene min-width:auto y nunca se encoge
+                                    por debajo de su contenido). Con un nombre largo
+                                    desbordaba la tarjeta y la página entera quedaba con
+                                    scroll horizontal en móvil. El title deja leerlo entero. */}
+                                <h3
+                                  className="min-w-0 text-lg sm:text-xl font-semibold text-foreground truncate leading-tight"
+                                  title={cuenta.nombre}
+                                >
                                   {cuenta.nombre}
-                                  {isCreating && (
-                                    <span className="ml-2 text-xs sm:text-sm text-blue-600 dark:text-blue-400 font-normal">
-                                      (Creando...)
-                                    </span>
-                                  )}
-                                  {isUpdating && (
-                                    <span className="ml-2 text-xs sm:text-sm text-yellow-600 dark:text-yellow-400 font-normal">
-                                      (Actualizando...)
-                                    </span>
-                                  )}
-                                  {isDeleting && (
-                                    <span className="ml-2 text-xs sm:text-sm text-red-600 dark:text-red-400 font-normal">
-                                      (Eliminando...)
-                                    </span>
-                                  )}
                                 </h3>
+                                {isBusy && (
+                                  <span className="flex-shrink-0 text-xs sm:text-sm text-muted-foreground">
+                                    {isCreating ? "Creando…" : isUpdating ? "Guardando…" : "Eliminando…"}
+                                  </span>
+                                )}
                                 {isInactive && (
                                   <Badge variant="outline" className="text-xs text-muted-foreground border-dashed flex-shrink-0">
                                     Desactivada
@@ -707,6 +663,7 @@ export function CuentasManager() {
                                         variant="ghost"
                                         size="sm"
                                         className="h-5 w-5 sm:h-6 sm:w-6 p-0 text-muted-foreground hover:text-foreground flex-shrink-0"
+                                        aria-label={`Descripción de ${cuenta.nombre}`}
                                       >
                                         <Info className="h-3 w-3 sm:h-4 sm:w-4" />
                                       </Button>
@@ -721,7 +678,7 @@ export function CuentasManager() {
                                 )}
                               </div>
                               <p className="text-sm sm:text-base text-muted-foreground font-medium">
-                                {cuenta.tipo === "banco" ? cuenta.banco_nombre : "Caja - Efectivo"}
+                                {cuenta.tipo === "banco" ? cuenta.banco_nombre : "Caja de efectivo"}
                               </p>
                             </div>
 
@@ -729,7 +686,11 @@ export function CuentasManager() {
                             <div className="flex-shrink-0">
                               <Popover>
                                 <PopoverTrigger asChild>
-                                  <Button variant="ghost" className="h-auto p-0 hover:bg-transparent">
+                                  <Button
+                                    variant="ghost"
+                                    className="h-auto p-0 hover:bg-transparent"
+                                    aria-label={`Saldo de ${cuenta.nombre}: ${formatCurrency(balance)}. Cómo se calcula`}
+                                  >
                                     <Badge
                                       variant="secondary"
                                       className={`text-sm sm:text-lg font-semibold tabular-nums px-2 sm:px-4 py-1 sm:py-2 cursor-pointer hover:opacity-80 transition-opacity ${balance >= 0
@@ -744,10 +705,10 @@ export function CuentasManager() {
                                 </PopoverTrigger>
                                 <PopoverContent className="w-[calc(100vw-2rem)] sm:w-80 p-3">
                                   <div className="space-y-2">
-                                    <h4 className="font-medium text-sm">Información del Saldo</h4>
+                                    <h4 className="font-medium text-sm">Saldo calculado</h4>
                                     <p className="text-sm text-muted-foreground">
-                                      Saldo calculado según las transacciones registradas, no tiene porque coincidir con el
-                                      del banco si no lo tienes bien sincronizado
+                                      Sale de los movimientos registrados en la app. No tiene por qué coincidir con el del
+                                      banco si la cuenta no está bien sincronizada.
                                     </p>
                                   </div>
                                 </PopoverContent>
@@ -771,6 +732,7 @@ export function CuentasManager() {
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => copyToClipboard(cuenta.iban!)}
+                                  aria-label={copiedIban === cuenta.iban ? "IBAN copiado" : `Copiar IBAN de ${cuenta.nombre}`}
                                   className={`relative h-7 w-7 sm:h-8 sm:w-8 p-0 hover:bg-muted flex-shrink-0 transition-colors duration-200 after:absolute after:-inset-1.5 after:content-[''] ${copiedIban === cuenta.iban
                                     ? "bg-green-100 hover:bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400"
                                     : "hover:bg-muted"
@@ -784,7 +746,7 @@ export function CuentasManager() {
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent className="w-auto p-2">
-                                <p className="text-sm">{copiedIban === cuenta.iban ? "¡Copiado!" : "Copiar IBAN"}</p>
+                                <p className="text-sm">{copiedIban === cuenta.iban ? "Copiado" : "Copiar IBAN"}</p>
                               </PopoverContent>
                             </Popover>
                           </div>
@@ -825,14 +787,14 @@ export function CuentasManager() {
                                 </PopoverTrigger>
                                 <PopoverContent className="w-[calc(100vw-2rem)] sm:w-80 p-3">
                                   <div className="space-y-2">
-                                    <h4 className="font-medium text-sm">Personas Autorizadas</h4>
+                                    <h4 className="font-medium text-sm">Personas autorizadas</h4>
                                     <div className="space-y-1">
                                       {cuenta.personas_autorizadas.split(",").map((persona, index) => (
                                         <div
                                           key={`${persona.trim()}-${index}`}
                                           className="text-sm text-muted-foreground flex items-center gap-2"
                                         >
-                                          <User className="h-3 w-3 text-green-500" />
+                                          <User className="h-3 w-3 shrink-0" aria-hidden />
                                           {persona.trim()}
                                         </div>
                                       ))}
@@ -852,6 +814,7 @@ export function CuentasManager() {
                               disabled={isCreating || isUpdating || isDeleting}
                               className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-200 dark:hover:bg-blue-950 disabled:opacity-50 disabled:cursor-not-allowed"
                               title="Ver movimientos"
+                              aria-label={`Ver movimientos de ${cuenta.nombre}`}
                             >
                               <Search className="h-3 w-3 sm:h-4 sm:w-4" />
                             </Button>
@@ -865,6 +828,7 @@ export function CuentasManager() {
                                 disabled={isCreating || isUpdating || isDeleting}
                                 className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 hover:border-indigo-200 dark:hover:bg-indigo-950"
                                 title="Conectar con el banco"
+                                aria-label={`Conectar ${cuenta.nombre} con el banco`}
                               >
                                 <Link2 className="h-3 w-3 sm:h-4 sm:w-4" />
                               </Button>
@@ -904,6 +868,7 @@ export function CuentasManager() {
                                       ? `Sincronizar (última: ${new Date(cuenta.last_sync_at).toLocaleString("es-ES")})`
                                       : "Sincronizar ahora"
                                   }
+                                  aria-label={`Sincronizar ${cuenta.nombre}`}
                                 >
                                   <RefreshCw className="h-3 w-3 sm:h-4 sm:w-4" />
                                 </Button>
@@ -914,6 +879,7 @@ export function CuentasManager() {
                                   disabled={isCreating || isUpdating || isDeleting}
                                   className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-orange-600 hover:text-orange-700 hover:bg-orange-50 hover:border-orange-200 dark:hover:bg-orange-950"
                                   title="Desconectar del banco"
+                                  aria-label={`Desconectar ${cuenta.nombre} del banco`}
                                 >
                                   <Unlink className="h-3 w-3 sm:h-4 sm:w-4" />
                                 </Button>
@@ -930,6 +896,7 @@ export function CuentasManager() {
                                 : "text-gray-500 hover:text-gray-700 hover:bg-gray-50 hover:border-gray-300 dark:hover:bg-gray-900"
                                 }`}
                               title={isInactive ? "Reactivar cuenta" : "Desactivar cuenta (se conserva como copia, fuera de estadísticas)"}
+                              aria-label={isInactive ? `Reactivar ${cuenta.nombre}` : `Desactivar ${cuenta.nombre}`}
                             >
                               {isInactive ? <Power className="h-3 w-3 sm:h-4 sm:w-4" /> : <PowerOff className="h-3 w-3 sm:h-4 sm:w-4" />}
                             </Button>
@@ -941,6 +908,7 @@ export function CuentasManager() {
                               disabled={isCreating || isUpdating || isDeleting}
                               className="h-8 w-8 sm:h-9 sm:w-9 p-0 hover:bg-blue-50 hover:border-blue-200 dark:hover:bg-blue-950 disabled:opacity-50 disabled:cursor-not-allowed"
                               title="Editar cuenta"
+                              aria-label={`Editar ${cuenta.nombre}`}
                             >
                               <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
                             </Button>
@@ -951,6 +919,7 @@ export function CuentasManager() {
                               disabled={isCreating || isUpdating || isDeleting}
                               className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200 dark:hover:bg-red-950 disabled:opacity-50 disabled:cursor-not-allowed"
                               title="Eliminar cuenta"
+                              aria-label={`Eliminar ${cuenta.nombre}`}
                             >
                               <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
                             </Button>
@@ -978,7 +947,7 @@ export function CuentasManager() {
       >
         <SheetContent side="right" className="w-full sm:w-[540px] overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>{editingCuenta ? "Editar Cuenta" : "Crear Nueva Cuenta"}</SheetTitle>
+            <SheetTitle>{editingCuenta ? "Editar cuenta" : "Nueva cuenta"}</SheetTitle>
           </SheetHeader>
           <div className="py-6">
             <CuentaEditForm

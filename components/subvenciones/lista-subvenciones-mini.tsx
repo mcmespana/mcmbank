@@ -68,7 +68,7 @@ export function FilaSubvencionAbrible({ s, onAbrir }: { s: SubvencionConResumen;
       type="button"
       onClick={onAbrir}
       aria-haspopup="dialog"
-      className="group flex w-full min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex w-full min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors focus-visible:bg-muted/60 [@media(hover:hover)]:hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {s.codigo && <CodigoSubvencion codigo={s.codigo} nombre={s.nombre} color={s.color} />}
       <span className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ export function FilaSubvencionAbrible({ s, onAbrir }: { s: SubvencionConResumen;
       </span>
       <ImporteFila s={s} />
       <ChevronRight
-        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
+        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 [@media(hover:hover)]:group-hover:translate-x-0.5"
         aria-hidden
       />
     </button>

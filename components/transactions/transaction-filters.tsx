@@ -63,7 +63,7 @@ export function TransactionFiltersComponent({
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 p-2.5 rounded-lg border border-blue-200 dark:border-blue-800">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="h-2 w-2 bg-blue-500 rounded-full animate-pulse shrink-0"></div>
+              <div className="h-2 w-2 bg-blue-500 rounded-full shrink-0"></div>
               <span className="text-xs font-medium text-blue-700 dark:text-blue-300 truncate">
                 {activeFilterCount} filtro{activeFilterCount !== 1 ? "s" : ""} activo{activeFilterCount !== 1 ? "s" : ""}
               </span>

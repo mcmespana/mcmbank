@@ -80,8 +80,10 @@ export function PagoMcmTickets({
           <input {...getInputProps()} />
           <div
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-200",
-              isDragActive ? "scale-110" : "group-hover/dz:scale-105",
+              // Crece solo con archivos encima ("suelta ya"); al pasar el ratón
+              // no aporta nada y en táctil el hover se queda pegado.
+              "flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-200 ease-panel",
+              isDragActive && "scale-110",
             )}
           >
             {uploading || leyendo ? (
@@ -95,7 +97,7 @@ export function PagoMcmTickets({
               <Sparkles className="h-4 w-4 text-primary" aria-hidden /> Leyendo los tickets con IA…
             </div>
           ) : uploading && progreso ? (
-            <div className="text-sm font-medium">
+            <div className="text-sm font-medium tabular-nums" aria-live="polite">
               Subiendo {Math.min(progreso.done + 1, progreso.total)} de {progreso.total}…
             </div>
           ) : (
@@ -130,10 +132,10 @@ export function PagoMcmTickets({
                   size="sm"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium">
+                  <p className="truncate text-xs font-medium" title={proveedor?.nombre ?? factura.concepto ?? undefined}>
                     {proveedor?.nombre ?? factura.concepto ?? "Ticket sin identificar"}
                   </p>
-                  <p className="truncate text-[11px] text-muted-foreground">
+                  <p className="truncate text-[11px] tabular-nums text-muted-foreground">
                     {factura.fecha_emision ? formatDate(factura.fecha_emision) : "Sin fecha"}
                     {factura.numero ? ` · ${factura.numero}` : ""}
                   </p>
@@ -148,8 +150,8 @@ export function PagoMcmTickets({
                   className="h-7 w-7 shrink-0 text-muted-foreground"
                   title="Abrir en Facturas"
                 >
-                  <Link href={`/facturas?factura=${factura.id}`}>
-                    <ExternalLink className="h-3.5 w-3.5" />
+                  <Link href={`/facturas?factura=${factura.id}`} aria-label="Abrir el ticket en Facturas">
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 </Button>
                 {!readOnly && (
@@ -161,6 +163,7 @@ export function PagoMcmTickets({
                     onClick={() => handleEliminar(factura.id)}
                     disabled={eliminando === factura.id}
                     title="Eliminar el ticket y su factura"
+                    aria-label="Eliminar el ticket y su factura"
                   >
                     {eliminando === factura.id ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

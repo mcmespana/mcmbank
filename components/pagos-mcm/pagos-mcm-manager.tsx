@@ -371,7 +371,7 @@ export function PagosMcmManager() {
         }))}
       />
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
         {globalTotals.pendiente} pago{globalTotals.pendiente === 1 ? "" : "s"} pendiente
         {globalTotals.pendiente === 1 ? "" : "s"} · {formatCurrency(globalTotals.pendienteImporte)}
       </p>
@@ -387,7 +387,7 @@ export function PagosMcmManager() {
       </div>
 
       {selectionActive && (
-        <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 shadow-sm animate-in fade-in-0 slide-in-from-top-2 duration-200 motion-reduce:animate-none">
+        <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 shadow-sm duration-200 ease-panel animate-in fade-in-0 slide-in-from-top-2 motion-reduce:animate-none">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-semibold tracking-tight">{selectedIds.size} pago(s) seleccionados</p>
             <div className="flex flex-wrap items-center gap-1.5">

@@ -39,7 +39,7 @@ export function FacturaImporte({ importe, estado, size = "md", className }: Fact
   return (
     <div
       className={cn(
-        "inline-flex items-center justify-center rounded-full font-semibold tabular-nums",
+        "inline-flex items-center justify-center whitespace-nowrap rounded-full font-semibold tabular-nums",
         estado ? TONO[estado] : "bg-muted/60 text-foreground",
         TAMANOS[size],
         className,

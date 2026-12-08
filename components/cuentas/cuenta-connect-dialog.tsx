@@ -96,8 +96,8 @@ export function CuentaConnectDialog({ open, onOpenChange, cuentaId, cuentaNombre
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Link2 className="h-5 w-5" />
+          <DialogTitle className="flex items-start gap-2 [overflow-wrap:anywhere]">
+            <Link2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
             Conectar {cuentaNombre} con el banco
           </DialogTitle>
           <DialogDescription>
@@ -125,7 +125,7 @@ export function CuentaConnectDialog({ open, onOpenChange, cuentaId, cuentaNombre
             <Label>Banco</Label>
             {loading ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Cargando bancos...
+                <Loader2 className="h-4 w-4 animate-spin" /> Cargando bancos…
               </div>
             ) : (
               <Select value={aspspName} onValueChange={setAspspName}>
@@ -167,9 +167,11 @@ export function CuentaConnectDialog({ open, onOpenChange, cuentaId, cuentaNombre
           </div>
 
           <div className="space-y-2">
-            <Label>Días de consentimiento</Label>
+            <Label htmlFor="eb-dias-consentimiento">Días de consentimiento</Label>
             <Input
+              id="eb-dias-consentimiento"
               type="number"
+              inputMode="numeric"
               min={1}
               max={maxDaysAllowed}
               value={validDays}
@@ -206,9 +208,9 @@ export function CuentaConnectDialog({ open, onOpenChange, cuentaId, cuentaNombre
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-200 dark:border-red-800">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span className="whitespace-pre-wrap font-mono text-xs">{error}</span>
+            <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-200 dark:border-red-800">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
+              <span className="whitespace-pre-wrap font-mono text-xs [overflow-wrap:anywhere]">{error}</span>
             </div>
           )}
         </div>
@@ -220,7 +222,7 @@ export function CuentaConnectDialog({ open, onOpenChange, cuentaId, cuentaNombre
           <Button onClick={connect} disabled={!aspspName || connecting}>
             {connecting ? (
               <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Redirigiendo...
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Redirigiendo…
               </>
             ) : (
               "Conectar con el banco"

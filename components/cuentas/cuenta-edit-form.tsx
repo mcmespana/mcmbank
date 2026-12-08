@@ -5,13 +5,12 @@ import { toast } from "sonner"
 import { describirError } from "@/lib/utils/describir-error"
 
 import { useState, useEffect } from "react"
-import { Building2, PiggyBank, User, X } from "lucide-react"
+import { Building2, Loader2, PiggyBank, User, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent } from "@/components/ui/card"
 import { ColorPicker } from "@/components/ui/color-picker"
 import type { Cuenta } from "@/lib/types/database"
 import { formatearIban, normalizarIban } from "@/lib/utils/iban"
@@ -112,16 +111,13 @@ export function CuentaEditForm({ cuenta, onSave, onCancel }: CuentaEditFormProps
     <form onSubmit={handleSubmit} className="space-y-6 pt-6">
       {/* Account Icon and Color Preview */}
       <div className="flex justify-center">
-        <Card className="relative">
-          <CardContent className="p-6">
-            <div
-              className="flex h-20 w-20 items-center justify-center rounded-full text-2xl shadow-lg"
-              style={{ backgroundColor: formData.color }}
-            >
-              {getAccountIcon()}
-            </div>
-          </CardContent>
-        </Card>
+        <div
+          className="flex h-20 w-20 items-center justify-center rounded-full text-2xl"
+          style={{ backgroundColor: formData.color }}
+          aria-hidden
+        >
+          {getAccountIcon()}
+        </div>
       </div>
 
       {/* Color Picker */}
@@ -188,6 +184,10 @@ export function CuentaEditForm({ cuenta, onSave, onCancel }: CuentaEditFormProps
             onChange={(e) => setFormData({ ...formData, iban: e.target.value })}
             onBlur={() => setFormData((prev) => ({ ...prev, iban: formatearIban(prev.iban) }))}
             placeholder="ES91 2100 0418 4502 0005 1332"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            className="font-mono"
           />
         </div>
       )}
@@ -208,7 +208,7 @@ export function CuentaEditForm({ cuenta, onSave, onCancel }: CuentaEditFormProps
               <SelectItem value="conectada">Conectada (Enable Banking)</SelectItem>
             </SelectContent>
           </Select>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             {formData.origen === "conectada"
               ? "Guarda la cuenta y después pulsa \"Conectar con el banco\" para autorizar la sincronización automática."
               : "Manual: subes los movimientos importándolos desde Excel o los creas a mano."}
@@ -225,27 +225,28 @@ export function CuentaEditForm({ cuenta, onSave, onCancel }: CuentaEditFormProps
           <Input
             id="personas"
             placeholder="Escribe y añade con enter"
-            onKeyPress={handlePersonaKeyPress}
-            className="mb-2"
+            onKeyDown={handlePersonaKeyPress}
+            enterKeyHint="enter"
+            autoComplete="off"
           />
 
           {personasList.length > 0 && (
-            <div className="space-y-2">
-              <Label className="text-sm text-gray-600">Personas autorizadas:</Label>
+            <div>
               <div className="flex flex-wrap gap-2">
                 {personasList.map((persona) => (
                   <div
                     key={persona}
-                    className="flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
+                    className="flex min-w-0 max-w-full items-center gap-2 rounded-full border bg-muted px-3 py-1 text-sm text-foreground"
                   >
-                    <User className="h-3 w-3" />
-                    <span>{persona}</span>
+                    <User className="h-3 w-3 shrink-0" aria-hidden />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{persona}</span>
                     <button
                       type="button"
                       onClick={() => removePersona(persona)}
-                      className="hover:bg-blue-200 rounded-full p-0.5"
+                      className="toque shrink-0 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={`Quitar a ${persona}`}
                     >
-                      <X className="h-3 w-3" />
+                      <X className="h-3 w-3" aria-hidden />
                     </button>
                   </div>
                 ))}
@@ -269,8 +270,9 @@ export function CuentaEditForm({ cuenta, onSave, onCancel }: CuentaEditFormProps
 
       {/* Action Buttons */}
       <div className="flex gap-3 pt-4">
-        <Button type="submit" disabled={loading} className="flex-1">
-          {loading ? "Guardando..." : cuenta.id ? "Actualizar" : "Crear"}
+        <Button type="submit" disabled={loading} aria-busy={loading || undefined} className="flex-1">
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          {loading ? "Guardando…" : cuenta.id ? "Guardar cambios" : "Crear cuenta"}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel} className="flex-1 bg-transparent">
           Cancelar

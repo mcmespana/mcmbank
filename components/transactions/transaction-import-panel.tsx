@@ -27,6 +27,7 @@ import { formatCurrency } from "@/lib/utils/format"
 import { parseEuropeanNumber } from "@/lib/utils/number"
 import { parseImportDate, parseCsv } from "@/lib/utils/import-parsing"
 import { FileDropzone } from "@/components/ui/file-dropzone"
+import { AlertTriangle, Check, CheckCircle2, ExternalLink } from "lucide-react"
 
 interface TransactionImportPanelProps {
   open: boolean
@@ -620,36 +621,11 @@ export function TransactionImportPanel({
         </SheetHeader>
 
         <div className="space-y-6 mt-6">
-          {/* Progress Steps */}
-          <div className="bg-muted/50 rounded-lg p-4 space-y-3">
-            <h3 className="font-medium text-sm">Pasos para importar:</h3>
-            <div className="space-y-2 text-sm">
-              <div className={`flex items-center gap-2 ${source ? 'text-green-600' : 'text-muted-foreground'}`}>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium ${source ? 'bg-green-100 text-green-700' : 'bg-muted text-muted-foreground'}`}>
-                  {source ? '✓' : '1'}
-                </div>
-                <span>Seleccionar origen de datos</span>
-              </div>
-              <div className={`flex items-center gap-2 ${file ? 'text-green-600' : source && (source === "caixabank" || source === "sabadell" || source === "manual") ? 'text-foreground' : 'text-muted-foreground'}`}>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium ${file ? 'bg-green-100 text-green-700' : source && (source === "caixabank" || source === "sabadell" || source === "manual") ? 'bg-blue-100 text-blue-700' : 'bg-muted text-muted-foreground'}`}>
-                  {file ? '✓' : '2'}
-                </div>
-                <span>{source === "manual" ? "Subir archivo (CSV/Excel)" : "Subir archivo Excel"}</span>
-              </div>
-              <div className={`flex items-center gap-2 ${accountId ? 'text-green-600' : source ? 'text-foreground' : 'text-muted-foreground'}`}>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium ${accountId ? 'bg-green-100 text-green-700' : source ? 'bg-blue-100 text-blue-700' : 'bg-muted text-muted-foreground'}`}>
-                  {accountId ? '✓' : '3'}
-                </div>
-                <span>Seleccionar cuenta de destino</span>
-              </div>
-            </div>
-          </div>
-
           {/* Source Section */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${source ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
-                {source ? '✓' : '1'}
+                {source ? <Check className="h-3.5 w-3.5" aria-label="Hecho" /> : '1'}
               </div>
               <Label className="text-base font-medium">Origen de los datos</Label>
             </div>
@@ -697,8 +673,7 @@ export function TransactionImportPanel({
             {source === "manual" && (
               <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-lg p-3 mt-3 space-y-3">
                 <p className="text-sm text-blue-800 dark:text-blue-200">
-                  • Usa la plantilla de importación disponible en Google Drive<br />
-                  • Expórtala en CSV o XLSX y súbela<br />
+                  Rellena la plantilla de Google Drive y súbela en CSV o XLSX.
                 </p>
                 <Button
                   variant="outline"
@@ -706,17 +681,16 @@ export function TransactionImportPanel({
                   onClick={() => window.open('https://docs.google.com/spreadsheets/d/1lf9AHxgkjKKXacT2BwGrpMMPvM2bfvRUUEsa2BykX20/edit?usp=sharing', '_blank')}
                   className="w-full text-xs"
                 >
-                  📊 Descargar plantilla de Google Drive
+                  <ExternalLink className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                  Abrir la plantilla
                 </Button>
               </div>
             )}
             {(source === "caixabank" || source === "sabadell") && (
               <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-lg p-3 mt-3">
                 <p className="text-sm text-blue-800 dark:text-blue-200">
-                  • Sube el Excel extraído banco<br />
-                  • Se importarán todas las filas del Excel<br />
-                  • Se eliminarán duplicados automáticamente<br />
-                  • No modifiques la estructura del archivo 🙅🏻
+                  Sube el Excel tal como lo da el banco, sin cambiar sus columnas. Se importan todas las filas y se
+                  apartan los duplicados.
                 </p>
               </div>
             )}
@@ -727,7 +701,7 @@ export function TransactionImportPanel({
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${file ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
-                  {file ? '✓' : '2'}
+                  {file ? <Check className="h-3.5 w-3.5" aria-label="Hecho" /> : '2'}
                 </div>
                 <Label className="text-base font-medium">
                   {source === "manual" ? "Subir archivo (CSV, XLSX o XLS)" : "Subir archivo Excel"}
@@ -753,14 +727,13 @@ export function TransactionImportPanel({
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${accountId ? 'bg-green-100 text-green-700' : source ? 'bg-blue-100 text-blue-700' : 'bg-muted text-muted-foreground'}`}>
-                {accountId ? '✓' : '3'}
+                {accountId ? <Check className="h-3.5 w-3.5" aria-label="Hecho" /> : '3'}
               </div>
               <Label className="text-base font-medium">Cuenta de destino</Label>
-              {!accountId && source && <span className="text-xs text-red-500 font-medium">* Requerido</span>}
             </div>
             <Select value={accountId} onValueChange={setAccountId}>
               <SelectTrigger className={!accountId && source ? 'border-red-200 focus:border-red-300' : ''}>
-                <SelectValue placeholder="⚠️ Selecciona una cuenta para continuar" />
+                <SelectValue placeholder="Elige una cuenta" />
               </SelectTrigger>
               <SelectContent>
                 {accounts.map((acc) => (
@@ -778,12 +751,12 @@ export function TransactionImportPanel({
               {(!file || !accountId) && (
                 <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg p-3">
                   <div className="flex items-center gap-2 text-red-800 dark:text-red-300 text-sm">
-                    <span>⚠️</span>
-                    <span className="font-medium">Faltan campos requeridos:</span>
+                    <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+                    <span className="font-medium">Falta:</span>
                   </div>
                   <ul className="mt-1 text-xs text-red-700 dark:text-red-300 ml-6 list-disc">
-                    {!file && <li>Debes subir un archivo {source === "manual" ? "(CSV/Excel)" : "Excel"}</li>}
-                    {!accountId && <li>Debes seleccionar una cuenta de destino</li>}
+                    {!file && <li>El archivo {source === "manual" ? "(CSV o Excel)" : "Excel"}</li>}
+                    {!accountId && <li>La cuenta de destino</li>}
                   </ul>
                 </div>
               )}
@@ -796,10 +769,10 @@ export function TransactionImportPanel({
                 {isImporting ? (
                   <div className="flex items-center gap-2">
                     <LoadingSpinner size="sm" />
-                    <span>Importando... {progress}%</span>
+                    <span className="tabular-nums">Importando… {progress} %</span>
                   </div>
                 ) : (
-                  `Importar transacciones${file && accountId ? ' ✓' : ''}`
+                  "Importar transacciones"
                 )}
               </Button>
             </div>
@@ -807,15 +780,21 @@ export function TransactionImportPanel({
 
           {/* Status Messages */}
           {!isImporting && message && (
-            <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg p-3 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-300 motion-reduce:zoom-in-100 motion-reduce:slide-in-from-bottom-0">
-              <p className="text-sm text-green-800 dark:text-green-300 font-medium">✅ {message}</p>
+            <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg p-3 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-200 motion-reduce:zoom-in-100 motion-reduce:slide-in-from-bottom-0">
+              <p className="flex items-start gap-2 text-sm text-green-800 dark:text-green-300 font-medium">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                {message}
+              </p>
             </div>
           )}
           {duplicateCount > 0 && (
             <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg p-3 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-amber-800 dark:text-amber-200">
-                  ⚠️ {duplicateCount} posibles duplicados detectados
+                <p className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-200">
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="tabular-nums">
+                    {duplicateCount} {duplicateCount === 1 ? "posible duplicado" : "posibles duplicados"}
+                  </span>
                 </p>
                 <Button
                   variant="outline"
@@ -829,8 +808,7 @@ export function TransactionImportPanel({
 
               {showDuplicates && duplicateTransactions.length > 0 && (
                 <div className="space-y-2 mt-3 border-t border-amber-200 dark:border-amber-900 pt-3">
-                  <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">Transacciones duplicadas encontradas:</p>
-                  {duplicateTransactions.map((dup, index) => (
+                                    {duplicateTransactions.map((dup, index) => (
                     <div
                       key={`${dup.fecha}-${dup.importe}-${dup.concepto}-${index}`}
                       className="bg-white dark:bg-card border border-amber-200 dark:border-amber-900 rounded p-3 space-y-2"
@@ -877,7 +855,7 @@ export function TransactionImportPanel({
           {error && (
             <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg p-3">
               <div className="text-sm text-red-800 dark:text-red-300 space-y-1">
-                <p className="font-medium">❌ Error: {error}</p>
+                <p className="font-medium">{error}</p>
                 {errorCode && <code className="text-xs bg-red-100 dark:bg-red-900/50 px-1 py-0.5 rounded">{errorCode}</code>}
               </div>
             </div>

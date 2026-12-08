@@ -23,13 +23,14 @@ export function formatRelativeDate(value?: string | null) {
   const diffMs = date.getTime() - now.getTime()
   const diffSeconds = Math.round(diffMs / 1000)
 
+  // El plural va escrito: "mes" + "s" daba "hace 3 mess".
   const thresholds = [
-    { limit: 60, unit: "segundo", seconds: 1 },
-    { limit: 3600, unit: "minuto", seconds: 60 },
-    { limit: 86400, unit: "hora", seconds: 3600 },
-    { limit: 604800, unit: "día", seconds: 86400 },
-    { limit: 2629800, unit: "semana", seconds: 604800 },
-    { limit: 31557600, unit: "mes", seconds: 2629800 },
+    { limit: 60, unit: "segundo", plural: "segundos", seconds: 1 },
+    { limit: 3600, unit: "minuto", plural: "minutos", seconds: 60 },
+    { limit: 86400, unit: "hora", plural: "horas", seconds: 3600 },
+    { limit: 604800, unit: "día", plural: "días", seconds: 86400 },
+    { limit: 2629800, unit: "semana", plural: "semanas", seconds: 604800 },
+    { limit: 31557600, unit: "mes", plural: "meses", seconds: 2629800 },
   ] as const
 
   const absoluteSeconds = Math.abs(diffSeconds)
@@ -37,7 +38,7 @@ export function formatRelativeDate(value?: string | null) {
   for (const threshold of thresholds) {
     if (absoluteSeconds < threshold.limit) {
       const amount = Math.floor(absoluteSeconds / threshold.seconds) || 1
-      const suffix = amount === 1 ? threshold.unit : `${threshold.unit}s`
+      const suffix = amount === 1 ? threshold.unit : threshold.plural
       return diffSeconds >= 0 ? `en ${amount} ${suffix}` : `hace ${amount} ${suffix}`
     }
   }

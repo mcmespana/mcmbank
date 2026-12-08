@@ -1,7 +1,7 @@
 "use client"
 
 import { DelegationSelector } from "./delegation-selector"
-import { Sidebar } from "./sidebar"
+import { Sidebar, inicialesUsuario, nombreVisibleUsuario } from "./sidebar"
 import { useAuth } from "@/contexts/auth-context"
 import { usePerfil } from "@/hooks/use-perfil"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
@@ -64,39 +64,8 @@ export function Topbar({ selectedDelegation, onDelegationChange }: TopbarProps) 
 
   const ThemeIcon = themeIcons[currentThemeKey]
   const currentThemeLabel = themeLabels[currentThemeKey]
-  const getUserInitials = (name?: string, email?: string) => {
-    if (name && name.trim()) {
-      return name
-        .split(" ")
-        .map(part => part.charAt(0))
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
-    }
-    if (!email) return "U"
-    return email
-      .split("@")[0]
-      .split(".")
-      .map(part => part.charAt(0))
-      .join("")
-      .toUpperCase()
-      .slice(0, 2)
-  }
-
-  const getUserDisplayName = () => {
-    if (loading) return "Cargando..."
-    if (perfil?.nombre_completo && perfil.nombre_completo.trim()) {
-      return perfil.nombre_completo
-    }
-    if (user?.email) {
-      return user.email
-        .split("@")[0]
-        .split(".")
-        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(" ")
-    }
-    return "Usuario"
-  }
+  const getUserDisplayName = () =>
+    loading ? "Cargando…" : nombreVisibleUsuario(perfil?.nombre_completo, user?.email)
 
   const handleSignOut = async () => {
     try {
@@ -114,7 +83,7 @@ export function Topbar({ selectedDelegation, onDelegationChange }: TopbarProps) 
   }
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 sm:h-16 items-center gap-1.5 sm:gap-2 lg:gap-4 border-b border-border/30 bg-background/80 backdrop-blur-2xl shadow-sm px-2 sm:px-4 lg:px-6 overflow-hidden">
+    <header className="sticky top-0 z-40 flex h-14 sm:h-16 items-center gap-1.5 sm:gap-2 lg:gap-4 border-b border-border/60 bg-background/85 backdrop-blur-md px-2 sm:px-4 lg:px-6 overflow-hidden">
       {/* Mobile menu button - fixed width */}
       <div className="flex-shrink-0">
         <Sidebar showDesktop={false} />
@@ -140,42 +109,48 @@ export function Topbar({ selectedDelegation, onDelegationChange }: TopbarProps) 
           onClick={handleManualClick}
           className="hidden sm:inline-flex gap-2 rounded-md hover:bg-primary/10 hover:text-primary transition-colors duration-150"
         >
-          <BookOpen className="h-4 w-4" />
+          <BookOpen className="h-4 w-4" aria-hidden />
           <span>Manual</span>
         </Button>
 
         {/* Theme toggle. Oculto en móvil (< sm): vive en el menú lateral
             (hamburguesa), donde no compite por espacio con el nombre de la
             delegación, que es la información que más importa poder leer. */}
-        {mounted && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 p-0 rounded-md hover:bg-primary/10 hover:text-primary transition-[background-color,color] duration-150 flex-shrink-0"
-            onClick={handleThemeCycle}
-            title={`Cambiar tema (actual: ${currentThemeLabel})`}
-          >
-            <ThemeIcon className="h-4 w-4" />
-            <span className="sr-only">Cambiar tema</span>
-          </Button>
-        )}
+        {/* El botón ocupa su sitio desde el primer pintado; solo el icono
+            espera a saber el tema guardado. Antes aparecía entero tras
+            hidratar y empujaba "Manual" a la izquierda. */}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="hidden sm:flex w-9 h-9 p-0 rounded-md hover:bg-primary/10 hover:text-primary transition-[background-color,color] duration-150 flex-shrink-0"
+          onClick={handleThemeCycle}
+          title={mounted ? `Cambiar tema (actual: ${currentThemeLabel})` : "Cambiar tema"}
+        >
+          {mounted ? <ThemeIcon className="h-4 w-4" aria-hidden /> : <span className="h-4 w-4" aria-hidden />}
+          <span className="sr-only">
+            {mounted ? `Cambiar tema (actual: ${currentThemeLabel})` : "Cambiar tema"}
+          </span>
+        </Button>
 
         {/* User info and logout. Oculto en móvil por el mismo motivo: ambos
             están duplicados en el pie del menú lateral (components/sidebar.tsx). */}
         <div className="hidden sm:flex items-center gap-1 sm:gap-3 pl-2 sm:pl-3 ml-1 sm:ml-2 border-l border-border/30 flex-shrink-0">
-          <div className="flex items-center gap-2 sm:gap-3 bg-muted/50 rounded-lg px-2 sm:px-3 py-1.5 border border-border/60">
-            <Avatar className="h-7 w-7 sm:h-8 sm:w-8 ring-2 ring-primary/20 ring-offset-0 sm:ring-offset-2 ring-offset-background flex-shrink-0">
-              <AvatarImage src="" alt={getUserDisplayName()} />
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3 bg-muted/50 rounded-lg px-2 sm:px-3 py-1.5 border border-border/60">
+            <Avatar className="h-7 w-7 sm:h-8 sm:w-8 flex-shrink-0">
+              <AvatarImage src="" alt="" />
               <AvatarFallback className="text-xs font-semibold bg-primary text-primary-foreground">
-                {getUserInitials(perfil?.nombre_completo, user?.email)}
+                {inicialesUsuario(perfil?.nombre_completo, user?.email)}
               </AvatarFallback>
             </Avatar>
-            <div className="hidden sm:flex flex-col items-start text-sm min-w-0">
-              <span className="font-semibold text-foreground leading-none truncate max-w-[180px] text-sm">
+            <div className="hidden sm:flex flex-col items-start min-w-0">
+              <span
+                className="font-semibold text-foreground leading-tight truncate max-w-[11rem] text-sm"
+                title={getUserDisplayName()}
+              >
                 {getUserDisplayName()}
               </span>
               {user?.email && (
-                <span className="text-[10px] text-muted-foreground mt-0.5 truncate max-w-[180px]">
+                <span className="text-xs leading-tight text-muted-foreground truncate max-w-[11rem]" title={user.email}>
                   {user.email}
                 </span>
               )}
@@ -187,10 +162,10 @@ export function Topbar({ selectedDelegation, onDelegationChange }: TopbarProps) 
             variant="ghost"
             size="sm"
             onClick={handleSignOut}
-            className="text-muted-foreground hover:text-red-600 hover:bg-red-500/10 w-9 h-9 sm:w-10 sm:h-10 p-0 rounded-md transition-[background-color,color] duration-150 flex-shrink-0"
+            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 w-9 h-9 p-0 rounded-md transition-[background-color,color] duration-150 flex-shrink-0"
             title="Cerrar sesión"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4" aria-hidden />
             <span className="sr-only">Cerrar sesión</span>
           </Button>
         </div>

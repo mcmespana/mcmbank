@@ -323,7 +323,9 @@ export function TransactionList({
           respecto al scrollTop del contenedor, así que cualquier contenido en
           flujo por encima de ellas desplazaría todas las medidas. */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 pb-2 sm:px-4">
-        <p className="text-sm text-muted-foreground font-medium">{textoRecuento}</p>
+        <p className="text-sm text-muted-foreground font-medium tabular-nums" aria-live="polite">
+          {textoRecuento}
+        </p>
         {!selectionActive && movements.length > 1 && (
           <p className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground">
             <MousePointerClick className="h-3.5 w-3.5" />
@@ -336,8 +338,8 @@ export function TransactionList({
         )}
       </div>
 
-      {/* En móvil el margen lateral se queda en lo justo para que se vea la
-          sombra de la tarjeta, y es el mismo que el de la cabecera de arriba
+      {/* En móvil el margen lateral se queda en lo justo para que se vea el
+          borde de la tarjeta, y es el mismo que el de la cabecera de arriba
           para que las tarjetas no bailen respecto al texto. */}
       <div ref={setScrollElement} className="flex-1 min-h-0 overflow-auto px-2 pb-2 sm:px-4 sm:pb-4">
         {shouldVirtualize ? (

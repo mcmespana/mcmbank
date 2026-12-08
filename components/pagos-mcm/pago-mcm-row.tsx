@@ -122,7 +122,9 @@ export const PagoMcmRow = memo(function PagoMcmRow({
 
   const conceptoBlock = (
     <div className="min-w-0">
-      <div className="truncate text-sm">{pago.concepto}</div>
+      <div className="truncate text-sm" title={pago.concepto}>
+        {pago.concepto}
+      </div>
       {pago.tipo_calculo !== "manual" && (
         <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
           <tipoCalc.icon className="h-3 w-3" aria-hidden />
@@ -142,8 +144,9 @@ export const PagoMcmRow = memo(function PagoMcmRow({
           className="h-9 w-9"
           onClick={handleCopyIban}
           title={`Copiar IBAN: ${formatearIban(pago.contacto.iban)}`}
+          aria-label={`Copiar el IBAN de ${pago.contacto.nombre}`}
         >
-          <Copy className="h-3.5 w-3.5" />
+          <Copy className="h-3.5 w-3.5" aria-hidden />
         </Button>
       )}
       {canEdit && pago.estado === "pendiente" && (
@@ -184,7 +187,7 @@ export const PagoMcmRow = memo(function PagoMcmRow({
               borderClass={estadoInfo.borderClass}
               size="sm"
             />
-            <span className="truncate text-[11px] text-muted-foreground">{pago.concepto}</span>
+            <span className="min-w-0 truncate text-[11px] text-muted-foreground">{pago.concepto}</span>
           </div>
           {acciones}
         </div>
@@ -205,7 +208,7 @@ export const PagoMcmRow = memo(function PagoMcmRow({
             <span className="text-xs text-muted-foreground">—</span>
           )}
         </div>
-        <div className="text-sm text-muted-foreground">{formatDate(pago.creado_en)}</div>
+        <div className="text-sm tabular-nums text-muted-foreground">{formatDate(pago.creado_en)}</div>
         {acciones}
       </div>
     </ListRow>

@@ -57,7 +57,7 @@ export function FacturaInboxCard({ factura, canEdit, onOpenDetail, onDelete }: F
           onOpenDetail()
         }
       }}
-      className="group relative flex cursor-pointer flex-col gap-2 rounded-lg border border-border/50 bg-card p-2 shadow-sm transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-muted/50 hover:shadow-md"
+      className="group relative flex cursor-pointer flex-col gap-2 rounded-lg border border-border/50 bg-card p-2 shadow-sm transition-[background-color,border-color] duration-150 hover:border-border hover:bg-muted/50"
     >
       {canEdit && (
         <Button
@@ -69,7 +69,7 @@ export function FacturaInboxCard({ factura, canEdit, onOpenDetail, onDelete }: F
             e.stopPropagation()
             onDelete()
           }}
-          className="absolute right-1.5 top-1.5 z-10 h-8 w-8 rounded-full bg-background/90 text-muted-foreground opacity-0 shadow-sm transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+          className="absolute right-1.5 top-1.5 z-10 h-8 w-8 rounded-full bg-background/90 text-muted-foreground shadow-sm transition-opacity hover:bg-destructive/10 hover:text-destructive [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
@@ -129,7 +129,7 @@ export function FacturaInboxCard({ factura, canEdit, onOpenDetail, onDelete }: F
                 className="h-4 w-4 rounded-md text-[7px]"
               />
             )}
-            <span className="truncate">
+            <span className="truncate tabular-nums">
               {[proveedor, factura.importe != null ? formatCurrency(Math.abs(Number(factura.importe))) : null]
                 .filter(Boolean)
                 .join(" · ")}

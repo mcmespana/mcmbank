@@ -262,6 +262,7 @@ function MovimientoCandidato({
     <button
       type="button"
       onClick={onToggle}
+      aria-pressed={seleccionado}
       className={cn(
         "w-full rounded-lg border p-2.5 text-left text-sm transition-colors",
         seleccionado
@@ -270,13 +271,15 @@ function MovimientoCandidato({
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate font-medium">{movimiento.concepto}</span>
-        <span className="font-mono text-xs text-rose-700 dark:text-rose-400">
+        <span className="min-w-0 truncate font-medium" title={movimiento.concepto}>
+          {movimiento.concepto}
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-rose-700 dark:text-rose-400">
           {formatCurrency(Number(movimiento.importe))}
         </span>
       </div>
       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span>{formatDate(movimiento.fecha)}</span>
+        <span className="tabular-nums">{formatDate(movimiento.fecha)}</span>
         {movimiento.cuenta?.nombre && <span>· {movimiento.cuenta.nombre}</span>}
         {esTop && (
           <Etiqueta tono="primary">
@@ -349,7 +352,10 @@ function BuscadorMovimientos({
   const ancla = buscandoPorTexto ? null : fechaEmision
   const clave = `${ancla ?? "hoy"}|${pagina}|${textoDebounced}`
   const cargando = resultado?.clave !== clave
-  const movimientos = resultado?.clave === clave ? resultado.lista : []
+  // Mientras llega la página nueva se queda la anterior, atenuada: colapsar a
+  // un spinner y volver a crecer movía los botones de paginar justo debajo
+  // del dedo que acababa de pulsarlos.
+  const movimientos = resultado?.lista ?? []
 
   useEffect(() => {
     let cancelado = false
@@ -378,6 +384,7 @@ function BuscadorMovimientos({
   }, [clave, delegacionId, ancla, pagina, textoDebounced])
 
   const sinResultados = !cargando && movimientos.length === 0
+  const primeraCarga = cargando && resultado === null
 
   return (
     <div className="space-y-2 rounded-lg border border-border/70 bg-muted/20 p-2.5">
@@ -396,6 +403,7 @@ function BuscadorMovimientos({
               setPagina(0)
             }}
             placeholder="Filtrar por concepto…"
+            aria-label="Filtrar movimientos por concepto"
             className="h-9 pl-8 text-sm"
           />
         </div>
@@ -417,7 +425,7 @@ function BuscadorMovimientos({
             : "Gastos sin factura, de más reciente a más antiguo."}
       </p>
 
-      {cargando ? (
+      {primeraCarga || (cargando && movimientos.length === 0) ? (
         <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Buscando…
         </div>
@@ -426,7 +434,10 @@ function BuscadorMovimientos({
           Nada por aquí. Prueba con otras fechas o con otro texto.
         </p>
       ) : (
-        <div className="space-y-1.5">
+        <div
+          className={cn("space-y-1.5 transition-opacity", cargando && "pointer-events-none opacity-60")}
+          aria-busy={cargando || undefined}
+        >
           {movimientos.map((m) => (
             <MovimientoCandidato
               key={m.id}
@@ -447,7 +458,7 @@ function BuscadorMovimientos({
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> Más recientes
         </BotonPagina>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-center text-[11px] tabular-nums text-muted-foreground">
           {buscandoPorTexto
             ? `Página ${pagina + 1}`
             : pagina === 0

@@ -208,10 +208,19 @@ export function TransferRunDialog({
               Pago {index + 1} de {total}
             </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-label={`Progreso ${progressPct}%`}>
+          <div
+            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-label="Progreso de las transferencias"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={index + 1}
+          >
+            {/* `scaleX` y no `width`: lo mismo a la vista, sin recalcular el
+                layout del diálogo en cada fotograma. */}
             <div
-              className="h-full rounded-full bg-primary transition-[width]"
-              style={{ width: `${progressPct}%` }}
+              className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-200 ease-panel"
+              style={{ transform: `scaleX(${progressPct / 100})` }}
             />
           </div>
           <DialogDescription className="sr-only">
@@ -377,7 +386,7 @@ function CopyRow({
       onClick={onCopy}
       title={`Copiar ${label.toLowerCase()}: ${copyValue}`}
       className={cn(
-        "group flex w-full items-center gap-3 rounded-md border bg-background p-3 text-left transition",
+        "group flex w-full items-center gap-3 rounded-md border bg-background p-3 text-left transition-colors",
         "hover:border-primary/60 hover:bg-primary/5",
         copied && "border-emerald-500/60 bg-emerald-50/60 dark:bg-emerald-950/20",
       )}

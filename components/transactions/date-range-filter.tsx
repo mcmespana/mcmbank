@@ -183,7 +183,7 @@ export function DateRangeFilter({
     <div className="flex flex-wrap items-center gap-2 w-full">
       <CalendarIcon className="hidden sm:block h-4 w-4 text-muted-foreground flex-shrink-0" />
       <Select value={selectedPreset} onValueChange={handlePresetChange}>
-        <SelectTrigger className="h-9 sm:h-10 w-full min-w-[160px] flex-1">
+        <SelectTrigger className="h-9 sm:h-10 w-full min-w-0 flex-1 sm:min-w-[160px]">
           <SelectValue>{getDisplayValue()}</SelectValue>
         </SelectTrigger>
         <SelectContent className="max-h-none">
@@ -208,7 +208,7 @@ export function DateRangeFilter({
               locale={es}
               className="mx-auto rounded-lg border shadow-sm"
             />
-            <p className="text-center text-[0.6rem] text-muted-foreground">
+            <p className="text-pretty text-center text-xs text-muted-foreground">
               Haz click primero en la fecha de inicio y después en la de fin. Para volver a empezar, dos clicks seguidos en una fecha
             </p>
             <div className="flex w-full justify-end gap-2">

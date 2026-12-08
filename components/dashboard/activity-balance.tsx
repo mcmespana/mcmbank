@@ -22,6 +22,8 @@ import {
 } from "lucide-react"
 import { FlujoChart, type PuntoFlujo } from "@/components/dashboard/flujo-chart"
 import { EmptyState } from "@/components/ui/empty-state"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorMessage } from "@/components/ui/error-message"
 import {
   format,
   eachWeekOfInterval,
@@ -67,7 +69,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
   )
 
   // Todos los movimientos del periodo (con filtro de categorías a nivel de DB)
-  const { movimientos } = useMovimientos(
+  const { movimientos, loading, error } = useMovimientos(
     selectedDelegation,
     {
       fechaDesde: from,
@@ -77,6 +79,13 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
     },
     { pageSize: 0 },
   )
+
+  // `loading` empieza en false y la petición sale en un efecto: sin esto, el
+  // primer render enseñaba "No se han encontrado movimientos" antes de haber
+  // preguntado. Estado derivado en render, sin efecto.
+  const [haCargado, setHaCargado] = useState(false)
+  if (loading && !haCargado) setHaCargado(true)
+  const primeraCarga = Boolean(selectedDelegation) && !error && !haCargado
 
   // Persistencia del filtro
   useEffect(() => {
@@ -211,6 +220,16 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
   const hasFilteredMovements = movimientos.length > 0
   const hasFilter = selectedCategories.length > 0 || Boolean(contactoId)
 
+  // "Ver en Movimientos" lleva lo mismo que se está mirando aquí: periodo,
+  // actividades y contacto. Sin el periodo, la lista de allí no cuadraba con
+  // el recuento de aquí.
+  const hrefTransacciones = (() => {
+    const params = new URLSearchParams({ desde: from, hasta: to })
+    if (selectedCategories.length > 0) params.set("categorias", selectedCategories.join(","))
+    if (contactoId) params.set("contacto", contactoId)
+    return `/transacciones?${params.toString()}`
+  })()
+
   return (
     <div className="space-y-6">
       <DashboardFilters
@@ -221,67 +240,86 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
         selectedContacto={contactoId}
         onContactoChange={setContactoId}
         isPending={isPending}
-        hint="Sin filtro se muestra todo el periodo. Elige una actividad o un contacto para cuadrarlo."
+        hint="Sin filtro, todo el periodo. Elige actividad o contacto para cuadrarlo."
       />
 
-      {!hasFilteredMovements ? (
+      {error ? (
+        <ErrorMessage message={`No hemos podido cargar los movimientos: ${error}`} />
+      ) : primeraCarga || (loading && !hasFilteredMovements) ? (
+        <div className="space-y-6" aria-busy="true">
+          <span className="sr-only">Cargando movimientos…</span>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Skeleton className="h-[76px] w-full rounded-xl" aria-hidden />
+            <Skeleton className="h-[76px] w-full rounded-xl" aria-hidden />
+            <Skeleton className="h-[76px] w-full rounded-xl" aria-hidden />
+          </div>
+          <Skeleton className="h-[380px] w-full rounded-xl" aria-hidden />
+        </div>
+      ) : !hasFilteredMovements ? (
         <EmptyState
           title="No se han encontrado movimientos"
-          description="Prueba con otro periodo de tiempo o limpia los filtros de categorías."
+          description={
+            hasFilter
+              ? "Con estos filtros no sale nada en el periodo. Quítalos o prueba con otro periodo."
+              : "No hay movimientos en este periodo. Prueba con otro periodo arriba."
+          }
           icon={<SearchX className="h-6 w-6" />}
         >
-          <Button variant="outline" onClick={clearFilters}>
-            Limpiar filtros
-          </Button>
+          {/* "Limpiar filtros" sin filtros puestos era un botón que no hacía nada. */}
+          {hasFilter && (
+            <Button variant="outline" onClick={clearFilters}>
+              Limpiar filtros
+            </Button>
+          )}
         </EmptyState>
       ) : (
         <>
           {/* KPIs de la selección */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="rounded-full bg-green-100 p-2 dark:bg-green-900/40">
-                  <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Ingresos</p>
-                  <p className="whitespace-nowrap text-xl font-bold tabular-nums text-green-600 dark:text-green-400">
+              <CardContent className="space-y-1 p-4">
+                {/* El icono va en la línea de la etiqueta, sin burbuja de color: la
+                    burbuja repetía el color de la cifra y le quitaba sitio. */}
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingUp className="h-4 w-4 shrink-0 text-ok" aria-hidden />
+                    Ingresos
+                  </p>
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-ok">
                     {formatCurrency(summary.ingresos)}
                   </p>
                 </div>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="rounded-full bg-red-100 p-2 dark:bg-red-900/40">
-                  <TrendingDown className="h-5 w-5 text-red-600 dark:text-red-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Gastos</p>
-                  <p className="whitespace-nowrap text-xl font-bold tabular-nums text-red-600 dark:text-red-400">
+              <CardContent className="space-y-1 p-4">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingDown className="h-4 w-4 shrink-0 text-bad" aria-hidden />
+                    Gastos
+                  </p>
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-bad">
                     {formatCurrency(summary.gastos)}
                   </p>
                 </div>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="rounded-full bg-muted p-2">
-                  <Scale className="h-5 w-5 text-foreground" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">
+              <CardContent className="space-y-1 p-4">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Scale className="h-4 w-4 shrink-0 text-foreground" aria-hidden />
                     {hasFilter ? "Balance de la selección" : "Balance"}
                   </p>
                   <p
                     className={cn(
-                      "whitespace-nowrap text-xl font-bold tabular-nums",
+                      "text-lg font-bold tabular-nums lg:text-xl",
                       summary.balance >= 0
-                        ? "text-green-600 dark:text-green-400"
-                        : "text-red-600 dark:text-red-400",
+                        ? "text-ok"
+                        : "text-bad",
                     )}
                   >
-                    {summary.balance >= 0 ? "+" : ""}
+                    {summary.balance > 0 ? "+" : ""}
                     {formatCurrency(summary.balance)}
                   </p>
                 </div>
@@ -294,7 +332,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <LineChartIcon className="h-4 w-4" />
+                  <LineChartIcon className="h-4 w-4" aria-hidden />
                   Evolución{hasFilter ? " de la selección" : ""}
                   <span className="ml-1 text-sm font-normal text-muted-foreground">
                     con saldo acumulado
@@ -312,22 +350,16 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <ListOrdered className="h-4 w-4" />
+                  <ListOrdered className="h-4 w-4" aria-hidden />
                   Movimientos{hasFilter ? " de la selección" : ""}
-                  <span className="ml-1 text-sm font-normal text-muted-foreground">
-                    ({movimientos.length})
+                  <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">
+                    ({movimientos.length.toLocaleString("es-ES")})
                   </span>
                 </CardTitle>
                 <Button variant="ghost" size="sm" asChild className="gap-1 text-muted-foreground">
-                  <Link
-                    href={
-                      hasFilter
-                        ? `/transacciones?categorias=${selectedCategories.join(",")}`
-                        : "/transacciones"
-                    }
-                  >
-                    Ver en transacciones
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  <Link href={hrefTransacciones}>
+                    Ver en Movimientos
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 </Button>
               </div>
@@ -361,12 +393,14 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
                         {m.categoria ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                            {m.categoria.emoji && <span>{m.categoria.emoji}</span>}
-                            {m.categoria.nombre}
+                          <span className="inline-flex max-w-[14rem] items-center gap-1 text-xs text-muted-foreground">
+                            {m.categoria.emoji && <span className="shrink-0">{m.categoria.emoji}</span>}
+                            <span className="truncate" title={m.categoria.nombre}>
+                              {m.categoria.nombre}
+                            </span>
                           </span>
                         ) : (
-                          <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">
+                          <Badge variant="outline" className="whitespace-nowrap border-amber-300 text-xs text-warn dark:border-amber-800">
                             Sin categoría
                           </Badge>
                         )}
@@ -379,11 +413,11 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                         className={cn(
                           "whitespace-nowrap text-right font-semibold tabular-nums",
                           m.importe >= 0
-                            ? "text-green-600 dark:text-green-400"
-                            : "text-red-600 dark:text-red-400",
+                            ? "text-ok"
+                            : "text-bad",
                         )}
                       >
-                        {m.importe >= 0 ? "+" : ""}
+                        {m.importe > 0 ? "+" : ""}
                         {formatCurrency(m.importe)}
                       </TableCell>
                     </TableRow>
@@ -392,8 +426,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
               </Table>
               {movimientos.length > MOVEMENTS_PREVIEW_LIMIT && (
                 <p className="mt-3 text-center text-xs text-muted-foreground">
-                  Mostrando los {MOVEMENTS_PREVIEW_LIMIT} más recientes de {movimientos.length}. Usa &quot;Ver en
-                  transacciones&quot; para el listado completo.
+                  Los {MOVEMENTS_PREVIEW_LIMIT} más recientes de {movimientos.length.toLocaleString("es-ES")}.
                 </p>
               )}
             </CardContent>

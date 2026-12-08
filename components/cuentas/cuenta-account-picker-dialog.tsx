@@ -130,14 +130,16 @@ export function CuentaAccountPickerDialog({
                   key={account.uid}
                   type="button"
                   onClick={() => setSelectedUid(account.uid)}
+                  aria-pressed={selected}
                   className={cn(
-                    "w-full rounded-lg border p-3 text-left transition-colors",
+                    "w-full rounded-lg border p-3 text-left transition-colors [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     selected ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
                   )}
                 >
                   <div className="text-sm font-medium">{account.name || account.product || "Cuenta"}</div>
                   <div className="text-xs text-muted-foreground">
-                    {iban || "Sin IBAN"} {account.currency ? `· ${account.currency}` : ""}
+                    <span className={iban ? "font-mono" : undefined}>{iban || "Sin IBAN"}</span>
+                    {account.currency ? ` · ${account.currency}` : ""}
                   </div>
                 </button>
               )
@@ -154,6 +156,7 @@ export function CuentaAccountPickerDialog({
             Cancelar
           </Button>
           <Button onClick={handleConfirm} disabled={!selectedUid || linking}>
+            {linking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {linking ? "Enlazando…" : "Enlazar cuenta"}
           </Button>
         </DialogFooter>

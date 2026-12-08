@@ -231,14 +231,13 @@ export function SubvencionDetail({ id }: { id: string }) {
           aria-label="Ficha de la subvención"
           className="rounded-xl border bg-card p-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain"
         >
-          {/* Franja con el color del estado: se reconoce de un vistazo en qué punto está. */}
           <SubvencionFicha
             subvencion={subvencion}
             mostrarEnlaceMovimientos={false}
             acciones={<AccionesSubvencion subvencion={subvencion} onBorrada={() => router.push("/subvenciones")} />}
           />
           {fueraCount > 0 && (
-            <p className="mt-4 flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-warn">
               <CalendarRange className="h-3.5 w-3.5 shrink-0" />
               {fueraCount} {fueraCount === 1 ? "movimiento cae" : "movimientos caen"} fuera del periodo de gastos.
             </p>
@@ -302,7 +301,7 @@ export function SubvencionDetail({ id }: { id: string }) {
 
           {seleccionVisible.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm">
-              <span className="font-medium" aria-live="polite">
+              <span className="font-medium tabular-nums" aria-live="polite">
                 {seleccionVisible.length} {seleccionVisible.length === 1 ? "seleccionado" : "seleccionados"} ·{" "}
                 {formatCurrency(seleccionVisible.reduce((acc, m) => acc + m.importe_imputado, 0))}
               </span>
@@ -358,7 +357,7 @@ export function SubvencionDetail({ id }: { id: string }) {
                   }
                   aria-label="Seleccionar todos los movimientos visibles"
                 />
-                <span>
+                <span className="tabular-nums">
                   {visibles.length} de {movimientos.length} · {formatCurrency(visibles.reduce((a, m) => a + m.importe_imputado, 0))} imputados
                 </span>
               </div>
@@ -399,7 +398,7 @@ function CopiarIdsButton({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" disabled={!cuantos}>
-          {copiado ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+          {copiado ? <Check className="h-4 w-4 text-ok" /> : <Copy className="h-4 w-4" />}
           Copiar {cuantos} {cuantos === 1 ? "id" : "ids"}
           {deSeleccion && <span className="text-muted-foreground">(selección)</span>}
         </Button>
@@ -462,10 +461,12 @@ function MovimientoFila({
       />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium">{m.concepto}</span>
+          <span className="truncate font-medium" title={m.concepto}>
+            {m.concepto}
+          </span>
           {fuera && (
             <span
-              className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-700 dark:text-amber-300"
+              className="inline-flex shrink-0 items-center gap-1 text-xs text-warn"
               title="La fecha cae fuera del periodo de gastos de la subvención"
             >
               <CalendarRange className="h-3 w-3" />
@@ -497,7 +498,7 @@ function MovimientoFila({
               <div className="bg-primary" style={{ width: `${(m.importe_imputado / total) * 100}%` }} />
               <div className="bg-muted-foreground/40" style={{ width: `${((total - libre) / total) * 100}%` }} />
             </div>
-            <span className="truncate text-[11px] text-muted-foreground">
+            <span className="truncate text-xs text-muted-foreground">
               También en{" "}
               {m.otras.map((o, i) => (
                 <span key={o.subvencion_id}>
@@ -519,13 +520,13 @@ function MovimientoFila({
             Factura
           </span>
         ) : m.factura_pendiente ? (
-          <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300" title="Marcado como falta factura">
+          <span className="inline-flex items-center gap-1 text-warn" title="Marcado como falta factura">
             <AlertTriangle className="h-3.5 w-3.5" />
             Falta factura
           </span>
         ) : null}
         {m.archivos > 0 && (
-          <span className="inline-flex items-center gap-1" title={`${m.archivos} archivos adjuntos`}>
+          <span className="inline-flex items-center gap-1" title={m.archivos === 1 ? "1 archivo adjunto" : `${m.archivos} archivos adjuntos`}>
             <Paperclip className="h-3.5 w-3.5" />
             {m.archivos}
           </span>

@@ -91,10 +91,11 @@ export const FacturaRow = memo(function FacturaRow({
           </span>
           {faltaNif && (
             <span
-              className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+              className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-warn dark:bg-amber-950/60"
               title="Falta el NIF/CIF de este proveedor"
             >
-              !
+              <span aria-hidden>!</span>
+              <span className="sr-only">Falta el NIF/CIF de este proveedor</span>
             </span>
           )}
         </div>
@@ -141,17 +142,15 @@ export const FacturaRow = memo(function FacturaRow({
 
   return (
     <>
-      {/* borderClass, no dotClass: dotClass es "bg-emerald-500" (para el puntito
-          de los badges) — pasado como accentClass, ListRow pintaba TODA la fila
-          de verde sólido en vez de solo el borde izquierdo, dejando el texto
-          casi ilegible. borderClass ya es un color de borde sutil. */}
-      <ListRow accentClass={estadoInfo.borderClass} onClick={onOpenDetail}>
+      {/* Sin `accentClass`: la banda de color a la izquierda está retirada
+          (design.md §5.15). El estado ya va en su pastilla, con color y texto. */}
+      <ListRow onClick={onOpenDetail}>
         {/* Móvil / tablet: dos líneas explícitas */}
         <div className="flex flex-col gap-1.5 lg:hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               {proveedorBlock}
-              <span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:inline">— {titulo}</span>
+              <span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:inline">{titulo}</span>
             </div>
             <div className="shrink-0 text-right">
               {factura.importe != null ? (
@@ -164,11 +163,11 @@ export const FacturaRow = memo(function FacturaRow({
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               {conciliacionInfo}
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-[11px] tabular-nums text-muted-foreground">
                 {factura.fecha_emision ? formatDate(factura.fecha_emision) : "Sin fecha"}
               </span>
               {factura.estado === "pagada_parcial" && pendiente != null && (
-                <span className="text-[11px] font-medium text-orange-700 dark:text-orange-300">
+                <span className="text-[11px] font-medium tabular-nums text-orange-700 dark:text-orange-300">
                   Falta {formatCurrency(pendiente)}
                 </span>
               )}
@@ -193,13 +192,13 @@ export const FacturaRow = memo(function FacturaRow({
               <span className="text-xs italic text-muted-foreground">Sin importe</span>
             )}
             {factura.estado === "pagada_parcial" && pendiente != null && (
-              <div className="mt-0.5 text-[11px] font-medium text-orange-700 dark:text-orange-300">
+              <div className="mt-0.5 text-[11px] font-medium tabular-nums text-orange-700 dark:text-orange-300">
                 Falta {formatCurrency(pendiente)}
               </div>
             )}
           </div>
 
-          <div className="text-sm text-muted-foreground">
+          <div className="text-sm tabular-nums text-muted-foreground">
             {factura.fecha_emision ? formatDate(factura.fecha_emision) : "—"}
           </div>
 
@@ -221,14 +220,14 @@ export const FacturaRow = memo(function FacturaRow({
                 key={m.id}
                 className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 text-sm"
               >
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-0 flex-1 truncate tabular-nums" title={m.concepto}>
                   {formatDate(m.fecha)} · {formatCurrency(Number(m.importe))} · {m.concepto}
                 </span>
                 <Button
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-8 gap-1.5 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"
+                  className="h-8 gap-1.5 text-bad hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"
                   onClick={() => {
                     onDesvincular(m.id)
                     setElegirDesvincular(false)

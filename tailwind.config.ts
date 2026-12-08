@@ -5,6 +5,9 @@ import tailwindcssAnimate from "tailwindcss-animate";
 
 const config: Config = {
     darkMode: ["class"],
+    // En táctil un toque deja aplicado el `hover:` hasta el siguiente toque.
+    // Así solo se generan para dispositivos con puntero de verdad.
+    future: { hoverOnlyWhenSupported: true },
     content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -64,6 +67,20 @@ const config: Config = {
   			destructive: {
   				DEFAULT: 'oklch(var(--destructive) / <alpha-value>)',
   				foreground: 'oklch(var(--destructive-foreground) / <alpha-value>)'
+  			},
+  			// Estados (design.md §3.1). El token a secas es texto (4,5:1);
+  			// `fill` es la mancha o el punto (3:1).
+  			ok: {
+  				DEFAULT: 'oklch(var(--ok) / <alpha-value>)',
+  				fill: 'oklch(var(--ok-fill) / <alpha-value>)'
+  			},
+  			warn: {
+  				DEFAULT: 'oklch(var(--warn) / <alpha-value>)',
+  				fill: 'oklch(var(--warn-fill) / <alpha-value>)'
+  			},
+  			bad: {
+  				DEFAULT: 'oklch(var(--bad) / <alpha-value>)',
+  				fill: 'oklch(var(--bad-fill) / <alpha-value>)'
   			},
   			border: 'oklch(var(--border) / <alpha-value>)',
   			input: 'oklch(var(--input) / <alpha-value>)',

@@ -18,6 +18,7 @@ import { DatabaseService } from "@/lib/services/database"
 import { formatCurrency, formatDate } from "@/lib/utils/format"
 import { FACTURA_ESTADO_INFO } from "@/lib/utils/facturas"
 import type { FacturaConRelaciones } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface VincularFacturaDialogProps {
   movimientoId: string | null
@@ -66,7 +67,7 @@ export function VincularFacturaDialog({
       onOpenChange(false)
       await onLinked?.()
     } catch (err) {
-      toast.error("No se pudo vincular: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido vincular"))
     } finally {
       setBusy(false)
     }
@@ -106,6 +107,7 @@ export function VincularFacturaDialog({
                   key={f.id}
                   type="button"
                   onClick={() => setSeleccion(f.id)}
+                  aria-pressed={selected}
                   className={cn(
                     "w-full rounded-lg border p-2.5 text-left text-sm transition-colors",
                     selected
@@ -114,15 +116,17 @@ export function VincularFacturaDialog({
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-medium">{titulo}</span>
-                    <span className="shrink-0 font-mono text-xs">
+                    <span className="min-w-0 truncate font-medium" title={titulo}>
+                      {titulo}
+                    </span>
+                    <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums">
                       {f.importe != null ? formatCurrency(Number(f.importe)) : "—"}
                     </span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                     <span className={cn("h-1.5 w-1.5 rounded-full", estadoInfo.dotClass)} aria-hidden />
                     <span>{estadoInfo.label}</span>
-                    {f.fecha_emision && <span>· {formatDate(f.fecha_emision)}</span>}
+                    {f.fecha_emision && <span className="tabular-nums">· {formatDate(f.fecha_emision)}</span>}
                     {f.contacto?.nombre && <span>· {f.contacto.nombre}</span>}
                   </div>
                 </button>

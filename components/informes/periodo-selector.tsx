@@ -36,7 +36,7 @@ export function PeriodoSelector({ value, onChange }: PeriodoSelectorProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <div className="space-y-1.5">
-        <Label className="text-xs">Periodicidad</Label>
+        <Label htmlFor="periodo-periodicidad" className="text-xs">Periodicidad</Label>
         <Select
           value={value.periodicidad}
           onValueChange={(v) => {
@@ -49,7 +49,7 @@ export function PeriodoSelector({ value, onChange }: PeriodoSelectorProps) {
             })
           }}
         >
-          <SelectTrigger>
+          <SelectTrigger id="periodo-periodicidad">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -63,12 +63,12 @@ export function PeriodoSelector({ value, onChange }: PeriodoSelectorProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs">Tipo de periodo</Label>
+        <Label htmlFor="periodo-tipo" className="text-xs">Tipo de periodo</Label>
         <Select
           value={value.periodo_tipo}
           onValueChange={(v) => onChange({ ...value, periodo_tipo: v as PeriodoTipo })}
         >
-          <SelectTrigger>
+          <SelectTrigger id="periodo-tipo">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -82,14 +82,14 @@ export function PeriodoSelector({ value, onChange }: PeriodoSelectorProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs">
+        <Label htmlFor="periodo-anio" className="text-xs">
           {value.periodo_tipo === "curso" ? "Curso" : "Año"}
         </Label>
         <Select
           value={String(value.anio)}
           onValueChange={(v) => onChange({ ...value, anio: Number(v) })}
         >
-          <SelectTrigger>
+          <SelectTrigger id="periodo-anio">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -104,12 +104,12 @@ export function PeriodoSelector({ value, onChange }: PeriodoSelectorProps) {
 
       {subPeriodos.length > 0 && (
         <div className="space-y-1.5">
-          <Label className="text-xs">Sub-periodo</Label>
+          <Label htmlFor="periodo-sub" className="text-xs">Subperiodo</Label>
           <Select
             value={value.sub_periodo ?? subPeriodos[0].value}
             onValueChange={(v) => onChange({ ...value, sub_periodo: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="periodo-sub">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

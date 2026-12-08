@@ -613,7 +613,8 @@ function Faceta({
           >
             <span
               className={cn(
-                "h-2.5 w-full transition-[height,opacity] duration-150 ease-out group-hover:h-4",
+                // Crece con `transform`, no con `height`: el trozo no recalcula el layout en cada fotograma.
+                "h-2.5 w-full transition-[transform,opacity] duration-150 ease-out group-hover:scale-y-[1.6]",
                 i === 0 && "rounded-l-full",
                 i === enBarra.length - 1 && "rounded-r-full",
                 apagado(p) && "opacity-25 group-hover:opacity-60",
@@ -782,7 +783,7 @@ function SubvencionRow({
     <div
       className={cn(
         "relative px-3 py-2.5 transition-colors duration-150",
-        abierta ? "bg-primary/[0.06]" : "hover:bg-muted/40",
+        abierta ? "bg-primary/[0.06]" : "[@media(hover:hover)]:hover:bg-muted/40",
         descartada && !abierta && "bg-muted/20",
       )}
     >
@@ -807,7 +808,9 @@ function SubvencionRow({
             {s.recurrente && <Repeat className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label="Sale cada año" />}
           </div>
           <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-            <span className="truncate">{[s.financiador?.nombre, s.solicitante].filter(Boolean).join(" · ")}</span>
+            <span className="truncate" title={[s.financiador?.nombre, s.solicitante].filter(Boolean).join(" · ") || undefined}>
+              {[s.financiador?.nombre, s.solicitante].filter(Boolean).join(" · ")}
+            </span>
             {fecha && (
               <span className={cn("inline-flex items-center gap-1 whitespace-nowrap", cerca && cn("font-medium", PLAZO_CERCA_CLASS))}>
                 <span aria-hidden>·</span>
@@ -817,7 +820,8 @@ function SubvencionRow({
             )}
             {s.resumen.movimientos > 0 && (
               <span className="whitespace-nowrap 2xl:hidden">
-                · {s.resumen.movimientos} mov. imputados ({formatCurrency(s.resumen.total_gastos)})
+                · {s.resumen.movimientos} mov. {s.resumen.movimientos === 1 ? "imputado" : "imputados"}{" "}
+                ({formatCurrency(s.resumen.total_gastos)})
               </span>
             )}
           </p>
@@ -831,7 +835,7 @@ function SubvencionRow({
             onGuardar={(e) => g({ estado: e }, `${nombreCorto}: ${SUBVENCION_ESTADO_INFO[e].label}`)}
           />
           {s.justificacion_completa && (
-            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Justificación completa" />
+            <Check className="h-3.5 w-3.5 shrink-0 text-ok" aria-label="Justificación completa" />
           )}
         </div>
 
@@ -868,7 +872,7 @@ function SubvencionRow({
 function Celda({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col items-start lg:items-end">
-      <div className="text-[11px] text-muted-foreground lg:hidden">{label}</div>
+      <div className="text-xs text-muted-foreground lg:hidden">{label}</div>
       {children}
     </div>
   )

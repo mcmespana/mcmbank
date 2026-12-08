@@ -121,7 +121,7 @@ export function FileAttachmentDropzone({
           <div className="flex flex-col items-center gap-2 text-sm font-medium text-foreground">
             <div className="flex items-center gap-2">
               <span className="text-lg">{FileService.getFileIcon(selectedFile.name)}</span>
-              <FileIcon className="h-5 w-5 text-green-600" />
+              <FileIcon className="h-5 w-5 text-ok" />
             </div>
             <span className="max-w-[200px] truncate">{selectedFile.name}</span>
             <span className="text-xs text-muted-foreground">

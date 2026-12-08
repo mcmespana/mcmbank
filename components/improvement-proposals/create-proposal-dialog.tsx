@@ -12,7 +12,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Loader2, Sparkles, Bug } from "lucide-react"
+import { LoadingSpinner } from "@/components/ui/loading-spinner"
+import { Lightbulb, Bug } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { describirError } from "@/lib/utils/describir-error"
 import type { ImprovementProposalType } from "@/lib/types/improvement-proposals"
 
 interface CreateProposalDialogProps {
@@ -37,33 +40,25 @@ const TYPE_COPY: Record<
     submitLabel: string
     submittingLabel: string
     helperText: string
-    icon: typeof Sparkles
   }
 > = {
   idea: {
-    title: "Comparte una idea brillante",
-    description:
-      "Todavía tenemos margen de mejora y mucha IA por utilizar. ¡Danos ideas para arreglar lo que falla!",
-    titlePlaceholder: "Cambiar este filtro, añadir botón para...",
-    descriptionPlaceholder: "Explica en más detalle tu brillante propuesta",
-    submitLabel: "Publicar propuesta",
-    submittingLabel: "Enviando idea...",
-    helperText:
-      "Las ideas nos ayudan a priorizar mejoras. Cuéntanos qué impacto tendría tu propuesta.",
-    icon: Sparkles,
+    title: "Compartir una idea",
+    description: "Qué cambiarías y qué te ahorraría.",
+    titlePlaceholder: "Cambiar este filtro, añadir un botón para…",
+    descriptionPlaceholder: "Cuéntala con algo más de detalle",
+    submitLabel: "Publicar idea",
+    submittingLabel: "Publicando…",
+    helperText: "",
   },
   error: {
-    title: "Reporta un error",
-    description:
-      "Si algo no funciona como debería, déjanos los detalles para poder reproducirlo y arreglarlo pronto.",
-    titlePlaceholder: "Error al descargar extracto...",
-    descriptionPlaceholder:
-      "Describe qué sucede, cómo reproducirlo y qué esperabas que pasara",
+    title: "Reportar un error",
+    description: "Qué pasa, cómo llegar a ello y qué esperabas.",
+    titlePlaceholder: "Error al descargar el extracto…",
+    descriptionPlaceholder: "Qué sucede, cómo reproducirlo y qué esperabas que pasara",
     submitLabel: "Reportar error",
-    submittingLabel: "Enviando reporte...",
-    helperText:
-      "Incluye pasos claros y, si puedes, capturas o mensajes de error. Cuanta más información, mejor.",
-    icon: Bug,
+    submittingLabel: "Enviando…",
+    helperText: "Si hay un mensaje de error, cópialo tal cual.",
   },
 }
 
@@ -109,11 +104,7 @@ export function CreateProposalDialog({
       setDescription("")
       onOpenChange(false)
     } catch (error) {
-      setFormError(
-        error instanceof Error
-          ? error.message
-          : "No pudimos guardar tu propuesta. Intenta otra vez",
-      )
+      setFormError(describirError(error, "No se ha podido guardar"))
     } finally {
       setSubmitting(false)
     }
@@ -124,42 +115,35 @@ export function CreateProposalDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl gap-0 overflow-hidden p-0">
-        <DialogHeader className="space-y-4 bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 p-6 text-white">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20">
-              <copy.icon className="h-5 w-5" />
-            </div>
-            <div className="text-left">
-              <DialogTitle className="text-xl font-semibold text-white">
-                {copy.title}
-              </DialogTitle>
-              <DialogDescription className="text-white/80">
-                {copy.description}
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogHeader className="space-y-1.5 border-b p-6 pb-4 text-left">
+          <DialogTitle>{copy.title}</DialogTitle>
+          <DialogDescription>{copy.description}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6 bg-background p-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              size="sm"
-              variant={selectedType === "idea" ? "default" : "secondary"}
-              className="rounded-full"
-              onClick={() => handleTypeSelection("idea")}
-            >
-              <Sparkles className="mr-2 h-4 w-4" /> Compartir idea
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={selectedType === "error" ? "default" : "secondary"}
-              className="rounded-full"
-              onClick={() => handleTypeSelection("error")}
-            >
-              <Bug className="mr-2 h-4 w-4" /> Reportar error
-            </Button>
+        <form onSubmit={handleSubmit} className="space-y-5 bg-background p-6">
+          <div role="group" aria-label="Qué quieres enviar" className="inline-flex gap-1 rounded-lg bg-muted p-1">
+            {(
+              [
+                { value: "idea", label: "Idea", icon: Lightbulb },
+                { value: "error", label: "Error", icon: Bug },
+              ] as const
+            ).map((opcion) => (
+              <button
+                key={opcion.value}
+                type="button"
+                aria-pressed={selectedType === opcion.value}
+                onClick={() => handleTypeSelection(opcion.value)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-sm px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  selectedType === opcion.value
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <opcion.icon className="h-4 w-4" aria-hidden />
+                {opcion.label}
+              </button>
+            ))}
           </div>
 
           <div className="space-y-2">
@@ -177,7 +161,7 @@ export function CreateProposalDialog({
 
           <div className="space-y-2">
             <label htmlFor="proposal-description" className="text-sm font-medium text-foreground">
-              Añade más detalles
+              Detalles
             </label>
             <Textarea
               id="proposal-description"
@@ -190,22 +174,16 @@ export function CreateProposalDialog({
 
           {formError && (
             <Alert variant="destructive">
-              <AlertTitle>Ups, algo salió mal</AlertTitle>
+              <AlertTitle>No se ha podido enviar</AlertTitle>
               <AlertDescription>{formError}</AlertDescription>
             </Alert>
           )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">{copy.helperText}</p>
-            <Button type="submit" disabled={disableSubmit} className="sm:w-auto">
-              {submitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {copy.submittingLabel}
-                </>
-              ) : (
-                copy.submitLabel
-              )}
+            {copy.helperText && <p className="text-sm text-muted-foreground">{copy.helperText}</p>}
+            <Button type="submit" disabled={disableSubmit} aria-busy={submitting} className="sm:ml-auto">
+              {submitting && <LoadingSpinner size="sm" />}
+              {submitting ? copy.submittingLabel : copy.submitLabel}
             </Button>
           </div>
         </form>

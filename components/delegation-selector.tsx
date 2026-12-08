@@ -1,12 +1,11 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Check, ChevronsUpDown, Building2 } from "lucide-react"
+import { Check, ChevronsUpDown, Building2, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { useDelegationContext } from "@/contexts/delegation-context"
 
 interface DelegationSelectorProps {
@@ -78,12 +77,23 @@ export function DelegationSelector({ value, onValueChange }: DelegationSelectorP
     return ranked.map((entry) => entry.delegation)
   }, [delegations, normalizedQuery, searchQuery])
 
+  // Mientras carga se pinta el mismo botón, desactivado: con una caja de otra
+  // altura y otro radio la cabecera daba un salto al llegar las delegaciones.
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2">
-        <LoadingSpinner size="sm" />
-        <span className="text-sm text-muted-foreground">Cargando...</span>
-      </div>
+      <Button
+        variant="outline"
+        disabled
+        aria-busy
+        className="w-full justify-between bg-transparent disabled:opacity-100"
+        data-testid="delegation-selector"
+      >
+        <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+          <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin" aria-hidden />
+          <span className="truncate">Cargando delegaciones…</span>
+        </span>
+        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden />
+      </Button>
     )
   }
 
@@ -102,19 +112,28 @@ export function DelegationSelector({ value, onValueChange }: DelegationSelectorP
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-label={
+            selectedDelegation ? `Delegación: ${selectedDelegation.nombre}. Cambiar delegación` : "Seleccionar delegación"
+          }
+          title={selectedDelegation?.nombre}
           className="w-full justify-between bg-transparent"
           data-testid="delegation-selector"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <Building2 className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+          <span className="flex items-center gap-2 min-w-0">
+            <Building2 className="h-4 w-4 text-muted-foreground flex-shrink-0" aria-hidden />
             <span className="truncate">
               {selectedDelegation ? selectedDelegation.nombre : "Seleccionar delegación"}
             </span>
-          </div>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          </span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[200px] sm:w-[250px] p-0">
+      {/* Tan ancho como el botón (en móvil ocupa casi toda la cabecera) y nunca
+          menos de 250 px, para que un nombre largo no se parta en tres líneas. */}
+      <PopoverContent
+        align="start"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[250px] max-w-[calc(100vw-1rem)] p-0"
+      >
         <Command shouldFilter={false}>
           <CommandInput value={search} onValueChange={setSearch} placeholder="Buscar delegación..." />
           <CommandList>
@@ -131,9 +150,12 @@ export function DelegationSelector({ value, onValueChange }: DelegationSelectorP
                     setSearch("")
                   }}
                 >
-                  <Check className={cn("mr-2 h-4 w-4", value === delegation.id ? "opacity-100" : "opacity-0")} />
-                  <div className="flex flex-col">
-                    <span className="font-medium">{delegation.nombre}</span>
+                  <Check
+                    aria-hidden
+                    className={cn("mr-2 h-4 w-4 shrink-0", value === delegation.id ? "opacity-100" : "opacity-0")}
+                  />
+                  <div className="flex min-w-0 flex-col">
+                    <span className="font-medium [overflow-wrap:anywhere]">{delegation.nombre}</span>
                     {delegation.codigo && <span className="text-xs text-muted-foreground">{delegation.codigo}</span>}
                   </div>
                 </CommandItem>

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useDropzone } from "react-dropzone"
-import { Download, Loader2, Trash2, Upload } from "lucide-react"
+import { Download, FileImage, FileText, Loader2, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,6 +11,7 @@ import { getSignedFileUrl } from "@/lib/utils/signed-file-url"
 import { useDelegationContext } from "@/contexts/delegation-context"
 import { usePagoMcmArchivos } from "@/hooks/use-pago-mcm-archivos"
 import type { ArchivoAdjunto } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface PagoMcmArchivosProps {
   pagoId: string
@@ -26,6 +27,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
     delegacionCodigo,
   )
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [armadoId, setArmadoId] = useState<string | null>(null)
 
   const onDrop = async (accepted: File[]) => {
     if (accepted.length === 0) return
@@ -35,7 +37,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
       }
       toast.success(accepted.length === 1 ? "Archivo subido" : `${accepted.length} archivos subidos`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo subir")
+      toast.error(describirError(err, "No se ha podido subir el archivo"))
     }
   }
 
@@ -52,9 +54,10 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
       await deleteFile(archivo)
       toast.success("Archivo eliminado")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo eliminar")
+      toast.error(describirError(err, "No se ha podido eliminar el archivo"))
     } finally {
       setDeletingId(null)
+      setArmadoId(null)
     }
   }
 
@@ -63,7 +66,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
       const url = await getSignedFileUrl(archivo.path_storage, archivo.bucket as "facturas" | "documentos")
       window.open(url, "_blank", "noopener,noreferrer")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo abrir el archivo")
+      toast.error(describirError(err, "No se ha podido abrir el archivo"))
     }
   }
 
@@ -94,7 +97,7 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
         )}
       </div>
 
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-bad">{error}</p>}
 
       {loading && archivos.length === 0 && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -107,11 +110,15 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
           key={a.id}
           className="flex items-center gap-2 rounded-lg border border-border/60 bg-background px-2.5 py-1.5"
         >
-          <span className="text-base" aria-hidden>
-            {FileService.getFileIcon(a.nombre_original)}
-          </span>
+          {a.tipo_mime?.startsWith("image/") ? (
+            <FileImage className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          ) : (
+            <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          )}
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-medium">{a.nombre_original}</div>
+            <div className="truncate text-xs font-medium" title={a.nombre_original}>
+              {a.nombre_original}
+            </div>
             <div className="text-[10px] text-muted-foreground">
               {FileService.formatFileSize(a.tamano_bytes)}
             </div>
@@ -119,21 +126,39 @@ export function PagoMcmArchivos({ pagoId, delegacionId }: PagoMcmArchivosProps) 
           <button
             type="button"
             onClick={() => handleOpen(a)}
-            className="text-muted-foreground hover:text-foreground"
-            aria-label="Descargar"
+            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            title="Abrir"
+            aria-label={`Abrir ${a.nombre_original}`}
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5" aria-hidden />
           </button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-6 w-6 p-0 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/30"
-            disabled={deletingId === a.id}
-            onClick={() => handleDelete(a)}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          {/* Dos toques, como en los archivos de una factura: el borrado no
+              tiene deshacer y la papelera está pegada al botón de abrir. */}
+          {armadoId === a.id ? (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              className="h-7 px-2 text-[11px]"
+              disabled={deletingId === a.id}
+              onClick={() => handleDelete(a)}
+              onMouseLeave={() => setArmadoId(null)}
+              onBlur={() => setArmadoId(null)}
+            >
+              {deletingId === a.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : "¿Seguro?"}
+            </Button>
+          ) : (
+            <button
+              type="button"
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 dark:hover:bg-rose-950/30"
+              disabled={deletingId === a.id}
+              onClick={() => setArmadoId(a.id)}
+              title="Eliminar"
+              aria-label={`Eliminar ${a.nombre_original}`}
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          )}
         </div>
       ))}
     </div>

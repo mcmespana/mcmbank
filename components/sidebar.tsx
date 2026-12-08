@@ -35,6 +35,40 @@ import { usePerfil } from "@/hooks/use-perfil"
 import { useTheme } from "next-themes"
 import { useEffect, useMemo, useState } from "react"
 
+/**
+ * Iniciales de la persona para el avatar. Por grafemas (`Array.from`) y no por
+ * `charAt`, que parte en dos un emoji o una letra fuera del plano básico; y
+ * primera + última palabra, para que los espacios dobles o un nombre de cuatro
+ * palabras no den "M" + hueco o "MJ" de "María José de la Cruz".
+ */
+export function inicialesUsuario(nombre?: string | null, email?: string | null): string {
+  const palabras = (nombre ?? "").trim().split(/\s+/).filter(Boolean)
+  const partes =
+    palabras.length > 0
+      ? palabras
+      : (email ?? "").split("@")[0].split(/[._+-]+/).filter(Boolean)
+  if (partes.length === 0) return "U"
+  const primera = Array.from(partes[0])[0] ?? ""
+  const ultima = partes.length > 1 ? (Array.from(partes[partes.length - 1])[0] ?? "") : ""
+  return (primera + ultima).toUpperCase() || "U"
+}
+
+/** Nombre a mostrar: el del perfil o, si no hay, el que se adivina del correo. */
+export function nombreVisibleUsuario(nombre?: string | null, email?: string | null): string {
+  if (nombre && nombre.trim()) return nombre.trim()
+  if (email) {
+    return email
+      .split("@")[0]
+      .split(".")
+      .filter(Boolean)
+      .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+      .join(" ")
+  }
+  return "Usuario"
+}
+
+const formatoContador = new Intl.NumberFormat("es-ES")
+
 interface SidebarContentProps {
   className?: string
   collapsed?: boolean
@@ -95,21 +129,8 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
   const ThemeIcon = themeIcons[currentThemeKey]
   const currentThemeLabel = themeLabels[currentThemeKey]
 
-  const getUserInitials = (name?: string, email?: string) => {
-    if (name && name.trim()) {
-      return name.split(" ").map((p) => p.charAt(0)).join("").toUpperCase().slice(0, 2)
-    }
-    if (!email) return "U"
-    return email.split("@")[0].split(".").map((p) => p.charAt(0)).join("").toUpperCase().slice(0, 2)
-  }
-  const getUserDisplayName = () => {
-    if (perfilLoading) return "Cargando..."
-    if (perfil?.nombre_completo && perfil.nombre_completo.trim()) return perfil.nombre_completo
-    if (user?.email) {
-      return user.email.split("@")[0].split(".").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" ")
-    }
-    return "Usuario"
-  }
+  const getUserDisplayName = () =>
+    perfilLoading ? "Cargando…" : nombreVisibleUsuario(perfil?.nombre_completo, user?.email)
   const handleManualClick = () => {
     const manualUrl = process.env.NEXT_PUBLIC_URL_MANUAL || process.env.URL_MANUAL
     if (manualUrl) window.open(manualUrl, "_blank", "noopener,noreferrer")
@@ -124,7 +145,7 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
 
   const getCountBadge = (value: number | null) => {
     if (typeof value === "number") {
-      return value
+      return value === 0 ? 0 : formatoContador.format(value)
     }
     return countsLoading ? "…" : null
   }
@@ -235,7 +256,7 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
   return (
     <div className={cn("flex h-full flex-col bg-sidebar border-r border-sidebar-border/50", className)}>
       {/* Logo */}
-      <div className={cn("flex h-16 items-center border-b border-sidebar-border/30 bg-gradient-to-r from-primary/5 to-transparent", collapsed ? "justify-center px-2" : "px-6")}>
+      <div className={cn("flex h-16 shrink-0 items-center border-b border-sidebar-border/30", collapsed ? "justify-center px-2" : "px-6")}>
         <button
           type="button"
           onClick={() => {
@@ -245,11 +266,12 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
               // no-op
             }
           }}
-          className="flex items-center gap-3 transition-opacity duration-200 hover:opacity-80"
+          className="flex items-center gap-3 rounded-md transition-opacity duration-150 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
           title="Ir al inicio"
+          aria-label="MCM Bank: ir al inicio"
         >
           <div className="bg-primary p-2 rounded-md flex-shrink-0">
-            <Building2 className="h-5 w-5 text-white" />
+            <Building2 className="h-5 w-5 text-primary-foreground" aria-hidden />
           </div>
           {!collapsed && <span className="text-xl font-bold text-sidebar-foreground">MCM Bank</span>}
         </button>
@@ -269,7 +291,7 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
           const linkContent = collapsed ? (
             <div
               className={cn(
-                "relative mx-auto flex h-10 w-10 items-center justify-center rounded-md border border-transparent transition-colors duration-200",
+                "relative mx-auto flex h-10 w-10 items-center justify-center rounded-md border border-transparent transition-colors duration-150",
                 isDisabled
                   ? "text-muted-foreground cursor-not-allowed opacity-40"
                   : isActive
@@ -278,17 +300,18 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
               )}
               title={item.name}
             >
-              <item.icon className="h-[18px] w-[18px]" />
+              <item.icon className="h-[18px] w-[18px]" aria-hidden />
               {/* Indicador de sección activa */}
               {isActive && (
-                <span className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                <span aria-hidden className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
               )}
               {/* Punto de aviso si hay contador (sin número, no cabe) */}
               {item.count !== null && item.count !== 0 && !isDisabled && (
                 <span
+                  aria-hidden
                   className={cn(
                     "absolute right-1 top-1 h-1.5 w-1.5 rounded-full",
-                    hasAttention ? "bg-amber-500" : "bg-primary",
+                    hasAttention ? "bg-warn-fill" : "bg-primary",
                   )}
                 />
               )}
@@ -296,32 +319,33 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
           ) : (
             <div
               className={cn(
-                "flex items-center justify-between rounded-md border border-transparent px-4 py-3 text-sm font-medium transition-colors duration-200 relative group",
+                "flex items-center justify-between gap-2 rounded-md border border-transparent px-4 py-3 text-sm font-medium transition-colors duration-150 relative group",
                 isDisabled
                   ? "text-muted-foreground cursor-not-allowed opacity-50"
                   : isActive
-                    ? "bg-gradient-to-r from-primary/20 to-primary/10 text-sidebar-accent-foreground shadow-md border-primary/30"
+                    ? "bg-primary/15 text-sidebar-accent-foreground border-primary/30"
                     : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
               )}
             >
-              <div className="flex items-center gap-3 relative z-10">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className={cn(
-                  "p-1.5 rounded-lg transition-colors duration-200 flex-shrink-0",
-                  isActive ? "bg-primary/20 shadow-sm" : "group-hover:bg-primary/10"
+                  "p-1.5 rounded-md transition-colors duration-150 flex-shrink-0",
+                  isActive ? "bg-primary/20" : "group-hover:bg-primary/10"
                 )}>
-                  <item.icon className="h-4 w-4" />
+                  <item.icon className="h-4 w-4" aria-hidden />
                 </div>
-                <span>{item.name}</span>
+                <span className="truncate">{item.name}</span>
               </div>
               {item.count !== null && (
+                // Un contador informativo es solo una cifra; la cápsula de
+                // color se reserva al que pide que alguien mire (Facturas), para
+                // que destaque en vez de ser uno más de seis.
                 <span
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm relative z-10",
-                    isDisabled
-                      ? "bg-muted text-muted-foreground"
-                      : hasAttention
-                        ? "bg-amber-500 text-white border border-amber-600/30"
-                        : "bg-primary/90 text-primary-foreground border border-primary/20",
+                    "shrink-0 text-xs tabular-nums",
+                    hasAttention
+                      ? "rounded-full bg-warn-fill px-2 py-0.5 font-semibold text-[oklch(var(--n-950))]"
+                      : "font-medium text-muted-foreground",
                   )}
                 >
                   {item.count}
@@ -335,7 +359,22 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
           }
 
           return (
-            <Link key={item.name} href={item.href} onClick={onNavigate}>
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={isActive ? "page" : undefined}
+              // Encogido solo queda el icono: el nombre (y el contador, que el
+              // punto no dice) tienen que llegar a quien no ve la pantalla.
+              aria-label={
+                collapsed
+                  ? item.count !== null && item.count !== 0
+                    ? `${item.name} (${item.count})`
+                    : item.name
+                  : undefined
+              }
+              className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
+            >
               {linkContent}
             </Link>
           )
@@ -350,32 +389,39 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
         <div className="border-t border-sidebar-border/30 p-4 space-y-3">
           <div className="flex items-center gap-3 rounded-lg border border-sidebar-border/30 bg-card/50 px-3 py-2">
             <Avatar className="h-9 w-9 ring-2 ring-primary/20 flex-shrink-0">
-              <AvatarImage src="" alt={getUserDisplayName()} />
-              <AvatarFallback className="text-xs font-semibold bg-gradient-to-br from-primary to-primary/70 text-primary-foreground">
-                {getUserInitials(perfil?.nombre_completo, user?.email)}
+              <AvatarImage src="" alt="" />
+              <AvatarFallback className="text-xs font-semibold bg-primary text-primary-foreground">
+                {inicialesUsuario(perfil?.nombre_completo, user?.email)}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col min-w-0">
-              <span className="font-semibold text-sidebar-foreground text-sm truncate">{getUserDisplayName()}</span>
-              {user?.email && <span className="text-xs text-muted-foreground truncate">{user.email}</span>}
+              <span className="font-semibold text-sidebar-foreground text-sm truncate" title={getUserDisplayName()}>
+                {getUserDisplayName()}
+              </span>
+              {user?.email && (
+                <span className="text-xs text-muted-foreground truncate" title={user.email}>
+                  {user.email}
+                </span>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            {mounted && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="justify-start gap-2"
-                onClick={handleThemeCycle}
-                title={`Cambiar tema (actual: ${currentThemeLabel})`}
-              >
-                <ThemeIcon className="h-4 w-4" />
-                Tema
-              </Button>
-            )}
+            {/* Siempre en su hueco: pintarlo solo tras montar hacía que
+                "Manual" saltara de columna. Lo que espera al cliente es el
+                icono, que depende del tema guardado. */}
+            <Button
+              variant="outline"
+              size="sm"
+              className="justify-start gap-2"
+              onClick={handleThemeCycle}
+              title={mounted ? `Cambiar tema (actual: ${currentThemeLabel})` : "Cambiar tema"}
+            >
+              {mounted ? <ThemeIcon className="h-4 w-4" aria-hidden /> : <span className="h-4 w-4" aria-hidden />}
+              Tema
+            </Button>
             <Button variant="outline" size="sm" className="justify-start gap-2" onClick={handleManualClick}>
-              <BookOpen className="h-4 w-4" />
+              <BookOpen className="h-4 w-4" aria-hidden />
               Manual
             </Button>
           </div>
@@ -384,9 +430,9 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
             variant="ghost"
             size="sm"
             onClick={handleSignOut}
-            className="w-full justify-start gap-2 text-red-600 dark:text-red-400 hover:text-red-600 hover:bg-red-500/10 rounded-xl"
+            className="w-full justify-start gap-2 text-destructive hover:text-destructive hover:bg-destructive/10"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4" aria-hidden />
             Cerrar sesión
           </Button>
         </div>
@@ -417,7 +463,7 @@ export function Sidebar({
       {showDesktop && (
         <div
           className={cn(
-            "hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:flex-col transition-[width] duration-300",
+            "hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:flex-col transition-[width] duration-200 ease-panel",
             collapsed ? "lg:w-16" : "lg:w-72",
           )}
         >
@@ -433,7 +479,7 @@ export function Sidebar({
               aria-label={collapsed ? "Expandir menú lateral" : "Contraer menú lateral"}
               title={collapsed ? "Expandir menú lateral" : "Contraer menú lateral"}
             >
-              {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              {collapsed ? <ChevronRight className="h-4 w-4" aria-hidden /> : <ChevronLeft className="h-4 w-4" aria-hidden />}
             </Button>
           </div>
         </div>
@@ -444,13 +490,13 @@ export function Sidebar({
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden">
-              <Menu className="h-6 w-6" />
+              <Menu className="h-6 w-6" aria-hidden />
               <span className="sr-only">Abrir menú</span>
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-72 p-0">
             <SheetHeader className="sr-only">
-              <SheetTitle>Menú de Navegación</SheetTitle>
+              <SheetTitle>Menú de navegación</SheetTitle>
               <SheetDescription>Accede a las diferentes secciones bancarias</SheetDescription>
             </SheetHeader>
             <SidebarContent

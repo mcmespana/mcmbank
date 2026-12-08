@@ -98,7 +98,7 @@ export function FileThumbnail({
           className={cn(
             "flex h-full w-full flex-col items-center justify-center gap-1",
             esPdf
-              ? "bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300"
+              ? "bg-red-50 text-bad dark:bg-red-950/30"
               : "bg-muted/50 text-muted-foreground",
           )}
         >

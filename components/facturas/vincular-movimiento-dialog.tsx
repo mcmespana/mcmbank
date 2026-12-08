@@ -17,6 +17,7 @@ import { formatCurrency } from "@/lib/utils/format"
 import { importePagadoFactura, importePendienteFactura } from "@/lib/utils/facturas"
 import { FacturaConciliacionPanel } from "./factura-conciliacion-panel"
 import type { FacturaConRelaciones } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface VincularMovimientoDialogProps {
   factura: FacturaConRelaciones | null
@@ -61,7 +62,7 @@ export function VincularMovimientoDialog({
       toast.success("Factura vinculada al movimiento")
       onOpenChange(false)
     } catch (err) {
-      toast.error("No se pudo vincular: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido vincular"))
     } finally {
       setBusy(false)
     }
@@ -75,7 +76,7 @@ export function VincularMovimientoDialog({
       toast.success("Factura marcada como pagada fuera de MCM Bank")
       onOpenChange(false)
     } catch (err) {
-      toast.error("No se pudo actualizar: " + (err instanceof Error ? err.message : "error desconocido"))
+      toast.error(describirError(err, "No se ha podido actualizar"))
     } finally {
       setBusy(false)
     }
@@ -97,7 +98,7 @@ export function VincularMovimientoDialog({
             {titulo}
             {factura.importe != null && (
               <>
-                {" "}· <span className="font-semibold">{formatCurrency(Number(factura.importe))}</span>
+                {" "}· <span className="font-semibold tabular-nums">{formatCurrency(Number(factura.importe))}</span>
               </>
             )}
             {factura.contacto?.nombre && <> · {factura.contacto.nombre}</>}

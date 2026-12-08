@@ -45,7 +45,7 @@ export function FacturaInboxDropzone({
     <div
       {...getRootProps()}
       className={cn(
-        "group/dz relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border-2 border-dashed border-border/70 bg-gradient-to-br from-muted/40 via-background to-muted/20 px-4 py-6 text-center transition-[border-color,background-color] duration-200",
+        "group/dz relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border-2 border-dashed border-border/70 bg-muted/20 px-4 py-6 text-center transition-[border-color,background-color] duration-200",
         isDragActive ? "border-primary bg-primary/5" : "hover:border-primary/50 hover:bg-primary/[0.03]",
         bloqueado && "cursor-not-allowed opacity-60",
       )}
@@ -53,8 +53,10 @@ export function FacturaInboxDropzone({
       <input {...getInputProps()} />
       <div
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-200",
-          isDragActive ? "scale-110" : "group-hover/dz:scale-105",
+          // Solo crece cuando hay archivos encima: es la señal de "suelta ya".
+          // Al pasar el ratón no hace falta, y en táctil el hover se queda pegado.
+          "flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-200 ease-panel",
+          isDragActive && "scale-110",
         )}
       >
         {uploading || leyendo ? <Loader2 className="h-5 w-5 animate-spin" /> : <Inbox className="h-5 w-5" />}
@@ -64,7 +66,7 @@ export function FacturaInboxDropzone({
           <Sparkles className="h-4 w-4 text-primary" aria-hidden /> Leyendo las facturas con IA…
         </div>
       ) : uploading && progreso ? (
-        <div className="text-sm font-medium">
+        <div className="text-sm font-medium tabular-nums" aria-live="polite">
           Subiendo {Math.min(progreso.done + 1, progreso.total)} de {progreso.total}…
         </div>
       ) : (
@@ -73,8 +75,8 @@ export function FacturaInboxDropzone({
             {isDragActive ? "Suelta las facturas aquí" : "Arrastra facturas a la bandeja"}
           </div>
           <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-            Suelta uno o varios PDF o imágenes —aquí o en cualquier punto de la página— y se crea una
-            factura por archivo, ya leída con IA. También puedes pulsar para elegir archivos.
+            PDF o imágenes, aquí o en cualquier punto de la página, o pulsa para elegirlos. Cada archivo
+            es una factura, ya leída con IA.
           </p>
         </>
       )}

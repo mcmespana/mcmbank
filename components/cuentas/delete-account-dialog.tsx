@@ -68,9 +68,9 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
     <Dialog open={true} onOpenChange={onCancel}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-600">
-            <Trash2 className="h-5 w-5" />
-            Eliminar Cuenta
+          <DialogTitle className="flex items-start gap-2 text-destructive [overflow-wrap:anywhere]">
+            <Trash2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+            Eliminar la cuenta «{cuenta.nombre}»
           </DialogTitle>
           <DialogDescription>
             Esta acción no se puede deshacer. Elige qué hacer con los movimientos de la cuenta antes de eliminarla.
@@ -79,12 +79,12 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
 
         <div className="space-y-4">
           {/* Warning Alert */}
-          <Alert className="border-red-200 bg-red-50">
-            <AlertTriangle className="h-4 w-4 text-red-600" />
-            <AlertDescription className="text-red-800">
+          <Alert className="border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30">
+            <AlertTriangle className="h-4 w-4 text-bad" />
+            <AlertDescription className="text-red-800 dark:text-red-200">
               <strong>Cuenta a eliminar:</strong> {cuenta.nombre}
               {cuenta.tipo === "banco" && cuenta.banco_nombre && (
-                <span className="block text-sm text-red-700 mt-1">
+                <span className="block text-sm text-bad mt-1">
                   Banco: {cuenta.banco_nombre}
                 </span>
               )}
@@ -103,7 +103,7 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
             </p>
           ) : (
             <Alert className="border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/30">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertTriangle className="h-4 w-4 text-warn" />
               <AlertDescription className="text-amber-800 text-sm dark:text-amber-200">
                 Tiene <strong>{totalMovimientos.toLocaleString("es-ES")}</strong>{" "}
                 {totalMovimientos === 1 ? "movimiento" : "movimientos"}
@@ -148,9 +148,9 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
                       ))}
                     </SelectContent>
                   </Select>
-                  <Alert className="border-amber-200 bg-amber-50">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
-                    <AlertDescription className="text-amber-800 text-xs">
+                  <Alert className="border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/30">
+                    <AlertTriangle className="h-4 w-4 text-warn" />
+                    <AlertDescription className="text-amber-800 text-xs dark:text-amber-200">
                       Los movimientos pasarán a <strong>{targetNombre || "la cuenta destino"}</strong>. Revisa
                       después el <strong>saldo inicial</strong> de esa cuenta: si ya estaba sincronizada con el
                       banco, puede quedar descuadrado y tendrás que ajustarlo a mano.
@@ -171,11 +171,10 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
               value={confirmationText}
               onChange={(e) => setConfirmationText(e.target.value)}
               placeholder="ELIMINAR"
+              autoComplete="off"
+              autoCapitalize="characters"
               className={isConfirmationValid ? "border-green-500 focus:border-green-500" : ""}
             />
-            {isConfirmationValid && (
-              <p className="text-sm text-green-600">✓ Confirmación válida</p>
-            )}
           </div>
 
           {/* Action Buttons */}
@@ -186,13 +185,14 @@ export function DeleteAccountDialog({ cuenta, otherCuentas, onConfirm, onCancel 
               disabled={!canConfirm}
               className="flex-1"
             >
+              {isDeleting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {isDeleting
                 ? mode === "migrate"
                   ? "Migrando…"
-                  : "Eliminando..."
+                  : "Eliminando…"
                 : mode === "migrate"
                   ? "Migrar y eliminar"
-                  : "Eliminar Cuenta"}
+                  : "Eliminar cuenta"}
             </Button>
             <Button
               variant="outline"

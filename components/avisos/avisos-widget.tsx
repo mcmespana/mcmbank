@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { ClipboardList, X } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { describirError } from "@/lib/utils/describir-error"
 import { useAuth } from "@/contexts/auth-context"
 import { useDelegationContext } from "@/contexts/delegation-context"
 import { useAvisos } from "@/hooks/use-avisos"
@@ -47,6 +48,10 @@ export function AvisosWidget() {
   const [montado, setMontado] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [esMac, setEsMac] = useState(false)
+  // Abierto con ⌘/Ctrl+I: un atajo se repite muchas veces al día y una
+  // animación en cada pulsación lo hace sentir lento. Con el ratón sí se anima,
+  // porque ahí explica de dónde sale el panel.
+  const [sinAnimar, setSinAnimar] = useState(false)
 
   const [draft, setDraft] = useLocalStorageState<AvisoDraft>("mcmbank-aviso-draft", AVISO_DRAFT_VACIO)
 
@@ -80,24 +85,30 @@ export function AvisosWidget() {
     }))
   }, [miLado, rolConocido, draft.contenido, setDraft])
 
-  const cerrar = useCallback(() => {
+  const cerrar = useCallback((porTeclado = false) => {
+    setSinAnimar(porTeclado)
     setOpen(false)
     if (cierreTimer.current) clearTimeout(cierreTimer.current)
-    cierreTimer.current = setTimeout(() => setMontado(false), CIERRE_MS)
+    if (porTeclado) setMontado(false)
+    else cierreTimer.current = setTimeout(() => setMontado(false), CIERRE_MS)
     botonRef.current?.focus()
   }, [])
 
-  const abrir = useCallback(() => {
+  const abrir = useCallback((porTeclado = false) => {
     if (cierreTimer.current) clearTimeout(cierreTimer.current)
+    setSinAnimar(porTeclado)
     setMontado(true)
     setOpen(true)
-    setTimeout(() => textareaRef.current?.focus(), 90)
+    setTimeout(() => textareaRef.current?.focus(), porTeclado ? 0 : 90)
   }, [])
 
-  const alternar = useCallback(() => {
-    if (open) cerrar()
-    else abrir()
-  }, [open, abrir, cerrar])
+  const alternar = useCallback(
+    (porTeclado = false) => {
+      if (open) cerrar(porTeclado)
+      else abrir(porTeclado)
+    },
+    [open, abrir, cerrar],
+  )
 
   useEffect(() => {
     return () => {
@@ -110,12 +121,12 @@ export function AvisosWidget() {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "i") {
         event.preventDefault()
-        alternar()
+        alternar(true)
         return
       }
       if (event.key === "Escape" && open) {
         event.preventDefault()
-        cerrar()
+        cerrar(true)
       }
     }
     window.addEventListener("keydown", onKeyDown)
@@ -171,7 +182,7 @@ export function AvisosWidget() {
       )
       textareaRef.current?.focus()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo guardar")
+      toast.error(describirError(err, "No se pudo guardar"))
     } finally {
       setEnviando(false)
     }
@@ -181,11 +192,15 @@ export function AvisosWidget() {
     async (id: string) => {
       try {
         const destinatarios = await notificar(id)
+        if (destinatarios.length === 0) {
+          toast.warning("No había nadie a quien avisar por correo")
+          return
+        }
         toast.success(
           destinatarios.length === 1 ? "Avisado por correo" : `Avisadas ${destinatarios.length} personas`,
         )
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "No se pudo enviar el correo")
+        toast.error(describirError(err, "No se pudo enviar el correo"))
       }
     },
     [notificar],
@@ -195,8 +210,8 @@ export function AvisosWidget() {
     async (id: string) => {
       try {
         await completar(id)
-      } catch {
-        toast.error("No se pudo marcar como hecha")
+      } catch (err) {
+        toast.error(describirError(err, "No se pudo marcar como hecha"))
       }
     },
     [completar],
@@ -206,8 +221,8 @@ export function AvisosWidget() {
     async (id: string) => {
       try {
         await eliminar(id)
-      } catch {
-        toast.error("No se pudo borrar")
+      } catch (err) {
+        toast.error(describirError(err, "No se pudo borrar"))
       }
     },
     [eliminar],
@@ -223,6 +238,14 @@ export function AvisosWidget() {
   const badgeNoLeidos = contadores.noLeidos > 0
   const badge = badgeNoLeidos ? contadores.noLeidos : contadores.pendientes
   const atajo = esMac ? "⌘I" : "Ctrl+I"
+  // El aria-label del botón tapa lo que lleva dentro, así que el recuento del
+  // globo tiene que ir también aquí o quien escucha no se entera.
+  const recuentoAccesible =
+    badge > 0 && !open
+      ? badgeNoLeidos
+        ? `, ${badge} sin leer`
+        : `, ${badge} pendiente${badge === 1 ? "" : "s"}`
+      : ""
 
   return (
     <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6 print:hidden">
@@ -230,10 +253,10 @@ export function AvisosWidget() {
       {montado && (
         <div
           aria-hidden
-          onClick={cerrar}
+          onClick={() => cerrar()}
           className={cn(
             "pointer-events-auto fixed inset-0 z-40 bg-foreground/20 backdrop-blur-[2px] sm:hidden",
-            open ? "duration-200 animate-in fade-in-0" : "duration-150 animate-out fade-out-0",
+            !sinAnimar && (open ? "duration-200 animate-in fade-in-0" : "duration-150 animate-out fade-out-0"),
           )}
         />
       )}
@@ -245,10 +268,12 @@ export function AvisosWidget() {
             // Móvil: hoja a pantalla completa, sin salir de donde estabas (es
             // una superposición, no una navegación). Escritorio: panel flotante
             // anclado junto al botón.
-            "pointer-events-auto fixed inset-0 z-50 sm:static sm:inset-auto sm:z-auto sm:w-[27.25rem]",
-            open
-              ? "duration-200 ease-panel animate-in fade-in-0 slide-in-from-bottom-4 sm:zoom-in-[0.98] sm:slide-in-from-bottom-3"
-              : "duration-150 ease-out animate-out fade-out-0 slide-out-to-bottom-4 sm:slide-out-to-bottom-1",
+            // Nace del botón, que está abajo a la derecha: de ahí el origen.
+            "pointer-events-auto fixed inset-0 z-50 sm:static sm:inset-auto sm:z-auto sm:w-[27.25rem] sm:origin-bottom-right",
+            !sinAnimar &&
+              (open
+                ? "duration-200 ease-panel animate-in fade-in-0 slide-in-from-bottom-4 sm:zoom-in-[0.98] sm:slide-in-from-bottom-3"
+                : "duration-150 ease-panel animate-out fade-out-0 slide-out-to-bottom-4 sm:slide-out-to-bottom-1"),
           )}
         >
           <AvisosPanel
@@ -274,7 +299,7 @@ export function AvisosWidget() {
             onActualizarCambios={actualizarCambios}
             onCargarAsignables={listarAsignables}
             onCargarHechos={cargarHechos}
-            onClose={cerrar}
+            onClose={() => cerrar()}
             textareaRef={textareaRef}
           />
         </div>
@@ -283,16 +308,17 @@ export function AvisosWidget() {
       <button
         ref={botonRef}
         type="button"
-        onClick={alternar}
+        onClick={() => alternar()}
         aria-expanded={open}
-        aria-label={`Avisos y tareas (${atajo})`}
+        aria-label={`Avisos y tareas${recuentoAccesible} (${atajo})`}
         title={`Avisos y tareas · ${atajo}`}
         className={cn(
           "pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-full sm:h-12 sm:w-12",
           "bg-foreground text-background",
-          "shadow-[0_1px_2px_rgba(0,0,0,0.05),0_10px_24px_-6px_rgba(0,0,0,0.32)]",
-          "transition-[background-color,color,box-shadow,transform,opacity] duration-150",
-          "hover:shadow-[0_1px_2px_rgba(0,0,0,0.05),0_14px_30px_-8px_rgba(0,0,0,0.40)]",
+          // Elevado (design.md §3.3): sombra en claro, nada en oscuro, donde
+          // el botón ya se separa del fondo por contraste.
+          "shadow-lg dark:shadow-none",
+          "transition-[background-color,transform] duration-150 ease-panel hover:bg-foreground/90",
           "active:scale-[0.96]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           // La hoja a pantalla completa en móvil ya tiene su propio botón de
@@ -319,14 +345,16 @@ export function AvisosWidget() {
         {badge > 0 && !open && (
           <span
             className={cn(
-              "absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1",
-              "text-[10px] font-semibold leading-none tabular-nums text-white",
-              "ring-2 ring-background duration-200 animate-in fade-in-0 zoom-in-75",
-              badgeNoLeidos ? "bg-primary" : "bg-amber-500",
+              "absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1",
+              "text-xs font-semibold leading-none tabular-nums",
+              "ring-2 ring-background duration-200 ease-panel animate-in fade-in-0 zoom-in-75",
+              badgeNoLeidos
+                ? "bg-primary text-primary-foreground"
+                : "bg-warn-fill text-[oklch(var(--n-950))]",
             )}
+            aria-hidden
           >
             {badge > 9 ? "9+" : badge}
-            <span className="sr-only">{badgeNoLeidos ? " sin leer" : " pendientes para ti"}</span>
           </span>
         )}
       </button>

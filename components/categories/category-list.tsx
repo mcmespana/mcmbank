@@ -26,7 +26,8 @@ import useDelegationRole from "@/hooks/use-delegation-role"
 import { DatabaseService } from "@/lib/services/database"
 import { Search, Plus, X, HelpCircle } from "lucide-react"
 import autoAnimate from "@formkit/auto-animate"
-import { LoadingSpinner } from "@/components/ui/loading-spinner"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
 import { DeleteCategoryDialog } from "./delete-category-dialog"
 import { RelatedMovementsSheet } from "@/components/transactions/related-movements-sheet"
 import { CategoryCard } from "./category-card"
@@ -98,7 +99,8 @@ export function CategoryList() {
 
   const registerAutoAnimate = useCallback((node: HTMLElement | null) => {
     if (node && !animatedRefs.current.has(node)) {
-      autoAnimate(node, { duration: 220, easing: "ease-in-out" })
+      // --ease-vaiven: la curva de reordenar (design.md §3.4)
+      autoAnimate(node, { duration: 220, easing: "cubic-bezier(0.77, 0, 0.175, 1)" })
       animatedRefs.current.add(node)
     }
   }, [])
@@ -909,8 +911,6 @@ export function CategoryList() {
   const hasAnyCategory = displayedCategories.length > 0
   const hasVisibleCategories = displayedCategories.some((cat) => visibleCategoryIds.has(cat.id))
 
-  const totalCount = categories.length
-  const globalCount = categories.filter((category) => category.es_global).length
   const inactiveCount = showInactive
     ? categories.filter((category) => category.esta_activa_efectiva === false).length
     : undefined
@@ -925,19 +925,16 @@ export function CategoryList() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="text-center">
-          <LoadingSpinner size="lg" className="mx-auto mb-4" />
-          <p className="text-muted-foreground">Cargando categorías...</p>
-        </div>
-      </div>
+      // El mismo esqueleto que el fallback del Suspense de la página: si fueran
+      // distintos, la pantalla saltaría dos veces antes de llegar los datos.
+      <PageSkeleton rows={10} tabs={2} />
     )
   }
 
   if (error) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-destructive">Error: {error}</p>
+        <p className="text-destructive [overflow-wrap:anywhere]">No se han podido cargar las categorías: {error}</p>
       </div>
     )
   }
@@ -1053,7 +1050,6 @@ export function CategoryList() {
       <div className="space-y-6">
       <PageHeader
         title="Categorías"
-        description={`${totalCount} categorías en total (${globalCount} globales).`}
         actions={
           <>
             <Button onClick={handleCreate} className="flex-1 sm:flex-none" disabled={!organizacionId}>
@@ -1093,7 +1089,8 @@ export function CategoryList() {
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Filtrar categorías..."
+                    placeholder="Filtrar categorías…"
+                    aria-label="Filtrar categorías"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10 h-9"
@@ -1108,12 +1105,19 @@ export function CategoryList() {
                     setSearchOpen(false)
                     setSearchTerm("")
                   }}
+                  aria-label="Cerrar búsqueda"
                 >
                   <X className="h-4 w-4" />
                 </Button>
               </div>
             ) : (
-              <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => setSearchOpen(true)}>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-9 w-9"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Buscar categorías"
+              >
                 <Search className="h-4 w-4" />
               </Button>
             )}
@@ -1122,7 +1126,8 @@ export function CategoryList() {
           <div className="hidden sm:block relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Filtrar por nombre de la categoría..."
+              placeholder="Filtrar por nombre…"
+              aria-label="Filtrar categorías por nombre"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 h-9 sm:h-10"
@@ -1138,20 +1143,20 @@ export function CategoryList() {
       )}
 
       {showEmptyState ? (
-        <div className="flex items-center justify-center py-8 sm:py-12">
-          <div className="text-center px-4">
-            <p className="text-muted-foreground mb-4 text-sm sm:text-base">No hay categorías creadas</p>
-            <Button onClick={handleCreate} className="w-full sm:w-auto">
-              <Plus className="h-4 w-4 mr-2" />
-              Crear primera categoría
-            </Button>
-          </div>
-        </div>
+        <EmptyState title="Aún no hay categorías">
+          <Button onClick={handleCreate} disabled={!organizacionId}>
+            <Plus className="h-4 w-4 mr-2" />
+            Crear categoría
+          </Button>
+        </EmptyState>
       ) : (
         <>
           {showNoResults && (
-            <div className="rounded-md border border-dashed border-muted-foreground/30 bg-muted/20 p-4 text-center text-sm text-muted-foreground">
-              No se encontraron categorías que coincidan con tu búsqueda.
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground [overflow-wrap:anywhere]">
+              <p>Ninguna categoría coincide con «{searchTerm.trim()}».</p>
+              <Button variant="outline" size="sm" onClick={() => setSearchTerm("")}>
+                Quitar filtro
+              </Button>
             </div>
           )}
 

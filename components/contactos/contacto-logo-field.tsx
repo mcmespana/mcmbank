@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Image as ImageIcon, Loader2, Sparkles, Trash2, Upload } from "lucide-react"
+import { Image as ImageIcon, Loader2, Search, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -117,7 +117,7 @@ export function ContactoLogoField({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border/40 bg-card/40 p-4">
+    <div className="space-y-3 rounded-lg border border-border/60 p-4">
       <div className="flex items-start gap-3">
         <EntityAvatar
           name={nombre || "Proveedor"}
@@ -140,6 +140,8 @@ export function ContactoLogoField({
             placeholder="mercadona.es"
             inputMode="url"
             autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
           />
           <p className="text-[11px] text-muted-foreground">
             {contactoId
@@ -152,7 +154,7 @@ export function ContactoLogoField({
       {contactoId && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" onClick={buscarLogo} disabled={ocupado}>
-            {buscando ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1.5 h-3.5 w-3.5" />}
+            {buscando ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Search className="mr-1.5 h-3.5 w-3.5" aria-hidden />}
             {logoUrl ? "Buscar otro" : "Buscar logo"}
           </Button>
 

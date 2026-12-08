@@ -218,7 +218,7 @@ export function PagosMcmManager() {
       await updatePago(pago.id, { estado: "cancelado" })
       toast.success("Pago cancelado")
     } catch (err) {
-      toast.error("No se pudo cancelar: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se ha podido cancelar"))
     }
   }
 
@@ -227,7 +227,7 @@ export function PagosMcmManager() {
       await updatePago(pago.id, { estado: "pendiente" })
       toast.success("Pago confirmado como pendiente")
     } catch (err) {
-      toast.error("No se pudo confirmar: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se ha podido confirmar"))
     }
   }
 
@@ -237,7 +237,7 @@ export function PagosMcmManager() {
       toast.success(`${borradoresSeleccionados.length} borrador(es) confirmados`)
       setSelectedIds(new Set())
     } catch (err) {
-      toast.error("No se pudieron confirmar todos: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se han podido confirmar todos"))
     }
   }
 
@@ -246,7 +246,7 @@ export function PagosMcmManager() {
       await unlinkFromMovimiento(pago.id)
       toast.success("Movimiento desvinculado")
     } catch (err) {
-      toast.error("No se pudo desvincular: " + (err instanceof Error ? err.message : "error"))
+      toast.error(describirError(err, "No se ha podido desvincular"))
     }
   }
 
@@ -371,7 +371,7 @@ export function PagosMcmManager() {
         }))}
       />
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
         {globalTotals.pendiente} pago{globalTotals.pendiente === 1 ? "" : "s"} pendiente
         {globalTotals.pendiente === 1 ? "" : "s"} · {formatCurrency(globalTotals.pendienteImporte)}
       </p>
@@ -382,14 +382,17 @@ export function PagosMcmManager() {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por concepto, descripción o notas…"
+          aria-label="Buscar pagos"
           className="pl-9"
         />
       </div>
 
       {selectionActive && (
-        <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 shadow-sm animate-in fade-in-0 slide-in-from-top-2 duration-200 motion-reduce:animate-none">
+        <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 shadow-sm duration-200 ease-panel animate-in fade-in-0 slide-in-from-top-2 motion-reduce:animate-none">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-semibold tracking-tight">{selectedIds.size} pago(s) seleccionados</p>
+            <p className="text-sm font-semibold tabular-nums tracking-tight" aria-live="polite">
+              {selectedIds.size} {selectedIds.size === 1 ? "pago seleccionado" : "pagos seleccionados"}
+            </p>
             <div className="flex flex-wrap items-center gap-1.5">
               {borradoresSeleccionados.length > 0 && (
                 <Button size="sm" variant="secondary" onClick={handleConfirmarBorradoresSeleccionados}>
@@ -420,6 +423,17 @@ export function PagosMcmManager() {
         </div>
       ) : error ? (
         <EmptyState title="No se pudieron cargar los pagos" description={error} />
+      ) : pagos.length === 0 && busquedaDebounced.trim() ? (
+        // Vacío por la búsqueda, no porque no haya pagos.
+        <EmptyState
+          icon={<Search className="h-6 w-6" />}
+          title="Ningún pago coincide con la búsqueda"
+          description={`No hay nada que encaje con «${busquedaDebounced.trim()}» en esta pestaña.`}
+        >
+          <Button variant="outline" onClick={() => setBusqueda("")}>
+            Borrar búsqueda
+          </Button>
+        </EmptyState>
       ) : pagos.length === 0 ? (
         <EmptyState
           icon={<Wallet className="h-6 w-6" />}

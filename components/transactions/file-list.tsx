@@ -288,7 +288,7 @@ export function FileList({
       >
         <DialogContent className="z-[80]" overlayClassName="z-[70]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600">
+            <DialogTitle className="flex items-center gap-2 text-bad">
               <AlertTriangle className="h-5 w-5" />
               ¿Eliminar archivo?
             </DialogTitle>
@@ -299,7 +299,7 @@ export function FileList({
           </DialogHeader>
           {deleteError && (
             <Alert className="border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30">
-              <AlertTriangle className="h-4 w-4 text-red-600" />
+              <AlertTriangle className="h-4 w-4 text-bad" />
               <AlertDescription className="text-red-800 dark:text-red-300">{deleteError}</AlertDescription>
             </Alert>
           )}

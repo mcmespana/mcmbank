@@ -3,7 +3,9 @@
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ChevronDown, ChevronRight, CheckCircle2, XCircle, Loader2, Wifi } from "lucide-react"
+import { ChevronRight, CheckCircle2, XCircle, Loader2, Wifi } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { describirError } from "@/lib/utils/describir-error"
 
 type HealthResult = {
   appIdConfigured: boolean
@@ -40,14 +42,15 @@ export function EnableBankingHealthSection() {
     setError(null)
     try {
       const res = await fetch("/api/bank-sync/health")
-      const body = await res.json()
-      if (!res.ok) {
-        setError(body?.error || "No se pudo comprobar la configuración")
+      // Un 502/504 trae HTML, no JSON: sin esto el error era un "Unexpected token <".
+      const body = await res.json().catch(() => null)
+      if (!res.ok || !body) {
+        setError(`No se ha podido comprobar la configuración: ${body?.error || `HTTP ${res.status}`}`)
         return
       }
       setResult(body as HealthResult)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo comprobar la configuración")
+      setError(describirError(err, "No se ha podido comprobar la configuración"))
     } finally {
       setLoading(false)
     }
@@ -67,23 +70,28 @@ export function EnableBankingHealthSection() {
         <button
           type="button"
           onClick={handleToggle}
-          className="flex w-full items-center justify-between text-left"
+          aria-expanded={open}
+          className="-m-1 flex w-[calc(100%+0.5rem)] items-center justify-between rounded-md p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CardTitle className="flex items-center gap-2 text-base">
-            <Wifi className="h-4 w-4" />
+            <Wifi className="h-4 w-4" aria-hidden />
             Diagnóstico Enable Banking
           </CardTitle>
-          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          {/* Un solo chevron que gira, en vez de cambiar de icono de golpe. */}
+          <ChevronRight
+            aria-hidden
+            className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-panel", open && "rotate-90")}
+          />
         </button>
       </CardHeader>
       {open && (
         <CardContent className="space-y-3">
           {loading && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Comprobando configuración…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Comprobando configuración…
             </p>
           )}
-          {error && <p className="text-sm text-rose-600">{error}</p>}
+          {error && <p role="alert" className="select-text text-sm text-destructive">{error}</p>}
           {result && !loading && (
             <div className="space-y-1.5 text-sm">
               {(Object.keys(FIELD_LABELS) as (keyof HealthResult)[]).map((key) => {
@@ -92,22 +100,22 @@ export function EnableBankingHealthSection() {
                 const isBooleanField = typeof value === "boolean"
                 const ok = isBooleanField ? value : value === "ok"
                 return (
-                  <div key={key} className="flex items-center gap-2">
+                  <div key={key} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                     {isBooleanField || key === "jwtSigning" ? (
                       ok ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-ok" aria-label="Correcto" />
                       ) : (
-                        <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-destructive" aria-label="Falla" />
                       )
                     ) : null}
                     <span className="text-muted-foreground">{FIELD_LABELS[key]}:</span>
-                    <span className="font-mono">{String(value)}</span>
+                    <span className="min-w-0 font-mono text-xs [overflow-wrap:anywhere]">{String(value)}</span>
                   </div>
                 )
               })}
             </div>
           )}
-          <Button type="button" variant="outline" size="sm" onClick={runCheck} disabled={loading}>
+          <Button type="button" variant="outline" size="sm" onClick={runCheck} disabled={loading} aria-busy={loading}>
             Volver a comprobar
           </Button>
         </CardContent>

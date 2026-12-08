@@ -8,9 +8,10 @@ import { Skeleton } from "@/components/ui/skeleton"
  */
 function TransactionRowSkeleton() {
   return (
-    <div className="rounded-lg border border-border/50 bg-card p-3 shadow-sm">
-      <div className="flex items-start gap-3">
-        <Skeleton className="h-9 w-9 flex-shrink-0 rounded-full" />
+    <div className="rounded-lg border border-border/50 bg-card p-2 sm:p-3">
+      <div className="flex items-start gap-2 sm:gap-3">
+        {/* 44 px: el avatar de 40 más el aro de 2 px de la fila real. */}
+        <Skeleton className="h-11 w-11 flex-shrink-0 rounded-full" />
         <div className="flex-1 min-w-0 space-y-2">
           <Skeleton className="h-4 w-1/2 max-w-[220px]" />
           <Skeleton className="h-5 w-24 rounded-full" />

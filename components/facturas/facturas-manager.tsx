@@ -31,6 +31,7 @@ import { FacturaInboxDropzone } from "./factura-inbox-dropzone"
 import { FacturaDropOverlay } from "./factura-drop-overlay"
 import { FacturaBuzonHint } from "./factura-buzon-hint"
 import { DeleteFacturaDialog } from "./delete-factura-dialog"
+import { describirError } from "@/lib/utils/describir-error"
 
 type TabValue = "bandeja" | "sin_pagar" | "pagadas" | "todas"
 
@@ -74,6 +75,7 @@ function FilterPill({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
         active
@@ -297,6 +299,7 @@ export function FacturasManager() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por concepto, número o notas…"
+            aria-label="Buscar facturas"
             className="pl-9"
           />
         </div>
@@ -319,6 +322,26 @@ export function FacturasManager() {
         </div>
       ) : error ? (
         <EmptyState title="No se pudieron cargar las facturas" description={error} />
+      ) : facturas.length === 0 && (busquedaDebounced.trim() || activePills.size > 0) ? (
+        // Vacío por filtros: decirlo y ofrecer quitarlos. Antes salía "La
+        // bandeja está vacía" aunque la bandeja tuviera facturas.
+        <EmptyState
+          icon={<Search className="h-6 w-6" />}
+          title="Ninguna factura coincide con el filtro"
+          description={
+            busquedaDebounced.trim() ? `No hay nada que encaje con «${busquedaDebounced.trim()}» en esta pestaña.` : undefined
+          }
+        >
+          <Button
+            variant="outline"
+            onClick={() => {
+              setBusqueda("")
+              setActivePills(new Set())
+            }}
+          >
+            Quitar filtros
+          </Button>
+        </EmptyState>
       ) : facturas.length === 0 ? (
         <EmptyState
           icon={<ReceiptText className="h-6 w-6" />}
@@ -333,7 +356,7 @@ export function FacturasManager() {
           }
           description={
             tab === "bandeja"
-              ? "Suelta aquí los archivos de factura (o reenvíalos al buzón de la delegación) y aparecerán ya leídos, para revisar y conciliar."
+              ? "Suelta aquí las facturas o reenvíalas al buzón de la delegación. Llegan ya leídas."
               : "Sube la primera factura a la bandeja o créala a mano."
           }
         >
@@ -377,7 +400,7 @@ export function FacturasManager() {
                   await marcarPagadaFuera(factura.id)
                   toast.success("Factura marcada como pagada fuera de MCM Bank")
                 } catch (err) {
-                  toast.error("No se pudo actualizar: " + (err instanceof Error ? err.message : "error"))
+                  toast.error(describirError(err, "No se ha podido actualizar"))
                 }
               }}
               onDesvincular={async (movimientoId) => {
@@ -385,7 +408,7 @@ export function FacturasManager() {
                   await unlinkFromMovimiento(factura.id, movimientoId)
                   toast.success("Movimiento desvinculado")
                 } catch (err) {
-                  toast.error("No se pudo desvincular: " + (err instanceof Error ? err.message : "error"))
+                  toast.error(describirError(err, "No se ha podido desvincular"))
                 }
               }}
             />

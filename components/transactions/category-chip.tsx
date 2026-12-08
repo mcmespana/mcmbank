@@ -90,7 +90,7 @@ export function CategoryChip({
             <DialogHeader className="sr-only">
               <DialogTitle>Cambiar categoría</DialogTitle>
               <DialogDescription>
-                Selecciona una nueva categoría para esta transacción.
+                Selecciona una nueva categoría para este movimiento.
               </DialogDescription>
             </DialogHeader>
             <CategoryMegaSelector
@@ -133,7 +133,7 @@ export function CategoryChip({
           <DialogHeader className="sr-only">
             <DialogTitle>Asignar categoría</DialogTitle>
             <DialogDescription>
-              Busca y selecciona la mejor categoría para esta transacción.
+              Busca y selecciona la mejor categoría para este movimiento.
             </DialogDescription>
           </DialogHeader>
           <CategoryMegaSelector

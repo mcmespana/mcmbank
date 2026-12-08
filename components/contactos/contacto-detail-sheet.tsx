@@ -7,6 +7,7 @@ import {
   ArchiveRestore,
   ArrowDownRight,
   ArrowUpRight,
+  Check,
   Copy,
   Edit3,
   Globe,
@@ -38,6 +39,7 @@ import { useClipboard } from "@/hooks/use-clipboard"
 import { useContactoDetalle } from "@/hooks/use-contactos"
 import { ContactoTipoBadge } from "./contacto-tipo-badge"
 import type { ContactoConCategoriaPredeterminada } from "@/lib/types/database"
+import { archivadoEfectivoContacto, nombreEfectivoContacto, notasEfectivasContacto } from "@/lib/types/database"
 
 interface ContactoDetailSheetProps {
   contactoId: string | null
@@ -87,7 +89,7 @@ export function ContactoDetailSheet({
       <SheetContent side="right" className="w-full sm:max-w-xl overflow-hidden flex flex-col p-0">
         {loading && !contacto && (
           <div className="flex flex-1 items-center justify-center p-8">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Cargando contacto" />
           </div>
         )}
 
@@ -112,17 +114,17 @@ export function ContactoDetailSheet({
                   className="h-12 w-12 text-sm"
                 />
                 <div className="flex-1 min-w-0 pr-8">
-                  <SheetTitle className="truncate text-xl tracking-tight">{contacto.nombre}</SheetTitle>
+                  <SheetTitle className="truncate text-xl tracking-tight" title={nombreEfectivoContacto(contacto)}>{nombreEfectivoContacto(contacto)}</SheetTitle>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <ContactoTipoBadge tipo={contacto.tipo} size="sm" />
                     {contacto.es_global && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-[10px] text-muted-foreground">
-                        <Globe className="h-2.5 w-2.5" /> Global
+                      <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
+                        <Globe className="h-3 w-3" aria-hidden /> Global
                       </span>
                     )}
-                    {contacto.archivado && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-[10px] text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-                        <Archive className="h-2.5 w-2.5" /> Archivado
+                    {archivadoEfectivoContacto(contacto) && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-warn dark:border-amber-900/60 dark:bg-amber-950/30">
+                        <Archive className="h-3 w-3" aria-hidden /> Archivado
                       </span>
                     )}
                   </div>
@@ -142,8 +144,8 @@ export function ContactoDetailSheet({
                 )}
                 {canEdit && onArchive && (
                   <Button size="sm" variant="outline" onClick={() => onArchive(contacto)} className="gap-1.5">
-                    {contacto.archivado ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
-                    {contacto.archivado ? "Desarchivar" : "Archivar"}
+                    {archivadoEfectivoContacto(contacto) ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
+                    {archivadoEfectivoContacto(contacto) ? "Desarchivar" : "Archivar"}
                   </Button>
                 )}
                 {canEdit && (
@@ -226,7 +228,7 @@ export function ContactoDetailSheet({
                       />
                     )}
                     {contacto.categoria_predeterminada && (
-                      <div className="rounded-xl border border-border/30 bg-card/40 p-3">
+                      <div className="rounded-lg border border-border/60 p-3">
                         <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
                           Categoría sugerida
                         </div>
@@ -236,10 +238,10 @@ export function ContactoDetailSheet({
                         </div>
                       </div>
                     )}
-                    {contacto.notas && (
-                      <div className="rounded-xl border border-border/30 bg-card/40 p-3">
+                    {notasEfectivasContacto(contacto) && (
+                      <div className="rounded-lg border border-border/60 p-3">
                         <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Notas</div>
-                        <p className="mt-1 whitespace-pre-wrap text-sm">{contacto.notas}</p>
+                        <p className="mt-1 whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{notasEfectivasContacto(contacto)}</p>
                       </div>
                     )}
                     {!contacto.identificador_fiscal &&
@@ -248,7 +250,7 @@ export function ContactoDetailSheet({
                       !contacto.iban &&
                       !direccionCompleta &&
                       !contacto.categoria_predeterminada &&
-                      !contacto.notas && (
+                      !notasEfectivasContacto(contacto) && (
                         <EmptyState
                           title="Sin datos adicionales"
                           description="Edita el contacto para añadir email, teléfono, IBAN o más detalles."
@@ -276,28 +278,28 @@ export function ContactoDetailSheet({
                         {movimientos.map((m) => (
                           <li
                             key={m.id}
-                            className="flex items-start justify-between gap-3 rounded-lg border border-border/30 bg-card/40 px-3 py-2 text-sm"
+                            className="flex items-start justify-between gap-3 rounded-lg border border-border/60 px-3 py-2 text-sm"
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
                                 {m.importe >= 0 ? (
-                                  <ArrowUpRight className="h-3.5 w-3.5 text-green-600" />
+                                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ok" aria-hidden />
                                 ) : (
-                                  <ArrowDownRight className="h-3.5 w-3.5 text-red-600" />
+                                  <ArrowDownRight className="h-3.5 w-3.5 shrink-0 text-bad" aria-hidden />
                                 )}
-                                <span className="truncate font-medium">{m.concepto}</span>
+                                <span className="truncate font-medium" title={m.concepto ?? undefined}>{m.concepto}</span>
                               </div>
                               <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                                <span>{formatDate(m.fecha)}</span>
+                                <span className="shrink-0 tabular-nums">{formatDate(m.fecha)}</span>
                                 {m.categoria && (
-                                  <span className="inline-flex items-center gap-1">
+                                  <span className="inline-flex min-w-0 items-center gap-1">
                                     <span>{m.categoria.emoji ?? "🏷️"}</span>
                                     <span className="truncate">{m.categoria.nombre}</span>
                                   </span>
                                 )}
                               </div>
                             </div>
-                            <span className={cn("text-sm tabular-nums", getAmountColorClass(m.importe))}>
+                            <span className={cn("shrink-0 text-sm tabular-nums", getAmountColorClass(m.importe))}>
                               {formatCurrency(m.importe)}
                             </span>
                           </li>
@@ -335,31 +337,37 @@ function CopyableRow({
       type="button"
       onClick={onCopy}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl border border-transparent bg-card/40 px-3 py-2 text-left transition-colors hover:border-border/50 hover:bg-card",
+        "flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-left transition-colors hover:border-border/50 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         copied && "bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-900",
       )}
       title="Copiar"
+      aria-label={copied ? `${label} copiado` : `Copiar ${label}: ${value}`}
     >
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
-        <div className={cn("truncate text-sm", mono && "font-mono")}>{value}</div>
+        {/* Se ve entero (y parte donde haga falta): es lo que se va a copiar. */}
+        <div className={cn("text-sm [overflow-wrap:anywhere]", mono && "font-mono")}>{value}</div>
       </div>
-      <Copy className={cn("h-4 w-4 shrink-0", copied ? "text-green-600" : "text-muted-foreground")} />
+      {copied ? (
+        <Check className="h-4 w-4 shrink-0 text-ok" aria-hidden />
+      ) : (
+        <Copy className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      )}
     </button>
   )
 }
 
 function Stat({ label, value, positive, neutral }: { label: string; value: number; positive?: boolean; neutral?: boolean }) {
   return (
-    <div className="rounded-lg border border-border/30 bg-card/40 p-2 text-center">
+    <div className="min-w-0 rounded-lg border border-border/60 p-2 text-center">
       <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
       <div
         className={cn(
-          "mt-0.5 text-sm font-semibold tabular-nums",
-          !neutral && (positive ? "text-green-600" : value < 0 ? "text-red-600" : ""),
+          "mt-0.5 text-sm font-semibold tabular-nums [overflow-wrap:anywhere]",
+          !neutral && (positive ? "text-ok" : value < 0 ? "text-bad" : ""),
         )}
       >
         {formatCurrency(value)}

@@ -44,6 +44,7 @@ import { toast } from "sonner"
 import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { exportMovementsToExcel } from "@/lib/utils/export-to-excel"
 import { describirError } from "@/lib/utils/describir-error"
+import { cn } from "@/lib/utils"
 import type { MovimientoConRelaciones, Categoria, Cuenta } from "@/lib/types/database"
 import dynamic from "next/dynamic"
 
@@ -271,7 +272,7 @@ export function TransactionManager() {
           rangeIds.forEach((id) => merged.add(id))
           return Array.from(merged)
         })
-        toast.success(`Has seleccionado ${rangeIds.length} transacciones del rango.`)
+        toast.success(`Has seleccionado ${rangeIds.length} movimientos del rango.`)
         return
       }
     }
@@ -369,7 +370,7 @@ export function TransactionManager() {
       await ejecutarEnLote(selectedMovementIds, "Asignando categoría", (movementId) =>
         handleMovementUpdate(movementId, { categoria_id: categoryId } as Partial<MovimientoConRelaciones>),
       )
-      toast.success(`Categoría actualizada en ${selectionCount} transacciones. Selección mantenida para más acciones.`)
+      toast.success(`Categoría actualizada en ${selectionCount} movimientos. Selección mantenida para más acciones.`)
       refreshUncategorizedCount()
       setBulkCategoryOpen(false)
       // Mantener selección para permitir acciones adicionales
@@ -414,7 +415,7 @@ export function TransactionManager() {
       await ejecutarEnLote(selectedMovementIds, "Unificando concepto", (movementId) =>
         handleMovementUpdate(movementId, { concepto: nextConcept }),
       )
-      toast.success(`Concepto actualizado en ${selectionCount} transacciones. Selección mantenida para más acciones.`)
+      toast.success(`Concepto actualizado en ${selectionCount} movimientos. Selección mantenida para más acciones.`)
       setBulkConceptOpen(false)
       setBulkConceptValue("")
       // Mantener selección para permitir acciones adicionales
@@ -440,7 +441,7 @@ export function TransactionManager() {
         const newDescription = currentDescription ? `${currentDescription}\n${appendText}` : appendText
         return handleMovementUpdate(movement.id, { descripcion: newDescription })
       })
-      toast.success(`Descripción ampliada en ${selectionCount} transacciones. Selección mantenida para más acciones.`)
+      toast.success(`Descripción ampliada en ${selectionCount} movimientos. Selección mantenida para más acciones.`)
       setBulkDescriptionOpen(false)
       setBulkDescriptionValue("")
       // Mantener selección para permitir acciones adicionales
@@ -515,7 +516,7 @@ export function TransactionManager() {
       // tenía vuelta atrás. Se reinsertan con su id original, así que lo que
       // vuelve es el movimiento y no una copia. Doce segundos porque darse
       // cuenta de que has borrado el mes equivocado lleva más de cinco.
-      toast.success(`Has eliminado ${cuantos} ${cuantos === 1 ? "transacción" : "transacciones"}`, {
+      toast.success(`Has eliminado ${cuantos} ${cuantos === 1 ? "movimiento" : "movimientos"}`, {
         duration: 12000,
         action:
           borrados.length > 0
@@ -531,7 +532,7 @@ export function TransactionManager() {
       })
     } catch (error) {
       console.error("Error deleting movements in bulk", error)
-      toast.error(describirError(error, "No se pudieron eliminar las transacciones"))
+      toast.error(describirError(error, "No se pudieron eliminar los movimientos"))
     } finally {
       setBulkDeleting(false)
     }
@@ -598,7 +599,7 @@ export function TransactionManager() {
       setCreateFormOpen(false)
     } catch (error) {
       console.error("Error creating movement:", error)
-      toast.error("Error al crear la transacción")
+      toast.error("Error al crear el movimiento")
       throw error
     }
   }
@@ -766,11 +767,15 @@ export function TransactionManager() {
     // En móvil la pantalla va a sangre: el `p-3` del `main` dejaba un canal
     // vacío a cada lado que no aporta nada aquí y sí le quita ancho a cada
     // concepto. A partir de `sm` manda el margen de la página, como el resto.
-    <div className="-mx-3 flex h-[calc(100vh-5rem)] overflow-hidden sm:mx-0 sm:h-[calc(100vh-6rem)] md:h-[calc(100vh-7rem)] lg:h-[calc(100vh-8rem)]">
+    // `dvh` y no `vh`: en el móvil `100vh` es el alto con la barra del
+    // navegador recogida, así que con la barra a la vista el final de la lista
+    // quedaba debajo de ella.
+    <div className="-mx-3 flex h-[calc(100dvh-5rem)] overflow-hidden sm:mx-0 sm:h-[calc(100dvh-6rem)] md:h-[calc(100dvh-7rem)] lg:h-[calc(100dvh-8rem)]">
       {/* Desktop Sidebar Filters */}
       <div
-        className={`hidden lg:block border-r bg-card transition-[width] duration-300 ${sidebarCollapsed ? "w-0 overflow-hidden" : "w-80"
-          }`}
+        // Sin transición de ancho: el contenido se monta y desmonta de golpe,
+        // así que animar el `width` solo enseñaba una franja vacía creciendo.
+        className={`hidden lg:block border-r bg-card ${sidebarCollapsed ? "w-0 overflow-hidden" : "w-80"}`}
       >
         {!sidebarCollapsed && !isMobile && (
           <div className="p-6 space-y-6">
@@ -822,7 +827,9 @@ export function TransactionManager() {
                 </Button>
               )}
               <h1 className="hidden xl:block text-lg font-bold flex-shrink-0 mr-1">Movimientos</h1>
-              <div className="w-[200px] sm:w-[240px] md:w-[260px] flex-shrink-0">
+              {/* En móvil cede ancho: a 320 px los 200 fijos más los cuatro
+                  botones no cabían y el selector se montaba encima de ellos. */}
+              <div className="min-w-0 flex-1 sm:w-[240px] sm:flex-none md:w-[260px]">
                 <DateRangeFilter
                   dateFrom={filters.dateFrom}
                   dateTo={filters.dateTo}
@@ -865,7 +872,7 @@ export function TransactionManager() {
                 <Filter className="h-4 w-4" />
                 <span className="sr-only">Filtros</span>
                 {hasActiveFilters && (
-                  <div className="absolute -top-1 -right-1 h-2 w-2 bg-orange-500 rounded-full animate-pulse" />
+                  <div className="absolute -top-1 -right-1 h-2 w-2 bg-orange-500 rounded-full" />
                 )}
               </Button>
 
@@ -875,10 +882,10 @@ export function TransactionManager() {
                 size="sm"
                 onClick={() => setCreateFormOpen(true)}
                 className="flex-shrink-0"
-                title="Añadir transacción"
+                title="Añadir movimiento"
               >
                 <Plus className="h-4 w-4" />
-                <span className="hidden md:ml-2 md:inline">Añadir</span>
+                <span className="sr-only md:not-sr-only md:ml-2">Añadir</span>
               </Button>
 
               {/* Import Button - Show text on md+ screens */}
@@ -886,11 +893,11 @@ export function TransactionManager() {
                 variant="outline"
                 size="sm"
                 className="flex-shrink-0 bg-transparent"
-                title="Importar transacciones"
+                title="Importar movimientos"
                 onClick={() => setImportOpen(true)}
               >
                 <Upload className="h-4 w-4" />
-                <span className="hidden md:ml-2 md:inline">Importar</span>
+                <span className="sr-only md:not-sr-only md:ml-2">Importar</span>
               </Button>
 
               {/* Download Button - Show text on md+ screens */}
@@ -901,7 +908,7 @@ export function TransactionManager() {
                 disabled={downloadState === "downloading"}
                 className={`flex-shrink-0 bg-transparent ${downloadState === "success" ? "bg-green-500 hover:bg-green-600 text-white" : ""
                   }`}
-                title="Descargar transacciones"
+                title="Descargar movimientos"
               >
                 {downloadState === "downloading" ? (
                   <LoadingSpinner size="sm" />
@@ -910,12 +917,19 @@ export function TransactionManager() {
                 ) : (
                   <Download className="h-4 w-4" />
                 )}
-                <span className="hidden md:ml-2 md:inline">
-                  {downloadState === "downloading"
-                    ? "Descargando..."
-                    : downloadState === "success"
-                      ? "Descargado"
-                      : "Descargar"}
+                {/* Las tres etiquetas apiladas en la misma celda: el botón mide
+                    siempre lo que la más larga y no empuja a sus vecinos al
+                    cambiar de estado. */}
+                <span className="hidden md:ml-2 md:inline-grid">
+                  {(["idle", "downloading", "success"] as const).map((estado) => (
+                    <span
+                      key={estado}
+                      className={cn("[grid-area:1/1]", downloadState === estado ? "" : "invisible")}
+                      aria-hidden={downloadState !== estado}
+                    >
+                      {estado === "downloading" ? "Descargando…" : estado === "success" ? "Descargado" : "Descargar"}
+                    </span>
+                  ))}
                 </span>
               </Button>
             </div>
@@ -934,7 +948,7 @@ export function TransactionManager() {
                   <div className="min-w-0 space-y-1">
                     <SelectionSummary movements={selectedMovements as unknown as MovimientoConRelaciones[]} />
                     <p className="text-xs text-muted-foreground">
-                      <kbd className="rounded border bg-background/80 px-1 py-0.5 font-mono text-[10px]">Shift</kbd>
+                      <kbd className="rounded border bg-background/80 px-1 py-0.5 font-mono text-xs">Shift</kbd>
                       +Click sobre otro círculo para seleccionar todo el rango.
                     </p>
                   </div>
@@ -1058,7 +1072,7 @@ export function TransactionManager() {
                 <div className="flex items-center gap-2">
                   <Filter className="h-4 w-4 text-blue-600" />
                   <h3 className="font-semibold text-blue-700 dark:text-blue-300">Filtros</h3>
-                  {hasActiveFilters && <div className="h-2 w-2 bg-orange-500 rounded-full animate-pulse" />}
+                  {hasActiveFilters && <div className="h-2 w-2 bg-orange-500 rounded-full" />}
                 </div>
                 <Button
                   variant="ghost"
@@ -1107,6 +1121,9 @@ export function TransactionManager() {
             selectedMovementIds={selectedMovementIds}
             onMovementSelectionChange={handleMovementSelectionChange}
             onRequestCreateCategory={requestCreateCategory}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
+            onCreate={() => setCreateFormOpen(true)}
           />
         </div>
       </div>
@@ -1180,7 +1197,7 @@ export function TransactionManager() {
           <DialogHeader className="sr-only">
             <DialogTitle>Seleccionar categoría en bloque</DialogTitle>
             <DialogDescription>
-              Selecciona la categoría que se aplicará a las {selectionCount} transacciones seleccionadas.
+              Selecciona la categoría que se aplicará a los {selectionCount} movimientos seleccionados.
             </DialogDescription>
           </DialogHeader>
           <CategoryMegaSelector
@@ -1188,7 +1205,7 @@ export function TransactionManager() {
             selectedCategoryId={undefined}
             onSelect={handleBulkCategorySelect}
             onClose={() => setBulkCategoryOpen(false)}
-            bulkSelectionLabel={`${selectionCount} transacciones seleccionadas`}
+            bulkSelectionLabel={`${selectionCount} movimientos seleccionados`}
             onCreateCategory={(parent) => {
               setBulkCategoryOpen(false)
               requestCreateCategory(handleBulkCategorySelect, parent)
@@ -1238,7 +1255,7 @@ export function TransactionManager() {
           <DialogHeader>
             <DialogTitle>Unificar concepto</DialogTitle>
             <DialogDescription>
-              El nuevo concepto se aplicará a las {selectionCount} transacciones seleccionadas.
+              El nuevo concepto se aplicará a los {selectionCount} movimientos seleccionados.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
@@ -1248,9 +1265,6 @@ export function TransactionManager() {
               placeholder="Introduce el concepto que compartirán todas"
               autoFocus
             />
-            <p className="text-xs text-muted-foreground">
-              Usa un nombre claro y con cariño. Si te arrepientes siempre puedes volver a editarlo individualmente.
-            </p>
           </div>
           <DialogFooter>
             <Button
@@ -1287,7 +1301,7 @@ export function TransactionManager() {
           <DialogHeader>
             <DialogTitle>Añadir nota a la descripción</DialogTitle>
             <DialogDescription>
-              El texto que escribas se colocará al final de la descripción existente de cada transacción seleccionada.
+              Se añade en una línea nueva al final de la descripción de cada uno de los {selectionCount} seleccionados.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
@@ -1297,9 +1311,6 @@ export function TransactionManager() {
               rows={4}
               placeholder="Escribe la nota extra que quieres añadir"
             />
-            <p className="text-xs text-muted-foreground">
-              Añadiremos la nota con un salto de línea. Perfecto para matices, chistes internos o recordatorios del futuro.
-            </p>
           </div>
           <DialogFooter>
             <Button
@@ -1331,29 +1342,17 @@ export function TransactionManager() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
+            {/* Título con el qué y botón con el verbo (design.md §3.6). El
+                texto anterior decía que no había vuelta atrás, y sí la hay:
+                el aviso de después trae «Deshacer» durante 12 s. */}
             <DialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="h-5 w-5 animate-bounce" />
-              ¡Alerta roja!
+              <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden />
+              Eliminar {selectionCount} {selectionCount === 1 ? "movimiento" : "movimientos"}
             </DialogTitle>
             <DialogDescription>
-              Esta operación eliminará para siempre las {selectionCount} transacciones seleccionadas.
+              Tendrás 12 segundos para deshacerlo. Los archivos adjuntos no se recuperan.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
-            <p className="text-sm font-semibold uppercase tracking-wide text-destructive animate-pulse">
-              ¿ESTÁS ABSOLUTAMENTE SEGURO DE QUE QUIERES ELIMINARLAS?
-            </p>
-            <div className="flex items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
-              <span className="text-3xl animate-bounce">🤯</span>
-              <div className="text-sm text-destructive">
-                Respira hondo, revisa la selección y confirma solo si no hay vuelta atrás.
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Esta acción no se puede deshacer. Si mañana te arrepientes prometemos enviarte un gif de ánimo, pero los datos no
-              volverán.
-            </p>
-          </div>
           <DialogFooter>
             <Button
               type="button"
@@ -1364,10 +1363,14 @@ export function TransactionManager() {
                 }
               }}
             >
-              Mejor no
+              Cancelar
             </Button>
             <Button type="button" variant="destructive" onClick={handleBulkDelete} disabled={bulkDeleting}>
-              {bulkDeleting ? <LoadingSpinner size="sm" /> : "Eliminar para siempre"}
+              {bulkDeleting ? (
+                <LoadingSpinner size="sm" />
+              ) : (
+                `Eliminar ${selectionCount} ${selectionCount === 1 ? "movimiento" : "movimientos"}`
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

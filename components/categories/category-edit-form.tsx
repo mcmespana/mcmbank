@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Card, CardContent } from "@/components/ui/card"
+import { Loader2 } from "lucide-react"
 import { EmojiPickerButton } from "@/components/ui/emoji-picker"
 import { ColorPicker } from "@/components/ui/color-picker"
 import type { Categoria } from "@/lib/types/database"
@@ -105,16 +105,13 @@ export function CategoryEditForm({ category, parentCategory, onSave, onCancel, c
     <form onSubmit={handleSubmit} className="space-y-6 pt-6">
       {/* Category Icon and Color Preview */}
       <div className="flex justify-center">
-        <Card className="relative">
-          <CardContent className="p-6">
-            <div 
-              className="flex h-16 w-16 items-center justify-center rounded-lg text-2xl"
-              style={{ backgroundColor: formData.color }}
-            >
-              {formData.emoji}
-            </div>
-          </CardContent>
-        </Card>
+        <div
+          className="flex h-16 w-16 items-center justify-center rounded-lg text-2xl"
+          style={{ backgroundColor: formData.color }}
+          aria-hidden
+        >
+          {formData.emoji}
+        </div>
       </div>
 
       {/* Emoji and Color Pickers */}
@@ -141,7 +138,7 @@ export function CategoryEditForm({ category, parentCategory, onSave, onCancel, c
           <div className="space-y-2">
             <Label>Color</Label>
             <div
-              className="h-10 w-full rounded border"
+              className="h-10 w-full rounded-md border"
               style={{ backgroundColor: parentCategory.color ?? undefined }}
             />
           </div>
@@ -203,8 +200,9 @@ export function CategoryEditForm({ category, parentCategory, onSave, onCancel, c
 
       {/* Action Buttons */}
       <div className="flex gap-3 pt-4">
-        <Button type="submit" disabled={loading} aria-busy={loading} className="flex-1">
-          {loading ? "Guardando..." : category.id ? "Actualizar" : "Crear"}
+        <Button type="submit" disabled={loading} aria-busy={loading || undefined} className="flex-1">
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          {loading ? "Guardando…" : category.id ? "Guardar cambios" : "Crear categoría"}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel} className="flex-1 bg-transparent">
           Cancelar

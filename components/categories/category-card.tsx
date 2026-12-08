@@ -119,7 +119,7 @@ export function CategoryCard({
           <div style={{ marginLeft: indentation }}>
             <Card
               className={cn(
-                "transition-shadow hover:shadow-md bg-background",
+                "transition-shadow bg-background",
                 snapshot.isDragging && "shadow-lg ring-2 ring-primary/40",
                 isDropTarget &&
                   !snapshot.isDragging &&
@@ -128,7 +128,7 @@ export function CategoryCard({
                     : "ring-2 ring-destructive/40"),
                 depth > 0 && "border-muted-foreground/20",
                 isInactive && "opacity-70",
-                isRecentlyMoved && "ring-2 ring-primary/40 shadow-lg shadow-primary/10",
+                isRecentlyMoved && "ring-2 ring-primary/40",
               )}
             >
               <CardContent className="px-2.5 py-2 sm:px-3 sm:py-2.5">
@@ -140,7 +140,7 @@ export function CategoryCard({
                       className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground p-0"
                       onClick={() => onMoveUp?.(category)}
                       disabled={!canMoveUp}
-                      aria-label="Mover categoría hacia arriba"
+                      aria-label={`Subir ${category.nombre}`}
                       title={canMoveUp ? "Mover hacia arriba" : "No se puede mover más arriba"}
                     >
                       <ChevronUp className="h-3 w-3" />
@@ -163,7 +163,7 @@ export function CategoryCard({
                       className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground p-0"
                       onClick={() => onMoveDown?.(category)}
                       disabled={!canMoveDown}
-                      aria-label="Mover categoría hacia abajo"
+                      aria-label={`Bajar ${category.nombre}`}
                       title={canMoveDown ? "Mover hacia abajo" : "No se puede mover más abajo"}
                     >
                       <ChevronDown className="h-3 w-3" />
@@ -172,10 +172,11 @@ export function CategoryCard({
 
                   <div
                     className={cn(
-                      "flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-lg sm:text-xl shadow flex-shrink-0",
+                      "flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-lg sm:text-xl flex-shrink-0",
                       depth > 0 && "h-7 w-7 sm:h-8 sm:w-8 text-sm sm:text-base",
                     )}
                     style={{ backgroundColor: category.color || "#e5e7eb" }}
+                    aria-hidden
                   >
                     {category.emoji || "📁"}
                   </div>
@@ -184,20 +185,25 @@ export function CategoryCard({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <h3
                         className={cn(
-                          "font-semibold text-sm sm:text-base truncate",
+                          "min-w-0 font-semibold text-sm sm:text-base truncate",
                           depth > 0 && "font-medium",
                         )}
+                        title={category.nombre}
                       >
                         {category.nombre}
                       </h3>
                       {isInactive && (
-                        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Oculta</span>
+                        <span className="shrink-0 text-xs text-muted-foreground">Oculta</span>
                       )}
                       {isGlobal && (
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-blue-500 dark:text-blue-200 cursor-help">
-                              <Globe2 className="h-3 w-3" />
+                            <span
+                              tabIndex={0}
+                              aria-label="Categoría global"
+                              className="flex shrink-0 items-center rounded-sm text-primary cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <Globe2 className="h-3 w-3" aria-hidden />
                             </span>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -220,17 +226,17 @@ export function CategoryCard({
                       size="icon"
                       className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 p-0"
                       onClick={() => onSearch(category)}
-                      aria-label="Buscar transacciones de la categoría"
-                      title="Buscar transacciones"
+                      aria-label={`Ver movimientos de ${category.nombre}`}
+                      title="Ver movimientos"
                     >
                       <Search className="h-3 w-3" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 sm:h-7 sm:w-7 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 p-0"
+                      className="h-6 w-6 sm:h-7 sm:w-7 text-ok hover:bg-emerald-50 dark:hover:bg-emerald-950/30 p-0"
                       onClick={() => onAddSubcategory?.(category)}
-                      aria-label="Añadir subcategoría"
+                      aria-label={`Añadir subcategoría a ${category.nombre}`}
                       title={addSubcategoryTitle}
                       disabled={!canAddSubcategory}
                     >
@@ -239,9 +245,9 @@ export function CategoryCard({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 sm:h-7 sm:w-7 text-gray-600 hover:bg-gray-50 dark:hover:bg-gray-900/30 p-0"
+                      className="h-6 w-6 sm:h-7 sm:w-7 text-muted-foreground hover:bg-muted p-0"
                       onClick={() => onEdit(category)}
-                      aria-label="Editar categoría"
+                      aria-label={`Editar ${category.nombre}`}
                       title={canEdit ? "Editar categoría" : "Solo el gestor central puede editar categorías globales"}
                       disabled={!canEdit}
                     >
@@ -251,9 +257,9 @@ export function CategoryCard({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 sm:h-7 sm:w-7 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 p-0"
+                        className="h-6 w-6 sm:h-7 sm:w-7 text-warn hover:bg-amber-50 dark:hover:bg-amber-950/30 p-0"
                         onClick={() => onToggleActive?.(category)}
-                        aria-label={isInactive ? "Mostrar categoría" : "Ocultar categoría"}
+                        aria-label={isInactive ? `Mostrar ${category.nombre}` : `Ocultar ${category.nombre}`}
                         title={toggleTitle}
                       >
                         {isInactive ? (
@@ -267,9 +273,9 @@ export function CategoryCard({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 sm:h-7 sm:w-7 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 p-0"
+                        className="h-6 w-6 sm:h-7 sm:w-7 text-bad hover:bg-red-50 dark:hover:bg-red-950/30 p-0"
                         onClick={() => onDelete(category)}
-                        aria-label="Eliminar categoría"
+                        aria-label={`Eliminar ${category.nombre}`}
                         title="Eliminar categoría"
                       >
                         <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />

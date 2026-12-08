@@ -218,7 +218,7 @@ export function TransactionFiles({ movementId, delegacionId, onCountChange }: Tr
     <div className="space-y-6">
       {archivosError && (
         <Alert className="border-red-200 bg-red-50">
-          <AlertTriangle className="h-4 w-4 text-red-600" />
+          <AlertTriangle className="h-4 w-4 text-bad" />
           <AlertDescription className="text-red-800">{archivosError}</AlertDescription>
         </Alert>
       )}
@@ -230,11 +230,11 @@ export function TransactionFiles({ movementId, delegacionId, onCountChange }: Tr
           {/* Estado de conciliación con la sección Facturas */}
           {facturaVinculada ? (
             <div className="mb-3 flex items-center gap-3 rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3 py-2.5 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-ok dark:bg-emerald-900/60">
                 <ReceiptText className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700/80 dark:text-emerald-400/80">
+                <p className="text-xs font-medium uppercase tracking-wide text-emerald-700/80 dark:text-emerald-400/80">
                   Vinculada con la factura
                 </p>
                 <p className="truncate text-sm font-semibold">
@@ -389,7 +389,7 @@ export function TransactionFiles({ movementId, delegacionId, onCountChange }: Tr
         <DialogContent className="z-[80]" overlayClassName="z-[70]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Unlink className="h-5 w-5 text-amber-600" />
+              <Unlink className="h-5 w-5 text-warn" />
               ¿Quitar el vínculo con la factura?
             </DialogTitle>
             <DialogDescription asChild>
@@ -415,7 +415,7 @@ export function TransactionFiles({ movementId, delegacionId, onCountChange }: Tr
           </DialogHeader>
           {accionError && (
             <Alert className="border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30">
-              <AlertTriangle className="h-4 w-4 text-red-600" />
+              <AlertTriangle className="h-4 w-4 text-bad" />
               <AlertDescription className="text-red-800 dark:text-red-300">{accionError}</AlertDescription>
             </Alert>
           )}
@@ -453,7 +453,7 @@ export function TransactionFiles({ movementId, delegacionId, onCountChange }: Tr
         <DialogContent className="z-[80]" overlayClassName="z-[70]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Trash2 className="h-5 w-5 text-red-600" />
+              <Trash2 className="h-5 w-5 text-bad" />
               ¿Eliminar también la factura de la bandeja?
             </DialogTitle>
             <DialogDescription asChild>
@@ -474,7 +474,7 @@ export function TransactionFiles({ movementId, delegacionId, onCountChange }: Tr
           </DialogHeader>
           {accionError && (
             <Alert className="border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30">
-              <AlertTriangle className="h-4 w-4 text-red-600" />
+              <AlertTriangle className="h-4 w-4 text-bad" />
               <AlertDescription className="text-red-800 dark:text-red-300">{accionError}</AlertDescription>
             </Alert>
           )}

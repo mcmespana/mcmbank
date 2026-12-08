@@ -2,7 +2,7 @@
 
 import { memo } from "react"
 import { toast } from "sonner"
-import { Ban, Check, CheckCircle2, Copy, Edit3, Trash2, Unlink } from "lucide-react"
+import { Ban, Check, CheckCircle2, Copy, Edit3, Tag, Trash2, Unlink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ListRow } from "@/components/ui/list-row"
@@ -114,7 +114,7 @@ export const PagoMcmRow = memo(function PagoMcmRow({
           </span>
         </div>
         {pago.contacto && !pago.contacto.iban && (
-          <div className="text-[11px] text-amber-700 dark:text-amber-300">Sin IBAN</div>
+          <div className="text-[11px] text-warn">Sin IBAN</div>
         )}
       </div>
     </div>
@@ -122,13 +122,26 @@ export const PagoMcmRow = memo(function PagoMcmRow({
 
   const conceptoBlock = (
     <div className="min-w-0">
-      <div className="truncate text-sm">{pago.concepto}</div>
-      {pago.tipo_calculo !== "manual" && (
-        <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-          <tipoCalc.icon className="h-3 w-3" aria-hidden />
-          {tipoCalc.shortLabel}
-        </div>
-      )}
+      <div className="truncate text-sm" title={pago.concepto}>
+        {pago.concepto}
+      </div>
+      {/* El estado, aquí y no en una banda de color: en "Todos" es lo que
+          distingue un pago pendiente de uno ya hecho. */}
+      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+        <StatusPill
+          label={estadoInfo.label}
+          bgClass={estadoInfo.bgClass}
+          textClass={estadoInfo.textClass}
+          borderClass={estadoInfo.borderClass}
+          size="sm"
+        />
+        {pago.tipo_calculo !== "manual" && (
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <tipoCalc.icon className="h-3 w-3" aria-hidden />
+            {tipoCalc.shortLabel}
+          </span>
+        )}
+      </div>
     </div>
   )
 
@@ -142,8 +155,9 @@ export const PagoMcmRow = memo(function PagoMcmRow({
           className="h-9 w-9"
           onClick={handleCopyIban}
           title={`Copiar IBAN: ${formatearIban(pago.contacto.iban)}`}
+          aria-label={`Copiar el IBAN de ${pago.contacto.nombre}`}
         >
-          <Copy className="h-3.5 w-3.5" />
+          <Copy className="h-3.5 w-3.5" aria-hidden />
         </Button>
       )}
       {canEdit && pago.estado === "pendiente" && (
@@ -162,11 +176,10 @@ export const PagoMcmRow = memo(function PagoMcmRow({
     </div>
   )
 
-  // borderClass, no dotClass: mismo bug que en factura-row.tsx — dotClass es
-  // un bg-* pensado para el puntito de estado, no para el accentClass de
-  // ListRow, y pintaba toda la fila del color sólido.
+  // Sin `accentClass`: la banda de color a la izquierda está retirada
+  // (design.md §5.15). El estado ya va en su pastilla, con color y texto.
   return (
-    <ListRow accentClass={estadoInfo.borderClass} selected={selected} onClick={onOpenDetail}>
+    <ListRow selected={selected} onClick={onOpenDetail}>
       {/* Móvil / tablet: dos líneas explícitas */}
       <div className="flex flex-col gap-1.5 lg:hidden">
         <div className="flex items-center justify-between gap-3">
@@ -184,7 +197,7 @@ export const PagoMcmRow = memo(function PagoMcmRow({
               borderClass={estadoInfo.borderClass}
               size="sm"
             />
-            <span className="truncate text-[11px] text-muted-foreground">{pago.concepto}</span>
+            <span className="min-w-0 truncate text-[11px] text-muted-foreground">{pago.concepto}</span>
           </div>
           {acciones}
         </div>
@@ -198,14 +211,18 @@ export const PagoMcmRow = memo(function PagoMcmRow({
         <div>
           {pago.categoria_sugerida ? (
             <span className="inline-flex items-center gap-1.5 truncate text-sm">
-              <span>{pago.categoria_sugerida.emoji ?? "🏷️"}</span>
+              {pago.categoria_sugerida.emoji ? (
+                <span aria-hidden>{pago.categoria_sugerida.emoji}</span>
+              ) : (
+                <Tag className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              )}
               <span className="truncate">{pago.categoria_sugerida.nombre}</span>
             </span>
           ) : (
             <span className="text-xs text-muted-foreground">—</span>
           )}
         </div>
-        <div className="text-sm text-muted-foreground">{formatDate(pago.creado_en)}</div>
+        <div className="text-sm tabular-nums text-muted-foreground">{formatDate(pago.creado_en)}</div>
         {acciones}
       </div>
     </ListRow>

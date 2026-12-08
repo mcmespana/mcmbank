@@ -60,7 +60,7 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
   return (
     <div className="space-y-4">
       {/* Filtros: los dos componentes que ya usa Movimientos, sin reinventarlos */}
-      <div className="flex flex-col gap-3 rounded-xl border border-border/40 bg-card/40 p-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-lg border border-border/60 p-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <DateRangeFilter
             dateFrom={desde}
@@ -85,7 +85,7 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
 
       {loading && saldos.length === 0 ? (
         <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Calculando saldos…
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Calculando saldos…
         </div>
       ) : error ? (
         <EmptyState title="No se pudo calcular el saldo por proveedor" description={error} />
@@ -130,7 +130,10 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
                     size="sm"
                     seed={`contacto:${fila.contacto_id}`}
                   />
-                  <span className="truncate text-sm font-semibold tracking-tight">
+                  <span
+                    className="truncate text-sm font-semibold tracking-tight"
+                    title={contacto ? nombreEfectivoContacto(contacto) : undefined}
+                  >
                     {contacto ? nombreEfectivoContacto(contacto) : "Contacto sin ficha"}
                   </span>
                 </div>
@@ -149,7 +152,9 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
                     ) : (
                       <span className="text-[11px] text-muted-foreground">Sin categoría</span>
                     )}
-                    <span className="text-[11px] text-muted-foreground lg:hidden">· {fila.movimientos} movs</span>
+                    <span className="text-[11px] tabular-nums text-muted-foreground lg:hidden">
+                      {fila.movimientos} {fila.movimientos === 1 ? "movimiento" : "movimientos"}
+                    </span>
                   </div>
                   <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
                     <div className="h-full rounded-full bg-red-500/50" style={{ width: `${proporcion}%` }} />
@@ -157,17 +162,17 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
                 </div>
 
                 <div className="flex items-center justify-between gap-2 lg:block lg:text-right">
-                  <span className="text-sm font-semibold tabular-nums text-red-600 dark:text-red-400">
+                  <span className="text-sm font-semibold tabular-nums text-bad">
                     {gastos > 0 ? `−${formatCurrency(gastos)}` : formatCurrency(0)}
                   </span>
                   {ingresos > 0 && (
-                    <span className="block text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <span className="block text-[11px] tabular-nums text-ok">
                       +{formatCurrency(ingresos)}
                     </span>
                   )}
                 </div>
 
-                <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted-foreground lg:block" />
+                <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted-foreground lg:block" aria-hidden />
               </ListRow>
             )
           })}
@@ -187,11 +192,11 @@ export function ProveedoresSaldos({ delegacionId, contactos, categorias }: Prove
             </span>
             <span className="hidden lg:block" />
             <div className="lg:text-right">
-              <span className="text-sm font-bold tabular-nums text-red-600 dark:text-red-400">
+              <span className="text-sm font-bold tabular-nums text-bad">
                 −{formatCurrency(totales.gastos)}
               </span>
               {totales.ingresos > 0 && (
-                <span className="block text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+                <span className="block text-[11px] tabular-nums text-ok">
                   +{formatCurrency(totales.ingresos)}
                 </span>
               )}

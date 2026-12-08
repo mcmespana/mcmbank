@@ -4,6 +4,8 @@ import React, { memo, useEffect, useMemo, useState } from "react"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorMessage } from "@/components/ui/error-message"
 import {
   SearchX,
   TrendingUp,
@@ -87,18 +89,40 @@ function CategoryDataRow({
           un fantasma superpuesto al nombre de categoría. */}
       <TableCell className={cn("sticky left-0 z-10 bg-card", indent && "pl-10")}>
         <div className="flex items-center gap-2">
-          {!nameOverride && row.emoji && <span className="text-lg">{row.emoji}</span>}
-          <span className={cn("font-medium", nameOverride && "italic text-muted-foreground")}>
-            {nameOverride ?? row.name}
-          </span>
+          {!nameOverride && row.emoji && <span className="text-lg" aria-hidden>{row.emoji}</span>}
+          {/* La fila entera responde al ratón; el nombre es además un botón para
+              que se llegue con el teclado (un <tr onClick> no recibe foco). */}
+          {onClick ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onClick()
+              }}
+              className={cn(
+                "rounded-sm text-left font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                nameOverride && "italic text-muted-foreground",
+              )}
+              aria-label={`Ver movimientos de ${nameOverride ? `${row.name} ${nameOverride}` : row.name}`}
+            >
+              {nameOverride ?? row.name}
+            </button>
+          ) : (
+            <span className={cn("font-medium", nameOverride && "italic text-muted-foreground")}>
+              {nameOverride ?? row.name}
+            </span>
+          )}
           {onClick && (
-            <ChevronRight className="h-4 w-4 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground" />
+            <ChevronRight
+              className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-colors duration-150 group-hover:text-muted-foreground"
+              aria-hidden
+            />
           )}
         </div>
       </TableCell>
       <TableCell className="whitespace-nowrap text-right tabular-nums">
         {row.income ? (
-          <span className="font-medium text-green-600 dark:text-green-400">{formatCurrency(row.income)}</span>
+          <span className="font-medium text-ok">{formatCurrency(row.income)}</span>
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
@@ -108,7 +132,7 @@ function CategoryDataRow({
       </TableCell>
       <TableCell className="whitespace-nowrap text-right tabular-nums">
         {row.expense ? (
-          <span className="font-medium text-red-600 dark:text-red-400">{formatCurrency(row.expense)}</span>
+          <span className="font-medium text-bad">{formatCurrency(row.expense)}</span>
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
@@ -122,10 +146,10 @@ function CategoryDataRow({
       <TableCell
         className={cn(
           "whitespace-nowrap text-right font-semibold tabular-nums",
-          rowBalance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
+          rowBalance >= 0 ? "text-ok" : "text-bad",
         )}
       >
-        {rowBalance >= 0 ? "+" : ""}
+        {rowBalance > 0 ? "+" : ""}
         {formatCurrency(rowBalance)}
       </TableCell>
     </TableRow>
@@ -162,19 +186,24 @@ function CategoryMobileRow({
   subLabel?: string
 }) {
   const balance = income - expense
+  // Con onClick es un <button> de verdad (antes un div: no se alcanzaba con el
+  // teclado ni lo anunciaba un lector de pantalla como pulsable).
+  const Tag = onClick ? "button" : "div"
   return (
-    <div
-      onClick={onClick}
+    <Tag
+      {...(onClick ? { type: "button" as const, onClick } : {})}
       className={cn(
-        "rounded-xl border border-border/50 p-3",
+        "block rounded-lg border border-border/50 p-3 text-left",
         muted ? "bg-muted/40" : "bg-card",
-        onClick && "cursor-pointer active:bg-muted/60",
-        indent && "ml-4",
+        onClick &&
+          "cursor-pointer transition-colors duration-150 active:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        // Un <button> no se estira como un div: el ancho va explícito.
+        indent ? "ml-4 w-[calc(100%-1rem)]" : "w-full",
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
-          {!nameOverride && emoji && <span className="shrink-0 text-base">{emoji}</span>}
+          {!nameOverride && emoji && <span className="shrink-0 text-base" aria-hidden>{emoji}</span>}
           <span
             className={cn(
               "truncate",
@@ -185,33 +214,33 @@ function CategoryMobileRow({
             {nameOverride ?? name}
           </span>
           {subLabel && <span className="shrink-0 text-xs text-muted-foreground">{subLabel}</span>}
-          {onClick && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40" />}
+          {onClick && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40" aria-hidden />}
         </div>
         <span
           className={cn(
             "shrink-0 font-semibold tabular-nums",
-            balance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
+            balance >= 0 ? "text-ok" : "text-bad",
           )}
         >
-          {balance >= 0 ? "+" : ""}
+          {balance > 0 ? "+" : ""}
           {formatCurrency(balance)}
         </span>
       </div>
-      <div className="mt-1 flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
         <span>
           Ingresos{" "}
-          <span className="font-medium text-green-600 dark:text-green-400">
+          <span className="font-medium text-ok">
             {income ? formatCurrency(income) : "—"}
           </span>
         </span>
         <span>
           Gastos{" "}
-          <span className="font-medium text-red-600 dark:text-red-400">
+          <span className="font-medium text-bad">
             {expense ? formatCurrency(expense) : "—"}
           </span>
         </span>
       </div>
-    </div>
+    </Tag>
   )
 }
 
@@ -245,7 +274,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
   )
 
   // Fetch full category breakdown from DB — one row per category, no full table scan
-  const { breakdown } = useCategoryBreakdown(from, to, contactoId)
+  const { breakdown, loading, error } = useCategoryBreakdown(from, to, contactoId)
 
   // Filter client-side when category filter is active (cheap: one row per category)
   const filteredBreakdown = useMemo(() => {
@@ -300,7 +329,10 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
 
   useEffect(() => {
     if (!resetToken) return
+    // El contacto también: "Eliminar todos los filtros" lo dejaba puesto aquí
+    // (en Balance sí se quitaba).
     setCategoryIds([])
+    setContactoId(null)
   }, [resetToken, setCategoryIds])
 
   const getCategoryColor = (categoryId: string, index: number) => {
@@ -482,17 +514,20 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
     }
   }
 
+  const ariaSort = (field: SortField): "ascending" | "descending" | "none" =>
+    sortField === field ? (sortDirection === "asc" ? "ascending" : "descending") : "none"
+
   const SortButton = ({ field, children }: { field: SortField; children: React.ReactNode }) => (
-    <Button variant="ghost" className="h-auto p-0 font-semibold" onClick={() => handleSort(field)}>
+    <Button variant="ghost" className="h-auto p-0 font-semibold hover:bg-transparent" onClick={() => handleSort(field)}>
       {children}
       {sortField === field ? (
         sortDirection === "asc" ? (
-          <ArrowUp className="ml-1.5 h-3.5 w-3.5" />
+          <ArrowUp className="ml-1.5 h-3.5 w-3.5" aria-hidden />
         ) : (
-          <ArrowDown className="ml-1.5 h-3.5 w-3.5" />
+          <ArrowDown className="ml-1.5 h-3.5 w-3.5" aria-hidden />
         )
       ) : (
-        <ArrowUpDown className="ml-1.5 h-3.5 w-3.5 opacity-40" />
+        <ArrowUpDown className="ml-1.5 h-3.5 w-3.5 opacity-40" aria-hidden />
       )}
     </Button>
   )
@@ -501,15 +536,15 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
     if (!active || !payload?.length) return null
     const d = payload[0].payload as { name: string; value: number; emoji?: string; fill: string; pct: number }
     return (
-      <div className="grid gap-1.5 rounded-md border bg-background p-3 text-sm shadow-lg">
+      <div className="grid gap-1.5 rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md">
         <div className="font-medium flex items-center gap-2">
           {d.emoji && <span>{d.emoji}</span>}
           {d.name}
         </div>
         <div className="flex items-center gap-2 text-muted-foreground">
-          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: d.fill }} />
-          {formatCurrency(d.value)}
-          <Badge variant="secondary" className="text-xs">
+          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: d.fill }} aria-hidden />
+          <span className="tabular-nums">{formatCurrency(d.value)}</span>
+          <Badge variant="secondary" className="text-xs tabular-nums">
             {d.pct.toFixed(1)}%
           </Badge>
         </div>
@@ -525,7 +560,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
   ) => (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center justify-between text-base">
+        <CardTitle className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-base">
           <span className="flex items-center gap-2">
             {icon}
             {title}
@@ -547,12 +582,15 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                   paddingAngle={2}
                   stroke="oklch(var(--background))"
                   strokeWidth={2}
+                  // Sin la animación de serie (~1,5 s, y otra vez en cada cambio
+                  // de filtro): design.md §3.4.
+                  isAnimationActive={false}
                 >
                   {data.map((d) => (
                     <Cell key={d.id} fill={d.fill} />
                   ))}
                 </Pie>
-                <RechartsTooltip content={<PieTooltip />} />
+                <RechartsTooltip content={<PieTooltip />} isAnimationActive={false} />
               </RechartsPieChart>
             </ResponsiveContainer>
           </div>
@@ -560,14 +598,16 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
           {/* Leyenda detallada con porcentajes */}
           <div className="w-full min-w-0 flex-1 space-y-1 max-h-[220px] overflow-y-auto pr-1">
             {data.map((d) => (
-              <div key={d.id} className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted/60">
-                <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: d.fill }} />
-                <span className="min-w-0 flex-1 truncate">
-                  {d.emoji && <span className="mr-1">{d.emoji}</span>}
+              <div key={d.id} className="flex items-center gap-2 rounded-md px-2 py-1 text-sm">
+                <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: d.fill }} aria-hidden />
+                <span className="min-w-0 flex-1 truncate" title={d.name}>
+                  {d.emoji && <span className="mr-1" aria-hidden>{d.emoji}</span>}
                   {d.name}
                 </span>
-                <span className="tabular-nums text-muted-foreground">{d.pct.toFixed(1)}%</span>
-                <span className="w-20 text-right font-medium tabular-nums">
+                <span className="shrink-0 tabular-nums text-muted-foreground">{d.pct.toFixed(1)}%</span>
+                {/* min-w en vez de w fijo: con w-20 un importe de siete cifras
+                    ("1.234.567,89") se salía por la derecha. */}
+                <span className="min-w-20 shrink-0 whitespace-nowrap text-right font-medium tabular-nums">
                   {formatCurrency(d.value).replace("€", "").trim()}
                 </span>
               </div>
@@ -588,68 +628,92 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
         selectedContacto={contactoId}
         onContactoChange={setContactoId}
         isPending={isPending}
-        hint="Sin filtro se analiza todo el periodo. Elige una actividad o un contacto para acotarlo."
+        hint="Sin filtro, todo el periodo. Elige actividad o contacto para acotarlo."
       />
 
-      {filteredBreakdown.length === 0 ? (
+      {error ? (
+        <ErrorMessage message={`No hemos podido cargar el análisis: ${error}`} />
+      ) : loading && filteredBreakdown.length === 0 ? (
+        // Mientras llega el desglose, su forma; antes salía "No se han
+        // encontrado movimientos" durante la carga.
+        <div className="space-y-6" aria-busy="true">
+          <span className="sr-only">Cargando el análisis…</span>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Skeleton className="h-[76px] w-full rounded-xl" aria-hidden />
+            <Skeleton className="h-[76px] w-full rounded-xl" aria-hidden />
+            <Skeleton className="h-[76px] w-full rounded-xl" aria-hidden />
+          </div>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <Skeleton className="h-[300px] w-full rounded-xl" aria-hidden />
+            <Skeleton className="h-[300px] w-full rounded-xl" aria-hidden />
+          </div>
+        </div>
+      ) : filteredBreakdown.length === 0 ? (
         <EmptyState
           title="No se han encontrado movimientos"
-          description="Prueba con otro periodo de tiempo o limpia los filtros de categorías."
+          description={
+            selectedCategories.length > 0 || contactoId
+              ? "Con estos filtros no sale nada en el periodo. Quítalos o prueba con otro periodo."
+              : "No hay movimientos en este periodo. Prueba con otro periodo arriba."
+          }
           icon={<SearchX className="h-6 w-6" />}
         >
-          <Button variant="outline" onClick={clearFilters}>
-            Limpiar filtros
-          </Button>
+          {/* "Limpiar filtros" sin filtros puestos era un botón que no hacía nada. */}
+          {(selectedCategories.length > 0 || contactoId) && (
+            <Button variant="outline" onClick={clearFilters}>
+              Limpiar filtros
+            </Button>
+          )}
         </EmptyState>
       ) : (
         <>
           {/* KPIs del periodo */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="rounded-full bg-green-100 p-2 dark:bg-green-900/40">
-                  <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Ingresos</p>
-                  <p className="whitespace-nowrap text-lg font-bold tabular-nums lg:text-xl text-green-600 dark:text-green-400">
+              <CardContent className="space-y-1 p-4">
+                {/* El icono va en la línea de la etiqueta, sin burbuja de color: la
+                    burbuja repetía el color de la cifra y le quitaba sitio. */}
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingUp className="h-4 w-4 shrink-0 text-ok" aria-hidden />
+                    Ingresos
+                  </p>
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-ok">
                     {formatCurrency(totals.income)}
                   </p>
                 </div>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="rounded-full bg-red-100 p-2 dark:bg-red-900/40">
-                  <TrendingDown className="h-5 w-5 text-red-600 dark:text-red-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Gastos</p>
-                  <p className="whitespace-nowrap text-lg font-bold tabular-nums lg:text-xl text-red-600 dark:text-red-400">
+              <CardContent className="space-y-1 p-4">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <TrendingDown className="h-4 w-4 shrink-0 text-bad" aria-hidden />
+                    Gastos
+                  </p>
+                  <p className="text-lg font-bold tabular-nums lg:text-xl text-bad">
                     {formatCurrency(totals.expense)}
                   </p>
                 </div>
               </CardContent>
             </Card>
             <Card className="border-primary/40 bg-primary/5 shadow-sm">
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="rounded-full bg-primary/15 p-2">
-                  <Scale className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Balance</p>
-                  {/* whitespace-nowrap evita el salto a dos líneas, pero un
-                      text-2xl fijo seguía desbordando la propia tarjeta en anchos
-                      intermedios (tablet / portátil pequeño, grid de 3 columnas
-                      apretado) — el texto no tiene adónde encogerse con nowrap. El
-                      tamaño grande queda reservado a partir de lg (pantallas anchas). */}
+              <CardContent className="space-y-1 p-4">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Scale className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                    Balance
+                  </p>
+                  {/* Sin whitespace-nowrap: en tres columnas apretadas un importe de
+                      siete cifras se salía de la tarjeta; así, como mucho, el "€"
+                      baja de línea. El tamaño grande, solo desde lg. */}
                   <p
                     className={cn(
-                      "whitespace-nowrap text-lg font-bold tabular-nums lg:text-2xl",
-                      totals.balance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
+                      "text-lg font-bold tabular-nums lg:text-2xl",
+                      totals.balance >= 0 ? "text-ok" : "text-bad",
                     )}
                   >
-                    {totals.balance >= 0 ? "+" : ""}
+                    {totals.balance > 0 ? "+" : ""}
                     {formatCurrency(totals.balance)}
                   </p>
                 </div>
@@ -664,14 +728,14 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                 aggregate.ingresos,
                 "Ingresos por categoría",
                 totals.income,
-                <TrendingUp className="h-4 w-4 text-green-600" />,
+                <TrendingUp className="h-4 w-4 text-ok" aria-hidden />,
               )}
             {aggregate.gastos.length > 0 &&
               renderDonut(
                 aggregate.gastos,
                 "Gastos por categoría",
                 totals.expense,
-                <TrendingDown className="h-4 w-4 text-red-600" />,
+                <TrendingDown className="h-4 w-4 text-bad" aria-hidden />,
               )}
           </div>
 
@@ -681,20 +745,21 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
               <CardHeader className="pb-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Tags className="h-4 w-4" />
+                    <Tags className="h-4 w-4" aria-hidden />
                     Detalle por categoría
-                    <span className="ml-1 text-sm font-normal text-muted-foreground">
+                    <span className="ml-1 text-sm font-normal tabular-nums text-muted-foreground">
                       ({summary.length} categoría{summary.length !== 1 ? "s" : ""})
                     </span>
                   </CardTitle>
-                  <div className="flex rounded-lg border p-0.5">
+                  <div className="flex rounded-lg border p-0.5" role="group" aria-label="Forma de la lista">
                     <Button
                       variant={grouped ? "ghost" : "secondary"}
                       size="sm"
                       className="h-7 gap-1.5 px-2.5 text-xs"
                       onClick={() => setGrouped(false)}
+                      aria-pressed={!grouped}
                     >
-                      <List className="h-3.5 w-3.5" />
+                      <List className="h-3.5 w-3.5" aria-hidden />
                       Lista
                     </Button>
                     <Button
@@ -702,8 +767,9 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                       size="sm"
                       className="h-7 gap-1.5 px-2.5 text-xs"
                       onClick={() => setGrouped(true)}
+                      aria-pressed={grouped}
                     >
-                      <Layers className="h-3.5 w-3.5" />
+                      <Layers className="h-3.5 w-3.5" aria-hidden />
                       Agrupado
                     </Button>
                   </div>
@@ -786,10 +852,10 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                           (Ingresos/Gastos/Balance no caben en 375px junto a Categoría) y
                           se desplaza en horizontal. Sin fijar esta columna, al desplazar
                           para ver Gastos se pierde de vista a qué categoría corresponde. */}
-                      <TableHead className="sticky left-0 z-10 bg-card">
+                      <TableHead className="sticky left-0 z-10 bg-card" aria-sort={ariaSort("category")}>
                         <SortButton field="category">Categoría</SortButton>
                       </TableHead>
-                      <TableHead className="text-right">
+                      <TableHead className="text-right" aria-sort={ariaSort("income")}>
                         <SortButton field="income">Ingresos</SortButton>
                       </TableHead>
                       {/* lg (no md): a partir de 768px seguía sin caber "Balance" sin
@@ -798,13 +864,13 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                       <TableHead className="hidden w-[110px] lg:table-cell">
                         <span className="text-xs text-muted-foreground">% ingresos</span>
                       </TableHead>
-                      <TableHead className="text-right">
+                      <TableHead className="text-right" aria-sort={ariaSort("expense")}>
                         <SortButton field="expense">Gastos</SortButton>
                       </TableHead>
                       <TableHead className="hidden w-[110px] lg:table-cell">
                         <span className="text-xs text-muted-foreground">% gastos</span>
                       </TableHead>
-                      <TableHead className="text-right">
+                      <TableHead className="text-right" aria-sort={ariaSort("balance")}>
                         <SortButton field="balance">Balance</SortButton>
                       </TableHead>
                     </TableRow>
@@ -837,17 +903,30 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                               >
                                 <TableCell className="sticky left-0 z-10 bg-muted">
                                   <div className="flex items-center gap-2">
-                                    {g.emoji && <span className="text-lg">{g.emoji}</span>}
-                                    <span className="font-semibold">{g.name}</span>
-                                    <span className="text-xs text-muted-foreground">
+                                    {g.emoji && <span className="text-lg" aria-hidden>{g.emoji}</span>}
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        openGroup(g)
+                                      }}
+                                      className="rounded-sm text-left font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                      aria-label={`Ver movimientos de ${g.name} y sus subcategorías`}
+                                    >
+                                      {g.name}
+                                    </button>
+                                    <span className="whitespace-nowrap text-xs text-muted-foreground">
                                       {g.children.length} subcategoría{g.children.length !== 1 ? "s" : ""}
                                     </span>
-                                    <ChevronRight className="h-4 w-4 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground" />
+                                    <ChevronRight
+                                      className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-colors duration-150 group-hover:text-muted-foreground"
+                                      aria-hidden
+                                    />
                                   </div>
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap text-right tabular-nums">
                                   {g.income ? (
-                                    <span className="font-semibold text-green-600 dark:text-green-400">
+                                    <span className="font-semibold text-ok">
                                       {formatCurrency(g.income)}
                                     </span>
                                   ) : (
@@ -859,7 +938,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap text-right tabular-nums">
                                   {g.expense ? (
-                                    <span className="font-semibold text-red-600 dark:text-red-400">
+                                    <span className="font-semibold text-bad">
                                       {formatCurrency(g.expense)}
                                     </span>
                                   ) : (
@@ -873,11 +952,11 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                                   className={cn(
                                     "whitespace-nowrap text-right font-bold tabular-nums",
                                     groupBalance >= 0
-                                      ? "text-green-600 dark:text-green-400"
-                                      : "text-red-600 dark:text-red-400",
+                                      ? "text-ok"
+                                      : "text-bad",
                                   )}
                                 >
-                                  {groupBalance >= 0 ? "+" : ""}
+                                  {groupBalance > 0 ? "+" : ""}
                                   {formatCurrency(groupBalance)}
                                 </TableCell>
                               </TableRow>
@@ -904,11 +983,11 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                   <TableFooter>
                     <TableRow>
                       <TableCell className="sticky left-0 z-10 bg-muted font-semibold">Total</TableCell>
-                      <TableCell className="text-right font-semibold tabular-nums text-green-600 dark:text-green-400">
+                      <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums text-ok">
                         {formatCurrency(totals.income)}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell" />
-                      <TableCell className="text-right font-semibold tabular-nums text-red-600 dark:text-red-400">
+                      <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums text-bad">
                         {formatCurrency(totals.expense)}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell" />
@@ -916,11 +995,11 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                         className={cn(
                           "whitespace-nowrap text-right font-bold tabular-nums",
                           totals.balance >= 0
-                            ? "text-green-600 dark:text-green-400"
-                            : "text-red-600 dark:text-red-400",
+                            ? "text-ok"
+                            : "text-bad",
                         )}
                       >
-                        {totals.balance >= 0 ? "+" : ""}
+                        {totals.balance > 0 ? "+" : ""}
                         {formatCurrency(totals.balance)}
                       </TableCell>
                     </TableRow>

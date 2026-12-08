@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
-import { Archive, ArrowUpRight, Loader2, Link2Off, ShieldAlert, TriangleAlert } from "lucide-react"
+import { Archive, ArrowUpRight, Lightbulb, Loader2, Link2Off, ShieldAlert, TriangleAlert } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -17,12 +17,13 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 import { DatabaseService } from "@/lib/services/database"
 import { formatCurrency, formatDate } from "@/lib/utils/format"
-import type { Contacto } from "@/lib/types/database"
+import type { ContactoConCategoriaPredeterminada } from "@/lib/types/database"
+import { archivadoEfectivoContacto, nombreEfectivoContacto } from "@/lib/types/database"
 
 type Usos = Awaited<ReturnType<typeof DatabaseService.getUsosContacto>>
 
 interface DeleteContactoDialogProps {
-  contacto: Contacto | null
+  contacto: ContactoConCategoriaPredeterminada | null
   delegacionId?: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -140,9 +141,12 @@ export function DeleteContactoDialog({
     <Dialog open={open} onOpenChange={(v) => !busy && onOpenChange(v)}>
       <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <TriangleAlert className="h-5 w-5 text-red-600" />
-            Eliminar <span className="truncate">{contacto.nombre}</span>
+          <DialogTitle className="flex items-center gap-2 text-destructive">
+            <TriangleAlert className="h-5 w-5 shrink-0" aria-hidden />
+            Eliminar{" "}
+            <span className="min-w-0 truncate" title={nombreEfectivoContacto(contacto)}>
+              {nombreEfectivoContacto(contacto)}
+            </span>
           </DialogTitle>
           <DialogDescription>
             {cargando
@@ -164,7 +168,7 @@ export function DeleteContactoDialog({
             {bloqueadoPorPagos && (
               <Alert className="border-red-300/60 bg-red-50/70 dark:border-red-900/60 dark:bg-red-950/30">
                 <AlertDescription className="flex gap-2 text-xs">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
                   <span>
                     <strong>No se puede borrar.</strong> Tiene {usos.pagosMcm}{" "}
                     {usos.pagosMcm === 1 ? "pago MCM asociado" : "pagos MCM asociados"}, y un pago no puede quedarse sin
@@ -215,8 +219,8 @@ export function DeleteContactoDialog({
                           className={cn(
                             "shrink-0 text-xs font-semibold tabular-nums",
                             movimiento.importe < 0
-                              ? "text-red-600 dark:text-red-400"
-                              : "text-emerald-600 dark:text-emerald-400",
+                              ? "text-bad"
+                              : "text-ok",
                           )}
                         >
                           {formatCurrency(movimiento.importe)}
@@ -226,9 +230,10 @@ export function DeleteContactoDialog({
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Abrir en una ventana nueva"
-                          className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                          aria-label={`Abrir el movimiento «${movimiento.concepto}» en una ventana nueva`}
+                          className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                         </a>
                       </div>
                     ))}
@@ -257,11 +262,14 @@ export function DeleteContactoDialog({
               </div>
             )}
 
-            {onArchive && !contacto.archivado && (
-              <Alert className="border-amber-300/50 bg-amber-50/60 dark:bg-amber-950/30">
-                <AlertDescription className="text-xs">
-                  💡 Si solo quieres dejar de verlo, <strong>archívalo</strong>. Desaparece de las listas y el histórico
-                  se queda intacto.
+            {onArchive && !archivadoEfectivoContacto(contacto) && (
+              <Alert className="border-amber-300/50 bg-amber-50/60 dark:border-amber-900/60 dark:bg-amber-950/30">
+                <AlertDescription className="flex gap-2 text-xs">
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
+                  <span>
+                    Si solo quieres dejar de verlo, <strong>archívalo</strong>. Desaparece de las listas y el histórico
+                    se queda intacto.
+                  </span>
                 </AlertDescription>
               </Alert>
             )}
@@ -280,7 +288,7 @@ export function DeleteContactoDialog({
             </Button>
           )}
 
-          {onArchive && !contacto.archivado && (
+          {onArchive && !archivadoEfectivoContacto(contacto) && (
             <Button variant="outline" onClick={handleArchive} disabled={busy}>
               <Archive className="mr-2 h-4 w-4" /> Archivar
             </Button>
@@ -292,7 +300,8 @@ export function DeleteContactoDialog({
             disabled={busy || cargando || bloqueadoPorPagos}
             title={bloqueadoPorPagos ? "Tiene pagos MCM asociados" : undefined}
           >
-            {busy ? "Procesando…" : "Eliminar"}
+            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {busy ? "Procesando…" : "Eliminar contacto"}
           </Button>
         </DialogFooter>
       </DialogContent>

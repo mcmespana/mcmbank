@@ -209,7 +209,7 @@ export function AsignarSubvencionDialog({ open, onOpenChange, movimientos, onDon
                 className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100"
                 role="status"
               >
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-ok" />
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">
                     {hecho.items.length} {hecho.items.length === 1 ? "imputado" : "imputados"} a{" "}
@@ -360,7 +360,7 @@ export function AsignarSubvencionDialog({ open, onOpenChange, movimientos, onDon
                       </p>
                     )}
                     {[...reparto.sinHueco.entries()].map(([otraId, lista]) => (
-                      <p key={otraId} className="text-amber-700 dark:text-amber-300">
+                      <p key={otraId} className="text-warn">
                         {lista.length} {lista.length === 1 ? "está entero" : "están enteros"} en{" "}
                         <Link href={`/subvenciones/${otraId}`} className="font-medium underline underline-offset-2">
                           {nombrePorId.get(otraId) ?? "otra subvención"}
@@ -369,7 +369,7 @@ export function AsignarSubvencionDialog({ open, onOpenChange, movimientos, onDon
                       </p>
                     ))}
                     {fuera > 0 && (
-                      <p className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
+                      <p className="flex items-center gap-1.5 text-warn">
                         <CalendarRange className="h-3.5 w-3.5 shrink-0" />
                         {fuera} {fuera === 1 ? "cae" : "caen"} fuera del periodo de gastos de la subvención.
                       </p>
@@ -472,7 +472,9 @@ function TablaMovimientos({
           variant="outline"
           size="sm"
           className="h-8"
-          onClick={() => copiar(ids, `${movimientos.length} ids copiados, uno por línea`)}
+          onClick={() =>
+            copiar(ids, movimientos.length === 1 ? "Id copiado" : `${movimientos.length} ids copiados, uno por línea`)
+          }
         >
           {isCopied(ids) ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           Copiar ids
@@ -526,7 +528,7 @@ function TablaMovimientos({
                     >
                       <span className="truncate">{m.id}</span>
                       {isCopied(m.id) ? (
-                        <Check className="h-3 w-3 shrink-0 text-emerald-600" />
+                        <Check className="h-3 w-3 shrink-0 text-ok" />
                       ) : (
                         <Copy className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />
                       )}

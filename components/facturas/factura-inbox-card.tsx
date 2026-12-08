@@ -57,7 +57,7 @@ export function FacturaInboxCard({ factura, canEdit, onOpenDetail, onDelete }: F
           onOpenDetail()
         }
       }}
-      className="group relative flex cursor-pointer flex-col gap-2 rounded-lg border border-border/50 bg-card p-2 shadow-sm transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-muted/50 hover:shadow-md"
+      className="group relative flex cursor-pointer flex-col gap-2 rounded-lg border border-border/50 bg-card p-2 shadow-sm transition-[background-color,border-color] duration-150 hover:border-border hover:bg-muted/50"
     >
       {canEdit && (
         <Button
@@ -69,7 +69,7 @@ export function FacturaInboxCard({ factura, canEdit, onOpenDetail, onDelete }: F
             e.stopPropagation()
             onDelete()
           }}
-          className="absolute right-1.5 top-1.5 z-10 h-8 w-8 rounded-full bg-background/90 text-muted-foreground opacity-0 shadow-sm transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+          className="absolute right-1.5 top-1.5 z-10 h-8 w-8 rounded-full bg-background/90 text-muted-foreground shadow-sm transition-opacity hover:bg-destructive/10 hover:text-destructive [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
@@ -129,7 +129,7 @@ export function FacturaInboxCard({ factura, canEdit, onOpenDetail, onDelete }: F
                 className="h-4 w-4 rounded-md text-[7px]"
               />
             )}
-            <span className="truncate">
+            <span className="truncate tabular-nums">
               {[proveedor, factura.importe != null ? formatCurrency(Math.abs(Number(factura.importe))) : null]
                 .filter(Boolean)
                 .join(" · ")}
@@ -201,9 +201,9 @@ function Insignia({
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium shadow-sm ring-1",
         tono === "ok"
-          ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-900"
+          ? "bg-emerald-50 text-ok ring-emerald-200/70 dark:bg-emerald-950/70 dark:ring-emerald-900"
           : tono === "aviso"
-            ? "bg-amber-50 text-amber-700 ring-amber-200/70 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-900"
+            ? "bg-amber-50 text-warn ring-amber-200/70 dark:bg-amber-950/70 dark:ring-amber-900"
             : "bg-background/90 text-muted-foreground ring-border/60",
       )}
     >

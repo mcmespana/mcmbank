@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Badge } from "@/components/ui/badge"
+import { StatusPill } from "@/components/ui/status-pill"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
@@ -52,34 +52,29 @@ export function ProposalCard({
 
   const voteTitle = isIdea
     ? proposal.userHasVoted
-      ? "Apoyada — click para retirar tu apoyo"
+      ? "La apoyas. Pulsa para retirar tu apoyo"
       : "Apoyar idea"
     : proposal.userHasVoted
-      ? "Confirmado — click para retirar"
+      ? "Te pasa también. Pulsa para retirarlo"
       : "También me pasa"
+  const votos = proposal.votesCount
+  const comentarios = proposal.commentsCount
 
   return (
-    <div className="rounded-xl border border-border/60 bg-card/80 px-4 py-3 shadow-sm transition-colors hover:border-border">
+    <div className="rounded-lg border bg-card px-4 py-3">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold leading-tight text-foreground">{proposal.titulo}</h3>
+            <h3 className="min-w-0 break-words text-sm font-semibold leading-tight text-foreground">{proposal.titulo}</h3>
             {!hideStatusBadge && (
-              <Badge
-                className={cn(
-                  "border px-2 py-0 text-[10px] font-semibold uppercase tracking-wide",
-                  statusConfig.badgeClassName,
-                )}
-              >
-                {statusConfig.label}
-              </Badge>
+              <StatusPill label={statusConfig.label} icon={statusConfig.icon} className={statusConfig.badgeClassName} />
             )}
           </div>
 
           {proposal.descripcion && (
             <p
               className={cn(
-                "whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground",
+                "whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground",
                 !expanded && isLongText && "line-clamp-2",
               )}
             >
@@ -90,7 +85,8 @@ export function ProposalCard({
             <button
               type="button"
               onClick={() => setExpanded(!expanded)}
-              className="text-xs font-medium text-primary hover:text-primary/80"
+              aria-expanded={expanded}
+              className="rounded-sm text-xs font-medium text-primary hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {expanded ? "Ver menos" : "Ver más"}
             </button>
@@ -110,28 +106,25 @@ export function ProposalCard({
               size="sm"
               disabled={disabled || voting || !onToggleVote}
               onClick={() => void onToggleVote?.(proposal.id)}
+              aria-pressed={proposal.userHasVoted}
+              aria-label={`${voteTitle}: ${proposal.titulo} (${votos} ${votos === 1 ? "apoyo" : "apoyos"})`}
               title={voteTitle}
-              className={cn(
-                "h-7 gap-1 rounded-full px-2.5 text-xs",
-                proposal.userHasVoted &&
-                  (isIdea
-                    ? "bg-indigo-600 text-white hover:bg-indigo-500"
-                    : "bg-rose-600 text-white hover:bg-rose-500"),
-              )}
+              className="gap-1 tabular-nums"
             >
-              <ThumbsUp className="h-3.5 w-3.5" />
-              {proposal.votesCount}
+              <ThumbsUp className="h-3.5 w-3.5" aria-hidden />
+              {votos}
             </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => setCommentsOpen(true)}
+              aria-label={`Comentarios de ${proposal.titulo} (${comentarios})`}
               title="Comentarios"
-              className="h-7 gap-1 rounded-full px-2.5 text-xs text-muted-foreground"
+              className="gap-1 tabular-nums text-muted-foreground"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
-              {proposal.commentsCount}
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+              {comentarios}
             </Button>
           </div>
 
@@ -141,7 +134,7 @@ export function ProposalCard({
               onValueChange={(value) => onStatusChange(value as ImprovementProposalStatus)}
               disabled={disabled}
             >
-              <SelectTrigger className="h-7 w-[150px] rounded-lg border-border/60 bg-background/80 text-xs">
+              <SelectTrigger className="h-8 w-[150px] text-xs md:h-7" aria-label={`Estado de ${proposal.titulo}`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

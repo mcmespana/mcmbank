@@ -49,7 +49,8 @@ export function SelectionSummary({ movements, className }: SelectionSummaryProps
       <button
         type="button"
         onClick={handleCopy}
-        title="Click para copiar el total"
+        title="Copiar el total"
+        aria-label={`Copiar el total: ${formatCurrency(neto)}`}
         className={cn(
           "group -ml-1 flex w-fit items-baseline gap-2 rounded-md px-1 py-0.5 text-left",
           "transition-colors duration-150 hover:bg-primary/10",
@@ -62,29 +63,31 @@ export function SelectionSummary({ movements, className }: SelectionSummaryProps
             neto === 0
               ? "text-muted-foreground"
               : neto > 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-red-600 dark:text-red-400",
+                ? "text-ok"
+                : "text-bad",
           )}
         >
           {formatCurrency(neto)}
         </span>
-        <span className="whitespace-nowrap text-xs text-muted-foreground">
+        <span className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
           en {movements.length} {movements.length === 1 ? "movimiento" : "movimientos"}
         </span>
         {copiado ? (
-          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <Check className="h-3.5 w-3.5 shrink-0 text-ok" />
         ) : (
-          <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+          // En táctil no hay hover: por debajo de `sm` el icono se ve siempre,
+          // si no nadie sabría que el total se puede copiar (design.md §3.7).
+          <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100" />
         )}
       </button>
 
       {mezclaSignos && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/70 bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/70 bg-emerald-50 px-1.5 py-0.5 text-xs font-medium tabular-nums text-ok dark:border-emerald-900/60 dark:bg-emerald-950/30">
             <ArrowUpRight className="h-3 w-3" aria-hidden />
             {formatCurrency(ingresos)}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-red-200/70 bg-red-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-red-200/70 bg-red-50 px-1.5 py-0.5 text-xs font-medium tabular-nums text-bad dark:border-red-900/60 dark:bg-red-950/30">
             <ArrowDownRight className="h-3 w-3" aria-hidden />
             {formatCurrency(Math.abs(gastos))}
           </span>

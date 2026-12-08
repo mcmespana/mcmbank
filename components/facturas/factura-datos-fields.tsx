@@ -101,8 +101,8 @@ export function FacturaDatosFields({
             <span className="min-w-0">
               Por esas fechas casi todo va a{" "}
               <span className="font-medium text-primary">{sugerenciaCategoria.categoria.nombre}</span> (
-              {sugerenciaCategoria.movimientos} de {sugerenciaCategoria.total} movimientos). Toca aquí
-              para ponerla.
+              {sugerenciaCategoria.movimientos} de {sugerenciaCategoria.total} movimientos). Toca para
+              ponerla.
             </span>
           </button>
         )}

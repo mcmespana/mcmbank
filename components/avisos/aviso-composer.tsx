@@ -24,6 +24,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch"
 import type { AvisoAsignable, AvisoDestinatario, AvisoTipo } from "@/lib/types/avisos"
 import { AVISO_MAX_CONTENIDO, AVISO_MAX_REFERENCIA } from "@/lib/types/avisos"
+import { describirError } from "@/lib/utils/describir-error"
 import { formatFechaLimiteCorta } from "./utils"
 
 export interface AvisoDraft {
@@ -101,7 +102,7 @@ const Chip = forwardRef<
     type="button"
     {...props}
     className={cn(
-      "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[12px] transition-colors duration-150",
+      "inline-flex h-7 max-w-full items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[12px] transition-colors duration-150",
       relleno
         ? "bg-secondary text-muted-foreground hover:bg-secondary/80"
         : "border border-dashed border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -136,6 +137,7 @@ export function AvisoComposer({
   const [fechaAbierta, setFechaAbierta] = useState(false)
   const [asignables, setAsignables] = useState<AvisoAsignable[]>([])
   const [cargandoAsignables, setCargandoAsignables] = useState(false)
+  const [errorAsignables, setErrorAsignables] = useState<string | null>(null)
 
   const esTarea = draft.tipo === "tarea"
   const puedeEnviar = draft.contenido.trim().length > 0 && !enviando
@@ -162,8 +164,10 @@ export function AvisoComposer({
     setResponsableAbierto(siguiente)
     if (!siguiente) return
     setCargandoAsignables(true)
+    setErrorAsignables(null)
     onCargarAsignables(draft.destinatario)
       .then(setAsignables)
+      .catch((err) => setErrorAsignables(describirError(err, "No se pudo cargar la lista")))
       .finally(() => setCargandoAsignables(false))
   }
 
@@ -237,12 +241,12 @@ export function AvisoComposer({
                 onClick={() => onDraftChange({ tipo })}
                 aria-pressed={activo}
                 className={cn(
-                  "inline-flex h-7 items-center gap-1.5 rounded-lg px-[11px] text-[12px]",
+                  "inline-flex h-7 items-center gap-1.5 rounded-md px-[11px] text-[12px]",
                   "transition-colors duration-150",
                   activo
                     ? tipo === "tarea"
-                      ? "bg-amber-500/[0.14] font-semibold text-amber-800 dark:text-amber-300"
-                      : "bg-primary/[0.14] font-semibold text-blue-700 dark:text-blue-300"
+                      ? "bg-warn-fill/[0.14] font-semibold text-warn"
+                      : "bg-primary/[0.14] font-semibold text-accent-foreground"
                     : "font-medium text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -259,7 +263,7 @@ export function AvisoComposer({
               <button
                 type="button"
                 className={cn(
-                  "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2.5",
+                  "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-2.5",
                   "text-[11.5px] font-medium text-foreground transition-colors duration-150 hover:bg-muted",
                 )}
               >
@@ -312,7 +316,8 @@ export function AvisoComposer({
           aria-label={esTarea ? "Nueva tarea" : "Nueva nota"}
           className={cn(
             "scrollbar-thin block w-full resize-none bg-transparent px-3.5 pb-0.5 pt-2",
-            "text-[13.5px] leading-[1.55] outline-none placeholder:text-muted-foreground/60",
+            // 16 px en móvil: por debajo, iOS hace zoom al enfocar (design.md §3.2).
+            "text-base leading-[1.55] outline-none placeholder:text-muted-foreground/60 sm:text-[13.5px]",
           )}
         />
 
@@ -337,7 +342,7 @@ export function AvisoComposer({
               }}
               placeholder="Hablar con David, con Lucía…"
               aria-label="Referencia"
-              className="min-w-0 flex-1 bg-transparent text-[12px] leading-none outline-none placeholder:text-muted-foreground/50"
+              className="min-w-0 flex-1 bg-transparent text-base leading-none outline-none placeholder:text-muted-foreground/50 sm:text-[12px]"
             />
             <button
               type="button"
@@ -363,7 +368,10 @@ export function AvisoComposer({
                   <User className="h-[13px] w-[13px]" aria-hidden />
                   Responsable
                   {draft.responsable_id && (
-                    <span className="font-semibold text-foreground">
+                    <span
+                      className="max-w-[10rem] truncate font-semibold text-foreground"
+                      title={draft.responsable_nombre ?? undefined}
+                    >
                       {draft.responsable_nombre ?? "Asignado"}
                     </span>
                   )}
@@ -375,6 +383,10 @@ export function AvisoComposer({
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
                     Cargando…
                   </div>
+                ) : errorAsignables ? (
+                  <p role="alert" className="select-text px-2 py-3 text-[12px] leading-snug text-destructive">
+                    {errorAsignables}
+                  </p>
                 ) : asignables.length === 0 ? (
                   <p className="px-2 py-3 text-[12px] leading-snug text-muted-foreground">
                     No hay nadie a quien asignar en ese lado todavía.
@@ -398,7 +410,7 @@ export function AvisoComposer({
                           draft.responsable_id === persona.id && "font-medium",
                         )}
                       >
-                        <span className="flex-1 truncate">{persona.nombre}</span>
+                        <span className="flex-1 truncate" title={persona.nombre}>{persona.nombre}</span>
                         {draft.responsable_id === persona.id && (
                           <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
                         )}
@@ -482,7 +494,7 @@ export function AvisoComposer({
               aria-pressed={draft.urgente}
               className={
                 draft.urgente
-                  ? "bg-destructive/[0.12] font-semibold text-red-700 hover:bg-destructive/[0.18] dark:text-red-400"
+                  ? "bg-destructive/[0.12] font-semibold text-destructive hover:bg-destructive/[0.18]"
                   : undefined
               }
             >
@@ -502,7 +514,7 @@ export function AvisoComposer({
         {/* Pie: a qué buzón va y enviar */}
         <div
           className={cn(
-            "mt-3 flex items-center gap-2.5 rounded-b-[15px] border-t border-border bg-primary/[0.04] px-3 py-2.5",
+            "mt-3 flex items-center gap-2.5 rounded-b-[calc(var(--radius)-1px)] border-t border-border bg-primary/[0.04] px-3 py-2.5",
           )}
         >
           <Switch
@@ -520,26 +532,26 @@ export function AvisoComposer({
             type="button"
             onClick={onSubmit}
             disabled={!puedeEnviar}
+            aria-busy={enviando}
             title="Enviar (Intro)"
             className={cn(
-              "inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-semibold",
-              "bg-primary text-primary-foreground transition-colors duration-150 hover:bg-primary/90",
-              "disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground/60",
+              "relative inline-flex h-[34px] shrink-0 items-center justify-center rounded-md px-3.5 text-[13px] font-semibold",
+              "bg-primary text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]",
+              "disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground",
             )}
           >
-            {enviando ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-            ) : (
-              <>
-                Enviar
-                <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
-              </>
-            )}
+            {/* El texto se queda (invisible) mientras envía: así el botón no
+                encoge al cambiar a spinner ni pierde su nombre accesible. */}
+            <span className={cn("inline-flex items-center gap-1.5", enviando && "invisible")}>
+              Enviar
+              <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
+            </span>
+            {enviando && <Loader2 className="absolute h-3.5 w-3.5 animate-spin" aria-hidden />}
           </button>
         </div>
       </div>
 
-      <p className="mt-1.5 px-1.5 text-[10.5px] leading-none text-muted-foreground/70">
+      <p className="mt-1.5 px-1.5 text-xs leading-none text-muted-foreground">
         Intro para enviar · Mayús+Intro para otra línea
       </p>
     </div>

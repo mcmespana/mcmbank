@@ -18,6 +18,7 @@ import { supabase } from "@/lib/supabase/client"
 import type { ImprovementProposalWithAuthor, ImprovementProposalComment } from "@/lib/types/improvement-proposals"
 import { formatRelativeDate, getInitials } from "./utils"
 import { toast } from "sonner"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface ProposalCommentsDialogProps {
   open: boolean
@@ -40,15 +41,11 @@ export function ProposalCommentsDialog({
   const hasComments = comments.length > 0
   const isIdea = proposal.tipo === "idea"
   const dialogDescription = isIdea
-    ? "Comparte qué te inspira o cómo mejorarías esta idea."
-    : "Añade pistas que nos ayuden a reproducir y arreglar este error."
+    ? "Qué te parece y cómo la mejorarías."
+    : "Si te pasa también, cuándo y cómo."
   const commentPlaceholder = isIdea
-    ? "¿Qué te parece esta propuesta?"
+    ? "¿Qué te parece esta idea?"
     : "Explica si te ocurre lo mismo o aporta más detalles."
-  const loadingLabel = isIdea ? "Leyendo ideas..." : "Leyendo reportes..."
-  const helperLabel = isIdea
-    ? "Las aportaciones ayudan a priorizar mejoras."
-    : "Cuantos más detalles compartamos, antes lo arreglaremos."
 
   const loadComments = useCallback(async () => {
     if (!open) return
@@ -62,7 +59,7 @@ export function ProposalCommentsDialog({
 
     if (error) {
       console.error("Error fetching proposal comments", error)
-      toast.error("No pudimos cargar los comentarios ahora mismo")
+      toast.error(describirError(error, "No se han podido cargar los comentarios"))
     } else if (data) {
       setComments(data)
     }
@@ -129,14 +126,10 @@ export function ProposalCommentsDialog({
       setComments((prev) => (data ? [data, ...prev] : prev))
       setCommentDraft("")
       onCommentAdded?.()
-      toast.success("¡Gracias por sumarte a la conversación!")
+      toast.success("Comentario publicado")
     } catch (err) {
       console.error("Error creando comentario", err)
-      const message =
-        err instanceof Error
-          ? err.message
-          : "No pudimos guardar tu comentario. Inténtalo otra vez."
-      toast.error(message)
+      toast.error(describirError(err, "No se ha podido guardar el comentario"))
     } finally {
       setSubmitting(false)
     }
@@ -145,60 +138,60 @@ export function ProposalCommentsDialog({
   const disableButton = submitting || commentDraft.trim().length === 0
 
   const commentCountLabel = useMemo(() => {
-    if (loading) return loadingLabel
-    if (!hasComments) return "Todavía no hay comentarios"
+    if (loading || !hasComments) return null
     return `${comments.length} comentario${comments.length === 1 ? "" : "s"}`
-  }, [comments.length, hasComments, loading, loadingLabel])
+  }, [comments.length, hasComments, loading])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl gap-6">
         <DialogHeader className="space-y-2">
-          <DialogTitle className="text-lg font-semibold">Conversación sobre “{proposal.titulo}”</DialogTitle>
+          <DialogTitle className="break-words text-lg font-semibold">Comentarios sobre «{proposal.titulo}»</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
             {dialogDescription}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg border border-dashed border-border/60 bg-muted/20 p-4 text-sm text-muted-foreground">
-          {commentCountLabel}
-        </div>
-
-        <div className="space-y-3">
-          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Añadir comentario
+        <div className="space-y-2">
+          <label htmlFor={`comentario-${proposal.id}`} className="text-sm font-medium text-foreground">
+            Tu comentario
           </label>
-          <p className="text-xs text-muted-foreground">{helperLabel}</p>
           <Textarea
+            id={`comentario-${proposal.id}`}
             rows={4}
             value={commentDraft}
             onChange={(event) => setCommentDraft(event.target.value)}
             placeholder={commentPlaceholder}
-            className="min-h-[120px] resize-none rounded-xl border-border/60 bg-background/80"
+            className="min-h-[120px]"
           />
           <div className="flex justify-end">
             <Button
               type="button"
               disabled={disableButton}
+              aria-busy={submitting}
               onClick={() => void handleSubmit()}
             >
-              {submitting ? <LoadingSpinner className="mr-2 h-4 w-4" /> : null}
-              Comentar
+              {submitting && <LoadingSpinner size="sm" />}
+              {submitting ? "Publicando…" : "Publicar comentario"}
             </Button>
           </div>
         </div>
 
-        <Separator className="border-dashed" />
+        <Separator />
+
+        {commentCountLabel && (
+          <p className="text-sm font-medium tabular-nums text-foreground">{commentCountLabel}</p>
+        )}
 
         <ScrollArea className="max-h-[320px] pr-2">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-              <LoadingSpinner className="h-4 w-4" /> Cargando comentarios...
+              <LoadingSpinner size="sm" /> Cargando comentarios…
             </div>
           ) : hasComments ? (
             <div className="space-y-4">
               {comments.map((comment) => {
-                const timestamp = formatRelativeDate(comment.creado_en) ?? "Hace un ratito"
+                const timestamp = formatRelativeDate(comment.creado_en) ?? "Hace un rato"
                 const displayName =
                   comment.creado_por_nombre?.trim() ||
                   comment.creado_por_email?.split("@")[0]?.replace(/\./g, " ") ||
@@ -207,21 +200,19 @@ export function ProposalCommentsDialog({
                 return (
                   <div
                     key={comment.id}
-                    className="flex gap-3 rounded-lg border border-border/60 bg-card/70 p-4 text-sm shadow-sm"
+                    className="flex gap-3 rounded-lg border bg-card p-4 text-sm"
                   >
-                    <Avatar className="mt-0.5 h-9 w-9">
+                    <Avatar className="mt-0.5 h-9 w-9 shrink-0">
                       <AvatarFallback className="bg-muted text-[11px] font-semibold uppercase">
                         {getInitials(displayName, comment.creado_por_email)}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-sm font-semibold text-foreground">{displayName}</span>
-                        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                          {timestamp}
-                        </span>
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-sm font-semibold text-foreground [overflow-wrap:anywhere]">{displayName}</span>
+                        <span className="text-xs text-muted-foreground">{timestamp}</span>
                       </div>
-                      <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                      <p className="whitespace-pre-line text-sm [overflow-wrap:anywhere] leading-relaxed text-muted-foreground">
                         {comment.contenido}
                       </p>
                     </div>
@@ -230,9 +221,7 @@ export function ProposalCommentsDialog({
               })}
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-border/60 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
-              Sé la primera persona en dejar un comentario.
-            </div>
+            <p className="py-6 text-center text-sm text-muted-foreground">Todavía no hay comentarios.</p>
           )}
         </ScrollArea>
       </DialogContent>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { Badge } from "@/components/ui/badge"
+import { StatusPill } from "@/components/ui/status-pill"
 import { ProposalCard } from "./proposal-card"
 import {
   IMPROVEMENT_PROPOSAL_STATUS_CONFIG,
@@ -92,30 +92,22 @@ export function ProposalsBoard({
     )
   }
 
+  // Al refrescar, la lista se queda y se atenúa (design.md §3.5): una línea
+  // de "Sincronizando…" insertada encima empujaba todo hacia abajo.
   return (
-    <div className="space-y-5">
-      {refreshing && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoadingSpinner className="h-3.5 w-3.5" size="sm" /> {copy.refreshing}
-        </div>
-      )}
+    <div
+      className={cn("space-y-5 transition-opacity duration-150", refreshing && "opacity-60")}
+      aria-busy={refreshing}
+    >
 
       {grouped.map(({ status, proposals: groupProposals }) => {
         const config = IMPROVEMENT_PROPOSAL_STATUS_CONFIG[status]
         return (
           <div key={status} className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                className={cn(
-                  "border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                  config.badgeClassName,
-                )}
-              >
-                {config.label}
-              </Badge>
-              <span className="text-xs text-muted-foreground">
-                {config.description} · {groupProposals.length}
-              </span>
+              <StatusPill label={config.label} icon={config.icon} size="md" className={config.badgeClassName} />
+              <span className="text-xs tabular-nums text-muted-foreground">{groupProposals.length}</span>
+              <span className="text-xs text-muted-foreground">{config.description}</span>
             </div>
             <div className="space-y-2">
               {groupProposals.map((proposal) => (
@@ -148,10 +140,10 @@ export function ProposalsBoard({
       })}
 
       {hiddenCompleted > 0 && (
-        <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/80 px-4 py-2.5 text-sm text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-100">
-          Hay {hiddenCompleted} propuesta{hiddenCompleted === 1 ? "" : "s"} en Hechísimo. Usa el botón
-          &quot;Mostrar hechísimos&quot; para verlas.
-        </div>
+        <p className="text-sm text-muted-foreground">
+          {hiddenCompleted === 1 ? "Hay 1 idea hechísima" : `Hay ${hiddenCompleted} ideas hechísimas`} sin mostrar: «Ver
+          hechísimos», arriba.
+        </p>
       )}
     </div>
   )

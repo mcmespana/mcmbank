@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { describirError } from "@/lib/utils/describir-error"
-import { AlertTriangle } from "lucide-react"
+import { AlertTriangle, Loader2 } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -44,14 +44,14 @@ export function DeletePagoMcmDialog({ pago, open, onOpenChange, onDelete }: Dele
     <Dialog open={open} onOpenChange={(v) => !busy && onOpenChange(v)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
+          <DialogTitle className="flex items-center gap-2 text-destructive">
+            <AlertTriangle className="h-5 w-5" aria-hidden />
             Eliminar pago MCM
           </DialogTitle>
           <DialogDescription>
             El pago se eliminará. Tendrás unos segundos para deshacerlo desde el aviso.
             {pago.movimiento && (
-              <span className="mt-2 block text-amber-700 dark:text-amber-300">
+              <span className="mt-2 block text-warn">
                 Este pago está vinculado a un movimiento bancario. El movimiento NO se eliminará, solo perderá el
                 vínculo (que se recupera si deshaces).
               </span>
@@ -62,8 +62,8 @@ export function DeletePagoMcmDialog({ pago, open, onOpenChange, onDelete }: Dele
         <Alert>
           <AlertDescription>
             <div className="space-y-1">
-              <div className="font-semibold">{pago.concepto}</div>
-              <div className="text-sm text-muted-foreground">
+              <div className="font-semibold [overflow-wrap:anywhere]">{pago.concepto}</div>
+              <div className="text-sm tabular-nums text-muted-foreground">
                 {pago.contacto?.nombre ?? "Sin contacto"} · {formatCurrency(Number(pago.importe))}
               </div>
             </div>
@@ -75,7 +75,13 @@ export function DeletePagoMcmDialog({ pago, open, onOpenChange, onDelete }: Dele
             Cancelar
           </Button>
           <Button variant="destructive" disabled={busy} onClick={handleDelete}>
-            {busy ? "Eliminando…" : "Eliminar"}
+            {busy ? (
+              <>
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> Eliminando…
+              </>
+            ) : (
+              "Eliminar pago"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

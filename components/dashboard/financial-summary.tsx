@@ -1,11 +1,13 @@
 "use client"
 
-import { memo } from "react"
+import { memo, useState, type ReactNode } from "react"
+import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorMessage } from "@/components/ui/error-message"
 import { TrendingUp, TrendingDown, Scale, Wallet, Tag, CheckCircle2 } from "lucide-react"
 import { useFinancialSummary } from "@/hooks/use-financial-summary"
-import { useRouter } from "next/navigation"
-import { formatCurrency } from "@/lib/utils/format"
+import { formatCurrency, toLocalDateString } from "@/lib/utils/format"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -13,117 +15,147 @@ interface Props {
   to: string
 }
 
+/**
+ * Una tarjeta de KPI. El icono va en la línea de la etiqueta y no al lado del
+ * importe: a su lado le robaba ~50 px a la cifra, y con cinco columnas en
+ * escritorio o dos en un móvil de 320 px un importe de siete cifras se salía
+ * de la tarjeta.
+ */
+function Kpi({
+  icon,
+  label,
+  loading,
+  children,
+  foot,
+}: {
+  icon: ReactNode
+  label: string
+  loading: boolean
+  children: ReactNode
+  foot: ReactNode
+}) {
+  return (
+    <CardContent className="space-y-1 p-4">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {icon}
+        <span className="min-w-0">{label}</span>
+      </p>
+      {/* Mientras carga, un hueco del alto de la cifra: enseñar "0,00 €" o
+          "todo al día" antes de tener el dato es afirmar algo que no se sabe. */}
+      {loading ? (
+        <Skeleton className="h-7 w-24" aria-hidden />
+      ) : (
+        <p className="text-lg font-bold leading-7 tabular-nums sm:text-xl">{children}</p>
+      )}
+      <p className="text-xs text-muted-foreground">{foot}</p>
+    </CardContent>
+  )
+}
+
 // from/to son primitivos: memo evita recalcular las 5 tarjetas cuando el
 // dashboard padre re-renderiza por otro motivo (cambio de pestaña, resetToken...).
 export const FinancialSummary = memo(function FinancialSummary({ from, to }: Props) {
-  const router = useRouter()
-  const { summary } = useFinancialSummary(from, to)
+  const { summary, loading, error } = useFinancialSummary(from, to)
   // Saldo real: balance de TODA la historia (cuentas activas, sin ignorados).
-  // No depende del periodo seleccionado — es el dinero que hay ahora.
-  const today = new Date().toISOString().slice(0, 10)
-  const { summary: allTime } = useFinancialSummary("1970-01-01", today)
+  // No depende del periodo seleccionado — es el dinero que hay ahora. Fecha
+  // local, no `toISOString()`: entre las 00:00 y las 02:00 en España esa da
+  // el día de ayer y deja fuera los movimientos de hoy.
+  const [today] = useState(() => toLocalDateString(new Date()))
+  const { summary: allTime, loading: loadingAllTime, error: errorAllTime } = useFinancialSummary("1970-01-01", today)
 
   const pendientes = summary.sin_categoria
+  const fallo = error ?? errorAllTime
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
-      {/* Saldo actual en cuentas — independiente del periodo */}
-      <Card className="border-primary/30">
-        <CardContent className="flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-3">
-          <div className="rounded-full bg-primary/10 p-2">
-            <Wallet className="h-5 w-5 text-primary" />
-          </div>
-          <div className="w-full min-w-0">
-            <p className="text-xs text-muted-foreground">Saldo en cuentas</p>
-            <p className="whitespace-nowrap text-lg font-bold tabular-nums sm:text-xl">{formatCurrency(allTime.balance)}</p>
-            <p className="text-[11px] text-muted-foreground">total actual</p>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="space-y-3">
+      {fallo && <ErrorMessage message={`No hemos podido cargar el resumen: ${fallo}`} />}
 
-      <Card>
-        <CardContent className="flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-3">
-          <div className="rounded-full bg-green-100 p-2 dark:bg-green-900/40">
-            <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
-          </div>
-          <div className="w-full min-w-0">
-            <p className="text-xs text-muted-foreground">Ingresos</p>
-            <p className="whitespace-nowrap text-lg font-bold tabular-nums sm:text-xl text-green-600 dark:text-green-400">
-              {formatCurrency(summary.ingresos)}
-            </p>
-            <p className="text-[11px] text-muted-foreground">en el periodo</p>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+        {/* Saldo actual en cuentas — independiente del periodo */}
+        <Card className="border-primary/30">
+          <Kpi
+            icon={<Wallet className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
+            label="Saldo en cuentas"
+            loading={loadingAllTime}
+            foot="total actual"
+          >
+            {formatCurrency(allTime.balance)}
+          </Kpi>
+        </Card>
 
-      <Card>
-        <CardContent className="flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-3">
-          <div className="rounded-full bg-red-100 p-2 dark:bg-red-900/40">
-            <TrendingDown className="h-5 w-5 text-red-600 dark:text-red-400" />
-          </div>
-          <div className="w-full min-w-0">
-            <p className="text-xs text-muted-foreground">Gastos</p>
-            <p className="whitespace-nowrap text-lg font-bold tabular-nums sm:text-xl text-red-600 dark:text-red-400">
-              {formatCurrency(summary.gastos)}
-            </p>
-            <p className="text-[11px] text-muted-foreground">en el periodo</p>
-          </div>
-        </CardContent>
-      </Card>
+        <Card>
+          <Kpi
+            icon={<TrendingUp className="h-4 w-4 shrink-0 text-ok" aria-hidden />}
+            label="Ingresos"
+            loading={loading}
+            foot="en el periodo"
+          >
+            <span className="text-ok">{formatCurrency(summary.ingresos)}</span>
+          </Kpi>
+        </Card>
 
-      <Card>
-        <CardContent className="flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-3">
-          <div className="rounded-full bg-muted p-2">
-            <Scale className="h-5 w-5 text-foreground" />
-          </div>
-          <div className="w-full min-w-0">
-            <p className="text-xs text-muted-foreground">Balance</p>
-            <p
-              className={cn(
-                "whitespace-nowrap text-lg font-bold tabular-nums sm:text-xl",
-                summary.balance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
-              )}
+        <Card>
+          <Kpi
+            icon={<TrendingDown className="h-4 w-4 shrink-0 text-bad" aria-hidden />}
+            label="Gastos"
+            loading={loading}
+            foot="en el periodo"
+          >
+            <span className="text-bad">{formatCurrency(summary.gastos)}</span>
+          </Kpi>
+        </Card>
+
+        <Card>
+          <Kpi
+            icon={<Scale className="h-4 w-4 shrink-0 text-foreground" aria-hidden />}
+            label="Balance"
+            loading={loading}
+            foot={`${summary.total_movimientos.toLocaleString("es-ES")} ${
+              summary.total_movimientos === 1 ? "movimiento" : "movimientos"
+            }`}
+          >
+            <span
+              className={summary.balance >= 0 ? "text-ok" : "text-bad"}
             >
-              {summary.balance >= 0 ? "+" : ""}
+              {summary.balance > 0 ? "+" : ""}
               {formatCurrency(summary.balance)}
-            </p>
-            <p className="text-[11px] text-muted-foreground">{summary.total_movimientos} transacciones</p>
-          </div>
-        </CardContent>
-      </Card>
+            </span>
+          </Kpi>
+        </Card>
 
-      {/* Pendientes de categorizar — accionable */}
-      <Card
-        className={cn(
-          "cursor-pointer transition-colors",
-          pendientes > 0
-            ? "border-amber-300 bg-amber-50/50 hover:bg-amber-50 dark:border-amber-800 dark:bg-amber-950/20 dark:hover:bg-amber-950/30"
-            : "hover:bg-muted/40",
-        )}
-        onClick={() => router.push("/transacciones?uncategorized=1")}
-        role="button"
-        title="Ver transacciones sin categorizar"
-      >
-        <CardContent className="flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-3">
-          <div
+        {/* Pendientes de categorizar — accionable. Es un enlace de verdad (antes
+            un div con onClick y role="button": no se alcanzaba con el teclado ni
+            se podía abrir en otra pestaña). Ocupa las dos columnas en móvil para
+            no quedarse huérfana en la última fila. */}
+        <Link
+          href="/transacciones?uncategorized=1"
+          className="col-span-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:col-span-1"
+        >
+          <Card
             className={cn(
-              "rounded-full p-2",
-              pendientes > 0 ? "bg-amber-100 dark:bg-amber-900/40" : "bg-green-100 dark:bg-green-900/40",
+              "h-full transition-colors duration-150",
+              !loading && pendientes > 0
+                ? "border-amber-300 bg-amber-50/50 hover:bg-amber-50 dark:border-amber-800 dark:bg-amber-950/20 dark:hover:bg-amber-950/30"
+                : "hover:bg-muted/40",
             )}
           >
-            {pendientes > 0 ? (
-              <Tag className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-            ) : (
-              <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
-            )}
-          </div>
-          <div className="w-full min-w-0">
-            <p className="text-xs text-muted-foreground">Sin categorizar</p>
-            <p className="text-lg font-bold tabular-nums sm:text-xl">{pendientes}</p>
-            <p className="text-[11px] text-muted-foreground">{pendientes > 0 ? "click para etiquetar" : "todo al día"}</p>
-          </div>
-        </CardContent>
-      </Card>
+            <Kpi
+              icon={
+                pendientes > 0 || loading ? (
+                  <Tag className="h-4 w-4 shrink-0 text-warn" aria-hidden />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-ok" aria-hidden />
+                )
+              }
+              label="Sin categorizar"
+              loading={loading}
+              foot={loading ? " " : pendientes > 0 ? "pulsa para etiquetarlas" : "todo al día"}
+            >
+              {pendientes.toLocaleString("es-ES")}
+            </Kpi>
+          </Card>
+        </Link>
+      </div>
     </div>
   )
 })

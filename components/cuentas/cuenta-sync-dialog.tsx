@@ -98,7 +98,7 @@ export function CuentaSyncDialog({ open, onOpenChange, cuentaId, cuentaNombre, o
           {running && (
             <div className="flex items-center justify-center gap-3 py-8 text-sm">
               <Loader2 className="h-5 w-5 animate-spin" />
-              Ejecutando sincronización...
+              Ejecutando sincronización…
             </div>
           )}
 
@@ -123,7 +123,7 @@ export function CuentaSyncDialog({ open, onOpenChange, cuentaId, cuentaNombre, o
             {running ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Ejecutando...
+                Ejecutando…
               </>
             ) : (
               <>
@@ -146,7 +146,7 @@ function ResultView({ result }: { result: SyncResult }) {
       <div className="rounded-lg border p-4 space-y-3">
         <div className="flex items-center gap-2">
           {result.estado === "ok" ? (
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CheckCircle2 className="h-5 w-5 text-ok" />
           ) : (
             <AlertCircle className="h-5 w-5 text-yellow-600" />
           )}
@@ -167,7 +167,7 @@ function ResultView({ result }: { result: SyncResult }) {
         </div>
 
         {result.error_mensaje && (
-          <div className="rounded bg-red-50 dark:bg-red-950 p-2 text-xs text-red-900 dark:text-red-200 font-mono">
+          <div className="rounded-md bg-red-50 dark:bg-red-950 p-2 text-xs text-red-900 dark:text-red-200 font-mono [overflow-wrap:anywhere]">
             {result.error_mensaje}
           </div>
         )}
@@ -212,7 +212,7 @@ function ImportedList({
                 // Un importe no va en mono: va con `tabular-nums`, que alinea
                 // las columnas sin cambiar de familia (design.md §3.2).
                 "text-xs font-semibold tabular-nums shrink-0 " +
-                (m.importe >= 0 ? "text-green-600" : "text-red-600")
+                (m.importe >= 0 ? "text-ok" : "text-bad")
               }
             >
               {m.importe.toLocaleString("es-ES", { style: "currency", currency: "EUR" })}
@@ -236,12 +236,12 @@ function Stat({
   danger?: boolean
 }) {
   return (
-    <div className="rounded border p-2">
+    <div className="rounded-md border p-2">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div
         className={
-          "text-lg font-semibold " +
-          (danger ? "text-red-600" : highlight ? "text-green-600" : "")
+          "text-lg font-semibold tabular-nums " +
+          (danger ? "text-bad" : highlight ? "text-ok" : "")
         }
       >
         {value}
@@ -268,8 +268,8 @@ function LogRow({ step }: { step: BancoSyncLogStep }) {
   const colors: Record<string, string> = {
     info: "text-blue-600 dark:text-blue-400",
     warn: "text-yellow-600 dark:text-yellow-400",
-    error: "text-red-600 dark:text-red-400",
-    debug: "text-gray-500",
+    error: "text-bad",
+    debug: "text-muted-foreground",
   }
   const hasData = !!step.data && Object.keys(step.data).length > 0
   return (

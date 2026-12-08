@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { describirError } from "@/lib/utils/describir-error"
-import { ArrowUpRight, EyeOff, Link2Off, Loader2, ShieldAlert, Trash2 } from "lucide-react"
+import { ArrowUpRight, EyeOff, Lightbulb, Link2Off, Loader2, ShieldAlert, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -141,9 +141,9 @@ export function DeleteCategoryDialog({
     <Dialog open onOpenChange={(v) => !busy && !v && onCancel()}>
       <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-600">
+          <DialogTitle className="flex items-center gap-2 text-bad">
             <Trash2 className="h-5 w-5 shrink-0" />
-            Eliminar <span className="truncate">{categoria.nombre}</span>
+            Eliminar <span className="min-w-0 truncate" title={categoria.nombre}>{categoria.nombre}</span>
           </DialogTitle>
           <DialogDescription>
             {cargando
@@ -165,7 +165,7 @@ export function DeleteCategoryDialog({
             {bloqueadoPorSubcategorias && (
               <Alert className="border-red-300/60 bg-red-50/70 dark:border-red-900/60 dark:bg-red-950/30">
                 <AlertDescription className="flex gap-2 text-xs">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
                   <span>
                     Tiene <strong>{subcategorias.length}</strong>{" "}
                     {subcategorias.length === 1 ? "subcategoría" : "subcategorías"} (
@@ -193,7 +193,7 @@ export function DeleteCategoryDialog({
                         {totalMovimientos} {totalMovimientos === 1 ? "movimiento" : "movimientos"}
                       </>
                     )}
-                    {totalMovimientos > 0 && totalFacturas > 0 && " · "}
+                    {totalMovimientos > 0 && totalFacturas > 0 && " y "}
                     {totalFacturas > 0 && (
                       <>
                         {totalFacturas} {totalFacturas === 1 ? "factura" : "facturas"}
@@ -215,8 +215,8 @@ export function DeleteCategoryDialog({
                           className={cn(
                             "shrink-0 text-xs font-semibold tabular-nums",
                             movimiento.importe < 0
-                              ? "text-red-600 dark:text-red-400"
-                              : "text-emerald-600 dark:text-emerald-400",
+                              ? "text-bad"
+                              : "text-ok",
                           )}
                         >
                           {formatCurrency(movimiento.importe)}
@@ -226,9 +226,10 @@ export function DeleteCategoryDialog({
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Abrir en una ventana nueva"
-                          className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                          aria-label={`Abrir el movimiento «${movimiento.concepto}» en una ventana nueva`}
+                          className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                         </a>
                       </div>
                     ))}
@@ -244,10 +245,13 @@ export function DeleteCategoryDialog({
             )}
 
             {onDeactivate && (
-              <Alert className="border-amber-300/50 bg-amber-50/60 dark:bg-amber-950/30">
-                <AlertDescription className="text-xs">
-                  💡 Si solo quieres dejar de verla al categorizar, <strong>desactívala</strong>. Desaparece de las
-                  listas y el histórico se queda intacto.
+              <Alert className="border-amber-300/50 bg-amber-50/60 dark:border-amber-900/60 dark:bg-amber-950/30">
+                <AlertDescription className="flex gap-2 text-xs">
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
+                  <span>
+                    Si solo quieres dejar de verla al categorizar, <strong>desactívala</strong>. Desaparece de las
+                    listas y el histórico se queda intacto.
+                  </span>
                 </AlertDescription>
               </Alert>
             )}
@@ -278,7 +282,8 @@ export function DeleteCategoryDialog({
             disabled={busy || cargando || bloqueado}
             title={bloqueado ? "Todavía hay cosas que dependen de esta categoría" : undefined}
           >
-            {busy ? "Procesando…" : "Eliminar"}
+            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {busy ? "Procesando…" : "Eliminar categoría"}
           </Button>
         </DialogFooter>
       </DialogContent>

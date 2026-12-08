@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import {
   Archive,
   ArchiveRestore,
+  Check,
   Coins,
   Copy,
   Edit3,
@@ -179,13 +180,13 @@ export function ContactosManager() {
     <div className="space-y-6">
       <PageHeader
         title="Contactos"
-        description="Tu agenda para los movimientos: proveedores, personas MCM (socios, voluntarios) y destinatarios. Guarda IBAN, teléfono y notas, y vincúlalos a los movimientos."
         actions={
           <>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setIncluirArchivados((v) => !v)}
+              aria-pressed={incluirArchivados}
               className={cn(incluirArchivados && "bg-amber-100/40 dark:bg-amber-950/30")}
             >
               <Archive className="mr-1.5 h-3.5 w-3.5" />
@@ -216,7 +217,7 @@ export function ContactosManager() {
       />
 
       {tab === "proveedor" && (
-        <div className="inline-flex rounded-lg border border-border/60 bg-muted/40 p-0.5">
+        <div role="group" aria-label="Vista de proveedores" className="inline-flex rounded-lg border border-border/60 bg-muted/40 p-0.5">
           {(
             [
               { valor: "tarjetas", etiqueta: "Agenda", icono: Users },
@@ -227,14 +228,15 @@ export function ContactosManager() {
               key={valor}
               type="button"
               onClick={() => setVista(valor)}
+              aria-pressed={vista === valor}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                "toque inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 vista === valor
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Icono className="h-3.5 w-3.5" />
+              <Icono className="h-3.5 w-3.5" aria-hidden />
               {etiqueta}
             </button>
           ))}
@@ -256,6 +258,7 @@ export function ContactosManager() {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre, email, teléfono, CIF/NIF o IBAN…"
+          aria-label="Buscar contactos"
           className="pl-9"
         />
       </div>
@@ -267,13 +270,23 @@ export function ContactosManager() {
         </div>
       ) : error ? (
         <EmptyState title="No se pudieron cargar los contactos" description={error} />
+      ) : filtered.length === 0 && busqueda.trim() ? (
+        <EmptyState
+          icon={<Search className="h-6 w-6" aria-hidden />}
+          title={`Ningún contacto coincide con «${busqueda.trim()}»`}
+          className="[overflow-wrap:anywhere]"
+        >
+          <Button variant="outline" onClick={() => setBusqueda("")}>
+            Quitar búsqueda
+          </Button>
+        </EmptyState>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Users className="h-6 w-6" />}
           title={tab === "todos" ? "Aún no hay contactos" : "Sin contactos de este tipo"}
           description={
             tab === "todos"
-              ? "Crea tu primer contacto para vincularlo a los movimientos y tener su IBAN y datos a mano."
+              ? "Vincúlalos a los movimientos y ten su IBAN y datos a mano."
               : `Crea el primer contacto de tipo "${CONTACTO_TIPO_INFO[tab as ContactoTipo].label}".`
           }
         >
@@ -395,13 +408,15 @@ function ContactoCard({
   }
 
   return (
+    // La tarjeta entera abre la ficha, pero no es un `div` con onClick (no se
+    // alcanzaba con teclado): el nombre es el botón y su ::after cubre la
+    // tarjeta; los controles van encima con `relative z-10`.
     <Card
       className={cn(
-        "group cursor-pointer transition-[border-color,box-shadow] hover:border-foreground/25 hover:shadow-md",
+        "group relative cursor-pointer transition-colors hover:border-foreground/25 focus-within:border-foreground/25",
         archivadoEfectivoContacto(contacto) && "opacity-60",
         contacto.en_catalogo && "border-dashed bg-muted/20",
       )}
-      onClick={onOpen}
     >
       <CardContent className="p-4 space-y-3">
         <div className="flex items-start gap-3">
@@ -415,26 +430,33 @@ function ContactoCard({
             seed={`contacto:${contacto.id}`}
           />
           <div className="min-w-0 flex-1">
-            <div className="truncate font-semibold tracking-tight">{nombreEfectivoContacto(contacto)}</div>
+            <button
+              type="button"
+              onClick={onOpen}
+              title={nombreEfectivoContacto(contacto)}
+              className="block w-full truncate rounded-sm text-left font-semibold tracking-tight after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {nombreEfectivoContacto(contacto)}
+            </button>
             <div className="mt-1 flex flex-wrap items-center gap-1">
               <ContactoTipoBadge tipo={contacto.tipo} size="sm" short />
               {contacto.en_catalogo ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                  <Globe className="h-2.5 w-2.5" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  <Globe className="h-3 w-3" aria-hidden />
                   {contacto.usos_delegaciones && contacto.usos_delegaciones > 0
                     ? `En MCM · lo usan ${contacto.usos_delegaciones} ${contacto.usos_delegaciones === 1 ? "delegación" : "delegaciones"}`
                     : "En el catálogo de MCM"}
                 </span>
               ) : (
                 contacto.es_global && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-[10px] text-muted-foreground">
-                    <Globe className="h-2.5 w-2.5" /> Compartido
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
+                    <Globe className="h-3 w-3" aria-hidden /> Compartido
                   </span>
                 )
               )}
               {archivadoEfectivoContacto(contacto) && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-[10px] text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-                  <Archive className="h-2.5 w-2.5" /> Archivado
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs text-warn dark:border-amber-900/60 dark:bg-amber-950/30">
+                  <Archive className="h-3 w-3" aria-hidden /> Archivado
                 </span>
               )}
             </div>
@@ -444,7 +466,7 @@ function ContactoCard({
               contacto.tipo === "proveedor" &&
               !archivadoEfectivoContacto(contacto) && (
                 <div
-                  className="mt-1 flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"
+                  className="mt-1 flex items-center gap-1 text-[11px] text-warn"
                   title="Falta el NIF/CIF de este proveedor"
                 >
                   <TriangleAlert className="h-3 w-3 shrink-0" />
@@ -455,7 +477,7 @@ function ContactoCard({
           </div>
         </div>
 
-        <div className="space-y-1 text-xs">
+        <div className="relative z-10 space-y-1 text-xs">
           {contacto.iban && (
             <CopyChip
               label="IBAN"
@@ -485,7 +507,7 @@ function ContactoCard({
 
         {contacto.en_catalogo ? (
           canEdit && (
-            <div className="pt-1">
+            <div className="relative z-10 pt-1">
               <Button
                 variant="secondary"
                 size="sm"
@@ -500,7 +522,7 @@ function ContactoCard({
             </div>
           )
         ) : canEdit ? (
-          <div className="flex justify-end gap-1 pt-1">
+          <div className="relative z-10 ml-auto flex w-fit justify-end gap-1 pt-1">
             <Button
               variant="ghost"
               size="sm"
@@ -509,8 +531,10 @@ function ContactoCard({
                 e.stopPropagation()
                 onEdit()
               }}
+              title="Editar"
+              aria-label={`Editar ${nombreEfectivoContacto(contacto)}`}
             >
-              <Edit3 className="h-3.5 w-3.5" />
+              <Edit3 className="h-3.5 w-3.5" aria-hidden />
             </Button>
             <Button
               variant="ghost"
@@ -521,6 +545,7 @@ function ContactoCard({
                 onArchive()
               }}
               title={archivadoEfectivoContacto(contacto) ? "Desarchivar" : "Archivar"}
+              aria-label={`${archivadoEfectivoContacto(contacto) ? "Desarchivar" : "Archivar"} ${nombreEfectivoContacto(contacto)}`}
             >
               {archivadoEfectivoContacto(contacto) ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
             </Button>
@@ -532,8 +557,10 @@ function ContactoCard({
                 e.stopPropagation()
                 onDelete()
               }}
+              title="Eliminar"
+              aria-label={`Eliminar ${nombreEfectivoContacto(contacto)}`}
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3.5 w-3.5" aria-hidden />
             </Button>
           </div>
         ) : null}
@@ -559,14 +586,19 @@ function CopyChip({
     <button
       type="button"
       onClick={onCopy}
+      aria-label={copied ? `${label} copiado` : `Copiar ${label}: ${value}`}
       className={cn(
-        "flex w-full items-center gap-2 rounded-md border border-transparent bg-muted/40 px-2 py-1 text-left transition-colors hover:border-border/40 hover:bg-muted",
+        "flex w-full items-center gap-2 rounded-md border border-transparent bg-muted/40 px-2 py-1 text-left transition-colors hover:border-border/40 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         copied && "bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-900",
       )}
     >
       <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
       <span className={cn("flex-1 truncate", mono && "font-mono")}>{value}</span>
-      <Copy className={cn("h-3 w-3 shrink-0", copied ? "text-green-600" : "text-muted-foreground")} />
+      {copied ? (
+        <Check className="h-3 w-3 shrink-0 text-ok" aria-hidden />
+      ) : (
+        <Copy className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+      )}
     </button>
   )
 }

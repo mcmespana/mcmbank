@@ -79,7 +79,7 @@ export function SubvencionFicha({ subvencion: s, enCapa = false, acciones, mostr
             vacio="Sin código"
             mono
             className={cn("rounded border px-1.5 py-0.5 text-[11px] font-medium", colorCodigo(s.codigo, s.nombre, s.color))}
-            inputClassName="h-7 w-32 text-xs"
+            inputClassName="h-7 w-32 md:text-xs"
           />
           <ColorSubvencionPicker
             codigo={s.codigo}
@@ -88,9 +88,7 @@ export function SubvencionFicha({ subvencion: s, enCapa = false, acciones, mostr
             enCapa={enCapa}
             onGuardar={(c) => g({ color: c })}
           />
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium tabular-nums text-primary">
-            {s.ejercicio ?? "Para estudiar"}
-          </span>
+          <span className="font-medium tabular-nums text-foreground">{s.ejercicio ?? "Para estudiar"}</span>
           <button
             type="button"
             aria-pressed={s.recurrente}
@@ -112,6 +110,7 @@ export function SubvencionFicha({ subvencion: s, enCapa = false, acciones, mostr
           onGuardar={(v) => g({ nombre: v ?? s.nombre })}
           etiqueta="Nombre"
           requerido
+          ajustar
           className="text-xl font-semibold tracking-tight text-foreground"
           inputClassName="h-9 text-lg font-semibold"
         />
@@ -345,7 +344,7 @@ function Dinero({
           s.importe_cobrado,
           "importe_cobrado",
           cobradoDeducido ? (
-            <p className="text-[11px] text-muted-foreground" title="Está cobrada y no se apuntó cuánto: cuenta lo concedido">
+            <p className="text-xs text-muted-foreground" title="Está cobrada y no se apuntó cuánto: cuenta lo concedido">
               {formatCurrency(cobrado)} por estar cobrada
             </p>
           ) : null,
@@ -479,6 +478,7 @@ function Enlaces({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-w-0 items-center gap-1 px-2 py-1 hover:text-primary"
+                  title={e.url}
                 >
                   <ExternalLink className="h-3 w-3 shrink-0" />
                   <span className="truncate">{e.nombre || "Enlace"}</span>

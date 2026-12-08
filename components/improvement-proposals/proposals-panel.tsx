@@ -1,8 +1,9 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Sparkles, PartyPopper, EyeOff, Eye, RefreshCw, Bug } from "lucide-react"
+import { Lightbulb, EyeOff, Eye, RefreshCw, Bug } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/ui/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { ProposalsBoard } from "./proposals-board"
 import { CreateProposalDialog } from "./create-proposal-dialog"
@@ -10,6 +11,7 @@ import { useImprovementProposals } from "@/hooks/use-improvement-proposals"
 import useIsAdmin from "@/hooks/use-is-admin"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { describirError } from "@/lib/utils/describir-error"
 import type {
   ImprovementProposalStatus,
   ImprovementProposalType,
@@ -56,19 +58,11 @@ export function ImprovementProposalsPanel() {
   }) => {
     try {
       await createProposal({ title, description, type })
-      toast.success(
-        type === "idea"
-          ? "¡Gracias por compartir tu idea! ✨"
-          : "Gracias por reportar el error 🛠️",
-      )
+      toast.success(type === "idea" ? "Idea publicada. Gracias por compartirla" : "Error reportado. Gracias por avisar")
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : type === "idea"
-            ? "No pudimos guardar tu propuesta. Quizá es una buena propuesta que este sistema funcione, pero mira, no se puede tener todo."
-            : "No pudimos guardar el reporte del error. Seguiremos investigando igualmente."
-      toast.error(message)
+      toast.error(
+        describirError(err, type === "idea" ? "No se ha podido guardar la idea" : "No se ha podido guardar el error"),
+      )
       throw err
     }
   }
@@ -77,16 +71,9 @@ export function ImprovementProposalsPanel() {
     try {
       setUpdatingId(proposalId)
       await updateProposalStatus(proposalId, status)
-      toast.success(`Estado actualizado a ${statusLabels[status]}`)
+      toast.success(`Estado cambiado a ${statusLabels[status]}`)
     } catch (err) {
-      const target = proposals.find((proposal) => proposal.id === proposalId)
-      const message =
-        err instanceof Error
-          ? err.message
-          : target?.tipo === "error"
-            ? "No pudimos actualizar el estado del error. Lo revisamos en un rato."
-            : "No pudimos actualizar el estado de la idea. ¿Nos proponemos mejorarlo?"
-      toast.error(message)
+      toast.error(describirError(err, "No se ha podido cambiar el estado"))
       throw err
     } finally {
       setUpdatingId(null)
@@ -97,13 +84,8 @@ export function ImprovementProposalsPanel() {
     try {
       setManualRefresh(true)
       await refetch()
-      toast.success("Panel actualizado")
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "No pudimos actualizar la lista ahora mismo. Un fallito tontorrón..."
-      toast.error(message)
+      toast.error(describirError(err, "No se ha podido actualizar la lista"))
     } finally {
       setManualRefresh(false)
     }
@@ -118,78 +100,62 @@ export function ImprovementProposalsPanel() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-primary/10 bg-gradient-to-r from-indigo-600 to-sky-500 px-5 py-4 text-white shadow-md sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
-              <Sparkles className="h-5 w-5 flex-shrink-0" />
-              ¿Por qué no mejoramos esto?
-            </h1>
-            <p className="text-sm text-white/80">
-              {ideaProposals.length} ideas · {errorProposals.length} errores
-              {isAdmin && " · gestionas los estados"}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => handleOpenDialog("idea")}
-              className="rounded-full bg-white text-indigo-700 hover:bg-white/90"
-            >
-              <PartyPopper className="mr-1.5 h-4 w-4" /> Compartir idea
+      <PageHeader
+        title="Propuestas"
+        description={
+          <span className="tabular-nums">
+            {ideaProposals.length} {ideaProposals.length === 1 ? "idea" : "ideas"} · {errorProposals.length}{" "}
+            {errorProposals.length === 1 ? "error" : "errores"}
+          </span>
+        }
+        actions={
+          <>
+            <Button type="button" onClick={() => handleOpenDialog("idea")}>
+              <Lightbulb className="h-4 w-4" />
+              Compartir idea
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => handleOpenDialog("error")}
-              className="rounded-full border-white/30 bg-white/20 text-white hover:bg-white/30"
-            >
-              <Bug className="mr-1.5 h-4 w-4" /> Reportar error
+            <Button type="button" variant="outline" onClick={() => handleOpenDialog("error")}>
+              <Bug className="h-4 w-4" />
+              Reportar error
             </Button>
             {showCelebratedToggle && (
               <Button
                 type="button"
-                variant="secondary"
-                size="sm"
+                variant="ghost"
+                aria-pressed={showCompleted}
                 onClick={() => setShowCompleted((prev) => !prev)}
-                title={showCompleted ? "Ocultar hechísimos" : "Mostrar hechísimos"}
-                className={cn(
-                  "rounded-full border-white/30 bg-white/20 text-white hover:bg-white/30",
-                  showCompleted && "bg-white text-indigo-700 hover:bg-white/90",
-                )}
               >
                 {showCompleted ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                <span className="ml-1.5 hidden sm:inline">Hechísimos</span>
+                {showCompleted ? "Ocultar hechísimos" : "Ver hechísimos"}
               </Button>
             )}
             <Button
               type="button"
-              variant="secondary"
-              size="sm"
+              variant="ghost"
+              size="icon"
               onClick={handleRefresh}
               disabled={manualRefresh || loading}
-              title="Refrescar"
-              className="rounded-full border-white/30 bg-white/10 px-2.5 text-white hover:bg-white/20"
+              aria-busy={manualRefresh}
+              aria-label="Actualizar la lista"
+              title="Actualizar la lista"
             >
-              <RefreshCw className={cn("h-4 w-4", manualRefresh && "animate-spin")} />
+              <RefreshCw className={cn("h-4 w-4", manualRefresh && "animate-spin motion-reduce:animate-none")} />
             </Button>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>Ha ocurrido un problema</AlertTitle>
+          <AlertTitle>No se han podido cargar las propuestas</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {/* Errores primero */}
-      <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-destructive">
-          <Bug className="h-5 w-5" />
+      <section className="space-y-3" aria-labelledby="propuestas-errores">
+        <h2 id="propuestas-errores" className="flex items-center gap-2 text-lg font-semibold">
+          <Bug className="h-5 w-5 text-destructive" aria-hidden />
           Errores reportados
         </h2>
 
@@ -208,9 +174,9 @@ export function ImprovementProposalsPanel() {
       </section>
 
       {/* Ideas después */}
-      <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-primary">
-          <Sparkles className="h-5 w-5" />
+      <section className="space-y-3" aria-labelledby="propuestas-ideas">
+        <h2 id="propuestas-ideas" className="flex items-center gap-2 text-lg font-semibold">
+          <Lightbulb className="h-5 w-5 text-primary" aria-hidden />
           Ideas de mejora
         </h2>
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useDropzone } from "react-dropzone"
-import { Download, ExternalLink, Eye, Loader2, Trash2, Upload } from "lucide-react"
+import { Download, ExternalLink, Eye, FileImage, FileText, Loader2, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -17,6 +17,7 @@ import { useDelegationContext } from "@/contexts/delegation-context"
 import { useFacturaArchivos } from "@/hooks/use-factura-archivos"
 import { FacturaVisorDialog } from "./factura-visor-dialog"
 import type { ArchivoAdjunto } from "@/lib/types/database"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface FacturaArchivosProps {
   facturaId: string
@@ -55,7 +56,7 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
       toast.success(accepted.length === 1 ? "Archivo subido" : `${accepted.length} archivos subidos`)
       onCambio?.()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo subir")
+      toast.error(describirError(err, "No se ha podido subir el archivo"))
     }
   }
 
@@ -79,7 +80,7 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
       toast.success("Archivo eliminado")
       onCambio?.()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo eliminar")
+      toast.error(describirError(err, "No se ha podido eliminar el archivo"))
     } finally {
       setOcupadoId(null)
     }
@@ -94,7 +95,7 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
         archivo.nombre_original,
       )
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo descargar el archivo")
+      toast.error(describirError(err, "No se ha podido descargar el archivo"))
     } finally {
       setOcupadoId(null)
     }
@@ -124,7 +125,7 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
       }
     } catch (err) {
       pestana?.close()
-      toast.error(err instanceof Error ? err.message : "No se pudo abrir el archivo")
+      toast.error(describirError(err, "No se ha podido abrir el archivo"))
     }
   }
 
@@ -138,11 +139,15 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
             key={a.id}
             className="flex items-center gap-2 rounded-lg border border-border/60 bg-background px-2.5 py-1.5"
           >
-            <span className="text-base" aria-hidden>
-              {FileService.getFileIcon(a.nombre_original)}
-            </span>
+            {a.tipo_mime?.startsWith("image/") ? (
+              <FileImage className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            ) : (
+              <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            )}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-medium">{a.nombre_original}</div>
+              <div className="truncate text-xs font-medium" title={a.nombre_original}>
+                {a.nombre_original}
+              </div>
               <div className="text-[10px] text-muted-foreground">
                 {FileService.formatFileSize(a.tamano_bytes)}
               </div>
@@ -195,7 +200,7 @@ export function FacturaArchivos({ facturaId, delegacionId, onCambio }: FacturaAr
         )
       })}
 
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-bad">{error}</p>}
 
       {loading && archivos.length === 0 && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">

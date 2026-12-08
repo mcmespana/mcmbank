@@ -42,30 +42,24 @@ export function BankAvatar({ bankName, accountColor, account, size = "md" }: Ban
     setLogoSrc(baseLogoSrc)
   }
 
+  // .png -> .jpg -> sin logo. Si tampoco carga el .jpg se queda el icono
+  // sobre el color de la cuenta: un logo genérico de relleno sería un hueco
+  // gris que no dice de qué banco es (design.md §4, EntityAvatar).
   const handleImageError = () => {
     if (!logoSrc) return
-
-    if (isCaixabank) {
-      if (logoSrc.endsWith(".png")) {
-        setLogoSrc("/bank-logos/caixabank.jpg")
-      } else {
-        setLogoSrc("/placeholder-logo.png")
-      }
-    } else if (isSabadell) {
-      if (logoSrc.endsWith(".png")) {
-        setLogoSrc("/bank-logos/sabadell.jpg")
-      } else {
-        setLogoSrc("/placeholder-logo.png")
-      }
+    if (logoSrc.endsWith(".png")) {
+      setLogoSrc(logoSrc.replace(/\.png$/, ".jpg"))
+    } else {
+      setLogoSrc(null)
     }
   }
 
   const iconClass = size === "sm" ? "h-4 w-4" : size === "lg" ? "h-7 w-7" : "h-6 w-6"
 
   const fallbackIcon = isCaja ? (
-    <PiggyBank className={iconClass} />
+    <PiggyBank className={iconClass} aria-hidden />
   ) : (
-    <Landmark className={iconClass} />
+    <Landmark className={iconClass} aria-hidden />
   )
 
   const avatarClassName = size === "sm" ? "h-8 w-8" : size === "lg" ? "h-12 w-12" : "h-10 w-10"

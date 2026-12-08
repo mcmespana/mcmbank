@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import { headers } from "next/headers"
 import { AlertTriangle, KeyRound, Lock, PencilLine, Search, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { validarAutorizacion, urlDeError, type ParametrosAutorizacion } from "@/lib/oauth/autorizacion"
 import { SCOPES, RUTAS } from "@/lib/oauth/config"
 import { usuarioActual } from "@/lib/oauth/sesion"
@@ -42,15 +42,15 @@ function origenActual(cabeceras: Headers): string {
 
 function Aviso({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/20 px-4 py-12">
+    <div className="flex min-h-svh items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/50">
-            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-warn-fill/[0.15]">
+            <AlertTriangle className="h-5 w-5 text-warn" aria-hidden />
           </div>
-          <CardTitle>{titulo}</CardTitle>
+          <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight">{titulo}</h1>
         </CardHeader>
-        <CardContent className="space-y-4 text-sm text-muted-foreground">{children}</CardContent>
+        <CardContent className="space-y-4 text-pretty text-sm text-muted-foreground [overflow-wrap:anywhere]">{children}</CardContent>
       </Card>
     </div>
   )
@@ -114,33 +114,33 @@ export default async function AutorizarPage({
   const quienAutoriza = usuario.nombre || usuario.email
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/20 px-4 py-12">
+    <div className="flex min-h-svh items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-lg">
         <CardHeader>
           <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10">
-            <KeyRound className="h-5 w-5 text-primary" />
+            <KeyRound className="h-5 w-5 text-primary" aria-hidden />
           </div>
-          <CardTitle className="text-xl">
+          <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">
             Conectar <span className="text-primary">{validacion.cliente.nombre}</span> con MCM Bank
-          </CardTitle>
-          <CardDescription>
+          </h1>
+          <CardDescription className="text-pretty [overflow-wrap:anywhere]">
             Vas a darle acceso a la tesorería de todas las delegaciones. Firmará con tu cuenta:{" "}
             <strong className="text-foreground">{quienAutoriza}</strong>.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-6">
-          <ul className="space-y-3">
+          <ul className="divide-y divide-border">
             {validacion.scopes.map((scope) => {
               const info = DESCRIPCION_SCOPES[scope]
               if (!info) return null
               const Icono = info.icono
               return (
-                <li key={scope} className="flex gap-3 rounded-lg border bg-card p-3">
-                  <Icono className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <li key={scope} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                  <Icono className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                   <div className="space-y-0.5">
                     <p className="text-sm font-medium">{info.titulo}</p>
-                    <p className="text-sm text-muted-foreground">{info.detalle}</p>
+                    <p className="text-pretty text-sm text-muted-foreground">{info.detalle}</p>
                   </div>
                 </li>
               )
@@ -148,8 +148,8 @@ export default async function AutorizarPage({
           </ul>
 
           <div className="flex gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-            <p>
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <p className="text-pretty">
               Todo lo que haga quedará registrado a tu nombre. No podrá cambiar el importe, la fecha
               ni la cuenta de ningún movimiento: eso viene del banco. Puedes retirarle el acceso
               cuando quieras desde la configuración de MCM Bank.
@@ -166,7 +166,7 @@ export default async function AutorizarPage({
                 Cancelar
               </Button>
               <Button type="submit" name="decision" value="aprobar" className="sm:w-auto">
-                <Lock className="mr-2 h-4 w-4" />
+                <Lock className="mr-2 h-4 w-4" aria-hidden />
                 Autorizar conexión
               </Button>
             </div>

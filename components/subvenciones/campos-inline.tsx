@@ -57,7 +57,7 @@ function Indicador({ guardando, hecho }: { guardando: boolean; hecho: boolean })
   if (hecho)
     return (
       <Check
-        className="h-3.5 w-3.5 shrink-0 text-emerald-600 animate-in fade-in-0 zoom-in-50 duration-200 motion-reduce:animate-none dark:text-emerald-400"
+        className="h-3.5 w-3.5 shrink-0 text-ok animate-in fade-in-0 zoom-in-50 duration-200 motion-reduce:animate-none"
         aria-label="Guardado"
       />
     )
@@ -371,6 +371,7 @@ export function TextoInline({
   className,
   inputClassName,
   mono = false,
+  ajustar = false,
 }: {
   valor: string | null
   onGuardar: Guardar<string | null>
@@ -381,6 +382,11 @@ export function TextoInline({
   className?: string
   inputClassName?: string
   mono?: boolean
+  /**
+   * Baja de línea en vez de cortarse. Para lo que identifica (el nombre de la
+   * subvención): cortado con "…" no se distingue de la del año de al lado.
+   */
+  ajustar?: boolean
 }) {
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState("")
@@ -434,9 +440,9 @@ export function TextoInline({
       }}
       disabled={guardando}
       aria-label={`${etiqueta}: ${valor || "vacío"}. Cambiar`}
-      className={cn(valorPulsable, mono && "font-mono", !valor && "text-muted-foreground", className)}
+      className={cn(valorPulsable, ajustar && "items-start", mono && "font-mono", !valor && "text-muted-foreground", className)}
     >
-      <span className="min-w-0 truncate">{valor || vacio}</span>
+      <span className={cn("min-w-0", ajustar ? "break-words" : "truncate")}>{valor || vacio}</span>
       <Indicador guardando={guardando} hecho={hecho} />
       {!guardando && !hecho && <Lapiz />}
     </button>
@@ -496,9 +502,8 @@ export function NotasInline({
             }
           }}
           aria-label={etiqueta}
-          className="text-sm"
         />
-        <p className="text-[11px] text-muted-foreground">Se guarda al salir · Esc para dejarlo como estaba</p>
+        <p className="text-xs text-muted-foreground">Se guarda al salir · Esc para dejarlo como estaba</p>
       </div>
     )
   }

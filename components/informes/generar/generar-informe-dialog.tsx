@@ -58,6 +58,7 @@ import {
   ListChecks,
   type LucideIcon,
 } from "lucide-react"
+import { describirError } from "@/lib/utils/describir-error"
 
 const eur = (n: number | undefined) => (typeof n === "number" ? formatCurrency(n) : "—")
 
@@ -77,13 +78,13 @@ const CAP_LABEL: Record<Capitulo, string> = {
 const CAP_ORDER: Capitulo[] = ["I", "II", "III", "IV", "V", "VI"]
 
 // Diseño por capítulo: número romano, icono (lucide, no emoji) y color de acento.
-const CAP_META: Record<Capitulo, { num: string; icon: LucideIcon; accent: string; chip: string }> = {
-  I: { num: "I", icon: Wallet, accent: "border-l-slate-400", chip: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
-  II: { num: "II", icon: Coins, accent: "border-l-emerald-400", chip: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" },
-  III: { num: "III", icon: Receipt, accent: "border-l-rose-400", chip: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300" },
-  IV: { num: "IV", icon: CalendarRange, accent: "border-l-sky-400", chip: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300" },
-  V: { num: "V", icon: HeartHandshake, accent: "border-l-violet-400", chip: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300" },
-  VI: { num: "VI", icon: Boxes, accent: "border-l-amber-400", chip: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" },
+const CAP_META: Record<Capitulo, { num: string; icon: LucideIcon; chip: string }> = {
+  I: { num: "I", icon: Wallet, chip: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+  II: { num: "II", icon: Coins, chip: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" },
+  III: { num: "III", icon: Receipt, chip: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300" },
+  IV: { num: "IV", icon: CalendarRange, chip: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300" },
+  V: { num: "V", icon: HeartHandshake, chip: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300" },
+  VI: { num: "VI", icon: Boxes, chip: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" },
 }
 
 type Modo = "saldo" | "ingreso" | "gasto" | "ambos"
@@ -123,7 +124,7 @@ function Stepper({ step }: { step: (typeof STEPS)[number]["key"] }) {
             )}
             <span
               className={cn(
-                "flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold transition-colors",
+                "flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold transition-colors",
                 done || current
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground",
@@ -187,7 +188,7 @@ function ValidacionPanel({
         </span>
         <span
           className={cn(
-            "ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+            "ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
             r.cuadra
               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"
               : "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300",
@@ -214,7 +215,7 @@ function ValidacionPanel({
                 {i === 3 ? "=" : c.signo}
               </span>
             )}
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{c.label}</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{c.label}</p>
             <p className={cn("text-sm tabular-nums", c.className ?? "font-medium")}>{eur(c.value)}</p>
           </div>
         ))}
@@ -235,9 +236,14 @@ function ValidacionPanel({
             <button
               type="button"
               onClick={() => setDetalle((d) => !d)}
-              className="ml-1.5 inline-flex items-center gap-0.5 font-semibold underline underline-offset-2"
+              aria-expanded={detalle}
+              className="ml-1.5 inline-flex items-center gap-0.5 rounded-sm font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              ¿Por qué? <ChevronDown className={cn("h-3 w-3 transition-transform", detalle && "rotate-180")} />
+              ¿Por qué?{" "}
+              <ChevronDown
+                className={cn("h-3 w-3 transition-transform duration-200", detalle && "rotate-180")}
+                aria-hidden
+              />
             </button>
           </p>
           <Button
@@ -395,7 +401,7 @@ export function GenerarInformeDialog({
         return data as PreviewResultado
       } catch (err) {
         console.error(err)
-        toast.error(err instanceof Error ? err.message : "Error calculando la vista previa")
+        toast.error("No hemos podido calcular la vista previa", { description: describirError(err) })
         return null
       } finally {
         setLoading(false)
@@ -558,7 +564,7 @@ export function GenerarInformeDialog({
       onSaved()
     } catch (err) {
       console.error(err)
-      toast.error(err instanceof Error ? err.message : "Error generando la memoria")
+      toast.error("No hemos podido generar la memoria", { description: describirError(err) })
     } finally {
       setGenerating(false)
     }
@@ -592,7 +598,7 @@ export function GenerarInformeDialog({
       onOpenChange(false)
     } catch (err) {
       console.error(err)
-      toast.error("No se pudo guardar el borrador")
+      toast.error("No se pudo guardar el borrador", { description: describirError(err) })
     } finally {
       setSavingDraft(false)
     }
@@ -773,7 +779,9 @@ export function GenerarInformeDialog({
                 const meta = CAP_META[cap]
                 const CapIcon = meta.icon
                 return (
-                  <div key={cap} className={cn("rounded-xl border border-l-4 bg-card/40", meta.accent)}>
+                  // Sin banda de color a la izquierda (design.md §5.15): el color
+                  // del capítulo ya va en su chip con el número romano.
+                  <div key={cap} className="rounded-xl border bg-card">
                     {/* Cabecera del capítulo */}
                     <div className="flex items-center justify-between gap-2 px-3 py-2.5">
                       <div className="flex items-center gap-2.5">
@@ -895,7 +903,7 @@ export function GenerarInformeDialog({
                                 </p>
                               )}
                               {usaPicker && !esSaldo && (
-                                <p className="mt-1 pl-7 text-[11px] text-muted-foreground">
+                                <p className="mt-1 pl-7 text-xs text-muted-foreground">
                                   Suma de la categoría en el periodo (entradas y salidas)
                                 </p>
                               )}
@@ -957,14 +965,14 @@ export function GenerarInformeDialog({
         {/* PASO 3 — ÉXITO */}
         {step === "done" && result && (
           <div className="flex flex-col items-center gap-5 py-6 text-center">
-            <div className="relative">
-              <div className="absolute inset-0 animate-ping rounded-full bg-emerald-400/30" />
-              <div className="relative rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 p-4 shadow-lg">
-                <CheckCircle2 className="h-10 w-10 text-white" />
-              </div>
+            {/* Sin el halo que latía sin fin, el degradado ni el emoji: un
+                bucle que no informa de nada y adornos fuera del sistema
+                (design.md §3.4, §5.2, §3.8). El check confirma de sobra. */}
+            <div className="rounded-full bg-green-100 p-4 dark:bg-green-900/40">
+              <CheckCircle2 className="h-10 w-10 text-green-600 dark:text-green-400" aria-hidden />
             </div>
             <div>
-              <h3 className="text-lg font-bold">¡Memoria generada! ✨</h3>
+              <h3 className="text-lg font-bold">Memoria generada</h3>
               <p className="mt-1 text-sm text-muted-foreground">
                 Se ha guardado en <strong>Mi unidad</strong> de tu Google Drive.
               </p>
@@ -975,7 +983,7 @@ export function GenerarInformeDialog({
               <div className="w-full space-y-2">
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-lg border bg-muted/30 px-2 py-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
                       Remanente anterior
                     </p>
                     <p className="text-sm font-semibold tabular-nums">
@@ -983,7 +991,7 @@ export function GenerarInformeDialog({
                     </p>
                   </div>
                   <div className="rounded-lg border bg-muted/30 px-2 py-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
                       Balance del ejercicio
                     </p>
                     <p className="text-sm font-semibold tabular-nums">
@@ -991,7 +999,7 @@ export function GenerarInformeDialog({
                     </p>
                   </div>
                   <div className="rounded-lg border border-primary/40 bg-primary/5 px-2 py-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
                       Terminas con
                     </p>
                     <p className="text-sm font-bold tabular-nums">

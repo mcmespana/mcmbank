@@ -51,19 +51,24 @@ export function PdfViewerDialog({ archivo, onClose }: PdfViewerDialogProps) {
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle className="truncate pr-8">{archivo?.nombre}</DialogTitle>
+          <DialogTitle className="truncate pr-8" title={archivo?.nombre}>
+            {archivo?.nombre}
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="h-[70vh] w-full overflow-hidden rounded-md border bg-muted/20">
+        {/* svh: con vh, en el móvil el visor medía como si no hubiera barra
+            del navegador y el botón de abajo quedaba tapado. */}
+        <div className="h-[70svh] w-full overflow-hidden rounded-md border bg-muted/20">
           {loading ? (
-            <div className="flex h-full items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <div className="flex h-full items-center justify-center" aria-busy="true">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
+              <span className="sr-only">Cargando la vista previa…</span>
             </div>
           ) : url ? (
             <iframe src={url} className="h-full w-full" title={archivo?.nombre ?? "Documento"} />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              No se pudo cargar la vista previa.
+              No hemos podido cargar la vista previa.
             </div>
           )}
         </div>
@@ -74,11 +79,11 @@ export function PdfViewerDialog({ archivo, onClose }: PdfViewerDialogProps) {
               <a href={url} target="_blank" rel="noopener noreferrer">
                 {archivo?.drive_url ? (
                   <>
-                    <ExternalLink className="mr-2 h-4 w-4" /> Abrir en Drive
+                    <ExternalLink className="h-4 w-4" aria-hidden /> Abrir en Drive
                   </>
                 ) : (
                   <>
-                    <Download className="mr-2 h-4 w-4" /> Descargar
+                    <Download className="h-4 w-4" aria-hidden /> Descargar
                   </>
                 )}
               </a>

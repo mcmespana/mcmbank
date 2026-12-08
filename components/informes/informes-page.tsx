@@ -6,7 +6,6 @@ import { toast } from "sonner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -16,6 +15,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { EmptyState } from "@/components/ui/empty-state"
+import { PageHeader } from "@/components/ui/page-header"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useDelegationContext } from "@/contexts/delegation-context"
 import { useDelegationRole } from "@/hooks/use-delegation-role"
 import { useIsAdmin } from "@/hooks/use-is-admin"
@@ -27,6 +28,7 @@ import { GenerarInformeDialog } from "./generar/generar-informe-dialog"
 import type { InformeArchivo, InformeConArchivos } from "@/lib/types/database"
 import type { InformeEstado } from "@/lib/types/informes"
 import { Upload, Sparkles, FileBarChart, AlertCircle, Loader2 } from "lucide-react"
+import { describirError } from "@/lib/utils/describir-error"
 
 export function InformesPage() {
   const { selectedDelegation, getCurrentDelegation } = useDelegationContext()
@@ -70,7 +72,8 @@ export function InformesPage() {
       toast.success("Estado actualizado")
     } catch (err) {
       console.error(err)
-      toast.error("No se pudo actualizar el estado")
+      // El detalle de verdad, que se pueda copiar (design.md §3.5).
+      toast.error("No se pudo actualizar el estado", { description: describirError(err) })
     }
   }
 
@@ -83,7 +86,7 @@ export function InformesPage() {
       setDeleting(null)
     } catch (err) {
       console.error(err)
-      toast.error("No se pudo eliminar el informe")
+      toast.error("No se pudo eliminar el informe", { description: describirError(err) })
     } finally {
       setDeletingBusy(false)
     }
@@ -91,45 +94,40 @@ export function InformesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Cabecera */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <FileBarChart className="h-6 w-6 text-primary" />
-            Informes
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {delegacion ? delegacion.nombre : "Selecciona una delegación"} · archivo y memorias económicas
-          </p>
-        </div>
-        {canWrite && (
-          // grid-cols-2, no flex: en móvil los dos botones en fila (sin
-          // envolver, sin encoger el texto) sumaban más ancho que el viewport
-          // y "Generar informe" quedaba cortado fuera de la pantalla.
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setSubirOpen(true)} disabled={!selectedDelegation}>
-              <Upload className="mr-2 h-4 w-4 shrink-0" /> Subir informe
-            </Button>
-            <Button
-              className="w-full sm:w-auto"
-              onClick={() => {
-                setGenerarDraft(null)
-                setGenerarOpen(true)
-              }}
-              disabled={!selectedDelegation}
-            >
-              <Sparkles className="mr-2 h-4 w-4 shrink-0" /> Generar informe
-            </Button>
-          </div>
-        )}
-      </div>
+      {/* PageHeader, el dueño único de la cabecera (design.md §4): esta
+          pantalla llevaba la suya a mano, con otro tamaño de h1 y un icono. */}
+      <PageHeader
+        title="Informes"
+        description={delegacion ? delegacion.nombre : "Selecciona una delegación"}
+        actions={
+          canWrite && (
+            // grid-cols-2 en móvil: en fila y sin envolver, "Generar informe"
+            // se salía de la pantalla.
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+              <Button variant="outline" className="w-full sm:w-auto" onClick={() => setSubirOpen(true)} disabled={!selectedDelegation}>
+                <Upload className="h-4 w-4 shrink-0" aria-hidden /> Subir informe
+              </Button>
+              <Button
+                className="w-full sm:w-auto"
+                onClick={() => {
+                  setGenerarDraft(null)
+                  setGenerarOpen(true)
+                }}
+                disabled={!selectedDelegation}
+              >
+                <Sparkles className="h-4 w-4 shrink-0" aria-hidden /> Generar informe
+              </Button>
+            </div>
+          )
+        }
+      />
 
       <Tabs defaultValue="anuales">
         <TabsList>
           <TabsTrigger value="anuales">Anuales</TabsTrigger>
           <TabsTrigger value="actividad" disabled>
             Por actividad
-            <Badge variant="secondary" className="ml-2 px-1.5 py-0 text-[10px]">
+            <Badge variant="secondary" className="ml-2 px-1.5 py-0 text-xs font-normal">
               Próximamente
             </Badge>
           </TabsTrigger>
@@ -137,15 +135,18 @@ export function InformesPage() {
 
         <TabsContent value="anuales" className="mt-4">
           {loading ? (
-            <div className="space-y-3">
+            // Skeleton (y no una Card con animate-pulse): respeta el movimiento
+            // reducido y no trae el hover de sombra de la tarjeta.
+            <div className="space-y-3" aria-busy="true">
+              <span className="sr-only">Cargando informes…</span>
               {Array.from({ length: 3 }).map((_, i) => (
-                <Card key={i} className="h-28 animate-pulse bg-muted/40" />
+                <Skeleton key={i} className="h-28 w-full rounded-xl" aria-hidden />
               ))}
             </div>
           ) : error ? (
             <EmptyState
               icon={<AlertCircle className="h-6 w-6 text-destructive" />}
-              title="Error al cargar los informes"
+              title="No hemos podido cargar los informes"
               description={error}
             >
               <Button variant="outline" onClick={refetch}>
@@ -164,7 +165,7 @@ export function InformesPage() {
             >
               {canWrite && (
                 <Button onClick={() => setSubirOpen(true)} disabled={!selectedDelegation}>
-                  <Upload className="mr-2 h-4 w-4" /> Subir informe
+                  <Upload className="h-4 w-4" aria-hidden /> Subir informe
                 </Button>
               )}
             </EmptyState>
@@ -223,19 +224,26 @@ export function InformesPage() {
       {/* Confirmar borrado */}
       <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <DialogContent>
+          {/* El título dice qué se borra y va en rojo; el botón dice el verbo
+              (design.md §3.6). */}
           <DialogHeader>
-            <DialogTitle>Eliminar informe</DialogTitle>
-            <DialogDescription>
-              ¿Seguro que quieres eliminar “{deleting?.titulo}”? Se borrarán también sus archivos. Esta acción no se puede deshacer.
-            </DialogDescription>
+            <DialogTitle className="text-destructive [overflow-wrap:anywhere]">
+              Eliminar «{deleting?.titulo}»
+            </DialogTitle>
+            <DialogDescription>Se borran también sus archivos. No se puede deshacer.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleting(null)} disabled={deletingBusy}>
               Cancelar
             </Button>
-            <Button variant="destructive" onClick={handleConfirmDelete} disabled={deletingBusy}>
-              {deletingBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Eliminar
+            <Button
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              disabled={deletingBusy}
+              aria-busy={deletingBusy}
+            >
+              {deletingBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              {deletingBusy ? "Eliminando…" : "Eliminar informe"}
             </Button>
           </DialogFooter>
         </DialogContent>

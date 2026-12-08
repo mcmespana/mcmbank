@@ -755,7 +755,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                     <Button
                       variant={grouped ? "ghost" : "secondary"}
                       size="sm"
-                      className="toque h-7 gap-1.5 px-2.5 text-xs"
+                      className="h-7 gap-1.5 px-2.5 text-xs"
                       onClick={() => setGrouped(false)}
                       aria-pressed={!grouped}
                     >
@@ -765,7 +765,7 @@ export const CategoryAnalysisDashboard = memo(function CategoryAnalysisDashboard
                     <Button
                       variant={grouped ? "secondary" : "ghost"}
                       size="sm"
-                      className="toque h-7 gap-1.5 px-2.5 text-xs"
+                      className="h-7 gap-1.5 px-2.5 text-xs"
                       onClick={() => setGrouped(true)}
                       aria-pressed={grouped}
                     >

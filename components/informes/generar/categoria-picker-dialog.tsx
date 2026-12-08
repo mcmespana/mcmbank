@@ -203,7 +203,7 @@ export function CategoriaPickerDialog({
                       {parent.emoji && <span className="text-base leading-none">{parent.emoji}</span>}
                       <span className="flex-1 text-sm font-semibold">{parent.nombre}</span>
                       {tieneHijas && !pSelected && !pDisabled && (
-                        <span className="text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
+                        <span className="text-xs font-normal uppercase tracking-wide text-muted-foreground">
                           madre
                         </span>
                       )}

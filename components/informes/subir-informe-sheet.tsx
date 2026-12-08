@@ -38,6 +38,7 @@ import {
 import type { InformeConArchivos } from "@/lib/types/database"
 import { FileService } from "@/lib/services/file-service"
 import { Loader2, UploadCloud, X, Link2, Trash2 } from "lucide-react"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface SubirInformeSheetProps {
   open: boolean
@@ -197,7 +198,9 @@ export function SubirInformeSheet({
       onOpenChange(false)
     } catch (err) {
       console.error("Error guardando informe:", err)
-      toast.error(err instanceof Error ? err.message : "No se pudo guardar el informe")
+      // describirError: los errores de PostgREST no son `Error` y el
+      // `instanceof` los dejaba en un "No se pudo guardar" sin detalle.
+      toast.error("No se pudo guardar el informe", { description: describirError(err) })
     } finally {
       setSaving(false)
     }
@@ -242,8 +245,9 @@ export function SubirInformeSheet({
           <PeriodoSelector value={periodo} onChange={setPeriodo} />
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Título</Label>
+            <Label htmlFor="informe-titulo" className="text-xs">Título</Label>
             <Input
+              id="informe-titulo"
               value={titulo}
               onChange={(e) => {
                 setTitulo(e.target.value)
@@ -254,9 +258,9 @@ export function SubirInformeSheet({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Estado</Label>
+            <Label htmlFor="informe-estado" className="text-xs">Estado</Label>
             <Select value={estado} onValueChange={(v) => setEstado(v as InformeEstado)}>
-              <SelectTrigger>
+              <SelectTrigger id="informe-estado">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -272,9 +276,10 @@ export function SubirInformeSheet({
           {/* Cifras económicas (opcionales) */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Balance anual (opcional)</Label>
+              <Label htmlFor="informe-balance" className="text-xs">Balance anual (opcional)</Label>
               <div className="relative">
                 <MoneyInput
+                  id="informe-balance"
                   value={balanceAnual}
                   onValueChange={setBalanceAnual}
                   placeholder="0,00"
@@ -286,9 +291,10 @@ export function SubirInformeSheet({
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Disponible final de año (opcional)</Label>
+              <Label htmlFor="informe-disponible" className="text-xs">Disponible final de año (opcional)</Label>
               <div className="relative">
                 <MoneyInput
+                  id="informe-disponible"
                   value={disponibleFinal}
                   onValueChange={setDisponibleFinal}
                   placeholder="0,00"
@@ -312,10 +318,13 @@ export function SubirInformeSheet({
                     className="flex items-center gap-2 rounded-md border bg-muted/30 px-2.5 py-1.5 text-sm"
                   >
                     <ArchivoIcon nombre={a.nombre} mime={a.mime_type} isDrive={!!a.drive_url} />
-                    <span className="flex-1 truncate">{a.nombre}</span>
+                    <span className="min-w-0 flex-1 truncate" title={a.nombre}>
+                      {a.nombre}
+                    </span>
                     <button
                       type="button"
-                      className="text-muted-foreground hover:text-destructive"
+                      aria-label={`Eliminar ${a.nombre}`}
+                      className="toque shrink-0 rounded-sm text-muted-foreground transition-colors duration-150 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={async () => {
                         try {
                           await InformesService.removeArchivo(a)
@@ -323,11 +332,11 @@ export function SubirInformeSheet({
                           onSaved()
                         } catch (err) {
                           console.error(err)
-                          toast.error("No se pudo eliminar el archivo")
+                          toast.error("No se pudo eliminar el archivo", { description: describirError(err) })
                         }
                       }}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </div>
                 ))}
@@ -340,13 +349,13 @@ export function SubirInformeSheet({
             <Label className="text-xs">{isEdit ? "Añadir archivos" : "Archivos"}</Label>
             <div
               {...getRootProps()}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
-                isDragActive ? "border-primary bg-primary/10" : "border-muted hover:border-primary/50"
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                isDragActive ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"
               }`}
             >
               <input {...getInputProps()} />
-              <UploadCloud className="mb-2 h-8 w-8 text-muted-foreground" />
-              <p className="text-sm font-medium">Arrastra archivos o haz click</p>
+              <UploadCloud className="mb-2 h-8 w-8 text-muted-foreground" aria-hidden />
+              <p className="text-sm font-medium">Arrastra archivos o pulsa para elegirlos</p>
               <p className="mt-1 text-xs text-muted-foreground">PDF, Word (.docx) o Excel (.xlsx) · máx 25MB</p>
             </div>
             {files.length > 0 && (
@@ -357,14 +366,19 @@ export function SubirInformeSheet({
                     className="flex items-center gap-2 rounded-md border bg-muted/30 px-2.5 py-1.5 text-sm"
                   >
                     <ArchivoIcon nombre={f.name} mime={f.type} />
-                    <span className="flex-1 truncate">{f.name}</span>
-                    <span className="text-xs text-muted-foreground">{FileService.formatFileSize(f.size)}</span>
+                    <span className="min-w-0 flex-1 truncate" title={f.name}>
+                      {f.name}
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {FileService.formatFileSize(f.size)}
+                    </span>
                     <button
                       type="button"
-                      className="text-muted-foreground hover:text-destructive"
+                      aria-label={`Quitar ${f.name}`}
+                      className="toque shrink-0 rounded-sm text-muted-foreground transition-colors duration-150 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => removeFile(idx)}
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </div>
                 ))}
@@ -374,10 +388,11 @@ export function SubirInformeSheet({
 
           {/* Enlace Drive */}
           <div className="space-y-1.5">
-            <Label className="flex items-center gap-1.5 text-xs">
-              <Link2 className="h-3.5 w-3.5" /> Enlace de Google Drive (opcional)
+            <Label htmlFor="informe-drive" className="flex items-center gap-1.5 text-xs">
+              <Link2 className="h-3.5 w-3.5" aria-hidden /> Enlace de Google Drive (opcional)
             </Label>
             <Input
+              id="informe-drive"
               value={driveUrl}
               onChange={(e) => setDriveUrl(e.target.value)}
               placeholder="https://drive.google.com/..."
@@ -387,8 +402,9 @@ export function SubirInformeSheet({
 
           {/* Notas */}
           <div className="space-y-1.5">
-            <Label className="text-xs">Notas (opcional)</Label>
+            <Label htmlFor="informe-notas" className="text-xs">Notas (opcional)</Label>
             <Textarea
+              id="informe-notas"
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
               placeholder="Observaciones internas…"
@@ -401,8 +417,8 @@ export function SubirInformeSheet({
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
             Cancelar
           </Button>
-          <Button onClick={handleSubmit} disabled={saving}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          <Button onClick={handleSubmit} disabled={saving} aria-busy={saving}>
+            {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {isEdit ? "Guardar cambios" : "Guardar informe"}
           </Button>
         </div>

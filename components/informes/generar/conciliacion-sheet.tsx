@@ -33,6 +33,7 @@ import {
   Plus,
   Tag,
 } from "lucide-react"
+import { describirError } from "@/lib/utils/describir-error"
 
 interface Item extends MovimientoDescuadre {
   arreglado: boolean
@@ -132,7 +133,7 @@ export function ConciliacionSheet({
       } catch (err) {
         if (seq !== fetchSeq.current) return
         console.error(err)
-        toast.error(err instanceof Error ? err.message : "Error cargando los descuadres")
+        toast.error("No hemos podido cargar los descuadres", { description: describirError(err) })
       } finally {
         if (seq === fetchSeq.current) setLoading(false)
       }
@@ -166,7 +167,7 @@ export function ConciliacionSheet({
       await refresh()
     } catch (err) {
       console.error(err)
-      toast.error("No se pudo recategorizar el movimiento")
+      toast.error("No se pudo recategorizar el movimiento", { description: describirError(err) })
     } finally {
       setFixingId(null)
     }
@@ -240,7 +241,7 @@ export function ConciliacionSheet({
           >
             {item.concepto || "(sin concepto)"}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {fechaCorta(item.fecha)}
             {item.motivo === "doble_contado" && ` · contado ${item.veces} veces`}
           </p>
@@ -368,7 +369,7 @@ export function ConciliacionSheet({
                               >
                                 {o.label}
                                 {!capsConFilasLibres.includes(o.cap) && (
-                                  <span className="ml-auto text-[10px] text-muted-foreground">
+                                  <span className="ml-auto text-xs text-muted-foreground">
                                     sin filas libres
                                   </span>
                                 )}
@@ -435,7 +436,7 @@ export function ConciliacionSheet({
                     <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       <CopyX className="h-3.5 w-3.5" /> Contados más de una vez
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Una categoría madre y su subcategoría están en filas distintas del informe.
                       Quita una de las dos filas en el paso de revisión.
                     </p>

@@ -103,7 +103,7 @@ export function EnableBankingHealthSection() {
                   <div key={key} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                     {isBooleanField || key === "jwtSigning" ? (
                       ok ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[oklch(var(--ok))]" aria-label="Correcto" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-ok" aria-label="Correcto" />
                       ) : (
                         <XCircle className="h-3.5 w-3.5 shrink-0 text-destructive" aria-label="Falla" />
                       )

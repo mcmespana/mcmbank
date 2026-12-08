@@ -205,7 +205,7 @@ export function AvisoItem({
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[7px] gap-y-1.5">
           {esTarea ? (
-            <Insignia className="bg-[oklch(var(--warn-fill)/0.16)] text-[oklch(var(--warn))]">Tarea</Insignia>
+            <Insignia className="bg-warn-fill/[0.16] text-warn">Tarea</Insignia>
           ) : (
             <Insignia className="bg-primary/[0.14] text-accent-foreground">Nota</Insignia>
           )}
@@ -233,7 +233,7 @@ export function AvisoItem({
           </span>
         ) : saliente && esTarea && !hecha ? (
           <span className="inline-flex h-5 shrink-0 items-center gap-1.5 text-xs font-medium leading-none text-muted-foreground">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[oklch(var(--warn-fill))]" />
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-warn-fill" />
             Esperando
           </span>
         ) : !esTarea && !hecha ? (

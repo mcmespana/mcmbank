@@ -311,7 +311,7 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
                   aria-hidden
                   className={cn(
                     "absolute right-1 top-1 h-1.5 w-1.5 rounded-full",
-                    hasAttention ? "bg-[oklch(var(--warn-fill))]" : "bg-primary",
+                    hasAttention ? "bg-warn-fill" : "bg-primary",
                   )}
                 />
               )}
@@ -344,7 +344,7 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
                   className={cn(
                     "shrink-0 text-xs tabular-nums",
                     hasAttention
-                      ? "rounded-full bg-[oklch(var(--warn-fill))] px-2 py-0.5 font-semibold text-[oklch(var(--n-950))]"
+                      ? "rounded-full bg-warn-fill px-2 py-0.5 font-semibold text-[oklch(var(--n-950))]"
                       : "font-medium text-muted-foreground",
                   )}
                 >

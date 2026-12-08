@@ -261,6 +261,9 @@
   body {
     @apply bg-background text-foreground;
     text-wrap: pretty;
+    /* El recuadro gris que pinta el navegador al tocar; los controles ya
+       tienen su propio estado de pulsado y de foco. */
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3 {
     text-wrap: balance;

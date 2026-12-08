@@ -42,7 +42,7 @@ export default function SignUpForm() {
           {state?.success && (
             <div
               role="status"
-              className="rounded-lg border border-[oklch(var(--ok)/0.5)] bg-[oklch(var(--ok-fill)/0.1)] px-4 py-3 text-sm text-[oklch(var(--ok))]"
+              className="rounded-lg border border-ok/[0.5] bg-ok-fill/[0.1] px-4 py-3 text-sm text-ok"
             >
               {state.success}
             </div>

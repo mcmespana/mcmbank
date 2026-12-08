@@ -245,7 +245,7 @@ export function AvisoComposer({
                   "transition-colors duration-150",
                   activo
                     ? tipo === "tarea"
-                      ? "bg-[oklch(var(--warn-fill)/0.14)] font-semibold text-[oklch(var(--warn))]"
+                      ? "bg-warn-fill/[0.14] font-semibold text-warn"
                       : "bg-primary/[0.14] font-semibold text-accent-foreground"
                     : "font-medium text-muted-foreground hover:text-foreground",
                 )}

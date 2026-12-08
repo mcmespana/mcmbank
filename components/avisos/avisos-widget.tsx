@@ -350,7 +350,7 @@ export function AvisosWidget() {
               "ring-2 ring-background duration-200 ease-panel animate-in fade-in-0 zoom-in-75",
               badgeNoLeidos
                 ? "bg-primary text-primary-foreground"
-                : "bg-[oklch(var(--warn-fill))] text-[oklch(var(--n-950))]",
+                : "bg-warn-fill text-[oklch(var(--n-950))]",
             )}
             aria-hidden
           >

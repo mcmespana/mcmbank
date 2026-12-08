@@ -176,7 +176,7 @@ export default function LoginForm() {
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
-                placeholder="tumcm@movimientoconsolacion.com"
+                placeholder="tu@movimientoconsolacion.com"
                 required
               />
             </div>

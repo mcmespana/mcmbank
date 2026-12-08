@@ -45,8 +45,8 @@ function Aviso({ titulo, children }: { titulo: string; children: React.ReactNode
     <div className="flex min-h-svh items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-[oklch(var(--warn-fill)/0.15)]">
-            <AlertTriangle className="h-5 w-5 text-[oklch(var(--warn))]" aria-hidden />
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-warn-fill/[0.15]">
+            <AlertTriangle className="h-5 w-5 text-warn" aria-hidden />
           </div>
           <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight">{titulo}</h1>
         </CardHeader>

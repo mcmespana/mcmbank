@@ -359,7 +359,7 @@ function SidebarContent({ className, collapsed = false, counts, countsLoading, a
           }
 
           return (
-            <Link
+            <Link prefetch={false}
               key={item.name}
               href={item.href}
               onClick={onNavigate}

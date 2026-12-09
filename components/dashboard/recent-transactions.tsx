@@ -54,7 +54,7 @@ export const RecentTransactions = memo(function RecentTransactions({ limit = 5 }
             <Calendar className="h-8 w-8 mx-auto text-muted-foreground mb-2" aria-hidden />
             <p className="text-sm text-muted-foreground">Sin movimientos recientes</p>
             <Button variant="outline" size="sm" asChild className="mt-3">
-              <Link href="/transacciones?panel=import">Importar movimientos</Link>
+              <Link prefetch={false} href="/transacciones?panel=import">Importar movimientos</Link>
             </Button>
           </div>
         ) : (
@@ -63,7 +63,7 @@ export const RecentTransactions = memo(function RecentTransactions({ limit = 5 }
               <li key={mov.id}>
                 {/* La fila ya cambiaba de fondo al pasar el ratón pero no hacía
                     nada: ahora abre ese movimiento en Transacciones (`?mov=`). */}
-                <Link
+                <Link prefetch={false}
                   href={`/transacciones?mov=${mov.id}`}
                   className="flex items-center justify-between gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
@@ -131,7 +131,7 @@ export const RecentTransactions = memo(function RecentTransactions({ limit = 5 }
         )}
         <div className="flex justify-end">
           <Button variant="ghost" asChild size="sm" className="gap-1">
-            <Link href="/transacciones">
+            <Link prefetch={false} href="/transacciones">
               Ver todas
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </Link>

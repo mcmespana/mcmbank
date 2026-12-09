@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import LoginForm from "@/components/auth/login-form"
 import { Skeleton } from "@/components/ui/skeleton"
+import RedDelegaciones from "@/components/auth/red-delegaciones"
 
 export const dynamic = "force-dynamic"
 
@@ -24,16 +25,18 @@ export default async function LoginPage({
   }
 
   return (
-    // Fondo sólido. Había un lienzo de partículas animado sin fin (60 fps en
-    // el móvil, sin respetar el movimiento reducido, en negro sobre el modo
-    // oscuro), degradados y dos manchas en las esquinas: adorno de la
-    // estética anterior (design.md §3.4 y §5.2).
-    <div className="flex min-h-svh items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+    // Detrás, la red de las delegaciones (`RedDelegaciones`): sustituye al
+    // lienzo de partículas de antes, que corría sin pausa a 60 fps, ignoraba el
+    // movimiento reducido y pintaba en negro sobre el modo oscuro.
+    <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <RedDelegaciones />
+      <div className="relative z-10 flex w-full justify-center">
         {/* LoginForm lee `useSearchParams()` (mensajes de `?error=`): con la
             barrera, el fondo y la caja de la tarjeta se pintan sin esperarlo. */}
-      <Suspense fallback={<Skeleton className="h-[30rem] w-full max-w-md rounded-xl" />}>
-        <LoginForm />
-      </Suspense>
+        <Suspense fallback={<Skeleton className="h-[30rem] w-full max-w-md rounded-xl" />}>
+          <LoginForm />
+        </Suspense>
+      </div>
     </div>
   )
 }

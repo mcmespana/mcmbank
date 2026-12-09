@@ -139,3 +139,7 @@ No volver a abrirlos sin un motivo nuevo.
   (la consume Google Apps Script y el id de movimiento es único en toda la
   BBDD). Una clave filtrada expone las 17 delegaciones sin pasar por RLS; a
   valorar claves por delegación *solo si* crecen las integraciones.
+
+## Rama sin fusionar que merece la pena retomar (revisión del 9/12/2026)
+
+- **`claudito/epic-mendel-dnocuo`** (2/10): al borrar la copia de una factura vinculada a un movimiento (replicada en `movimiento_archivo` y `archivo_adjunto` con el mismo `path_storage`), el fichero de Storage solo debería borrarse si ninguna otra fila lo referencia; hoy la otra copia se queda apuntando a la nada y `obtener_url_archivo`, `/descargar` y la ficha dan 502 «Object not found». La rama toca `lib/api/archivos.ts`, hooks de archivos y `facturas.ts`, que han cambiado mucho desde entonces: reaplicar la idea a mano, no fusionar.

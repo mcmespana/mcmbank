@@ -14,8 +14,14 @@ import { createClient } from "@/lib/supabase/client"
 import { getAuthCallbackUrl, getDebugAuthConfig } from "@/lib/supabase/redirect"
 import { describirError } from "@/lib/utils/describir-error"
 
+// Avisa al fondo (`RedDelegaciones`) para que los pulsos vayan a la tarjeta.
+function avisarFondo(pendiente: boolean) {
+  window.dispatchEvent(new CustomEvent("mcm-login-pendiente", { detail: pendiente }))
+}
+
 function SubmitButton() {
   const { pending } = useFormStatus()
+  useEffect(() => avisarFondo(pending), [pending])
 
   return (
     <Button type="submit" disabled={pending} aria-busy={pending} className="w-full">
@@ -38,6 +44,7 @@ export default function LoginForm() {
   // consola: el botón parecía no hacer nada. Ahora se ve que va y, si falla, por qué.
   const [googleCargando, setGoogleCargando] = useState(false)
   const [googleError, setGoogleError] = useState<string | null>(null)
+  useEffect(() => avisarFondo(googleCargando), [googleCargando])
 
   async function handleGoogleLogin() {
     setGoogleError(null)

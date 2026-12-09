@@ -357,7 +357,7 @@ export const ActivityBalanceDashboard = memo(function ActivityBalanceDashboard({
                   </span>
                 </CardTitle>
                 <Button variant="ghost" size="sm" asChild className="gap-1 text-muted-foreground">
-                  <Link href={hrefTransacciones}>
+                  <Link prefetch={false} href={hrefTransacciones}>
                     Ver en Movimientos
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>

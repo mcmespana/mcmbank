@@ -127,7 +127,7 @@ export const FinancialSummary = memo(function FinancialSummary({ from, to }: Pro
             un div con onClick y role="button": no se alcanzaba con el teclado ni
             se podía abrir en otra pestaña). Ocupa las dos columnas en móvil para
             no quedarse huérfana en la última fila. */}
-        <Link
+        <Link prefetch={false}
           href="/transacciones?uncategorized=1"
           className="col-span-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:col-span-1"
         >

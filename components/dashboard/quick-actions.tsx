@@ -45,7 +45,7 @@ export const QuickActions = memo(function QuickActions() {
     <ul className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:gap-4">
       {ACTIONS.map((action) => (
         <li key={action.title}>
-          <Link
+          <Link prefetch={false}
             href={action.href}
             className="group flex h-full items-center gap-3 rounded-lg border bg-card p-4 text-card-foreground transition-colors duration-150 hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-muted/60"
           >

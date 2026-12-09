@@ -66,6 +66,7 @@ Always import the appropriate client based on component type (client vs server c
 - Protected routes: `/transacciones`, `/categorias`, `/cuentas`, `/delegaciones`, `/movimientos` — redirect to `/auth/login` if unauthenticated
 - Authenticated users accessing `/auth` pages are redirected to `/`
 - Server actions for auth in `lib/actions/auth.ts`
+- **El proxy hace una llamada de red a Supabase por petición** (`getUser`), así que su `matcher` deja fuera lo que se autentica de otra forma: `/api/v1`, `/api/mcp`, `/api/oauth/{token,registro,revocar}`, `/api/facturas/entrantes`, `.well-known`, `sw.js`, manifest, `offline.html`, `llms.txt` y `/info`. Una ruta nueva con clave, token o firma va ahí; las de sesión de usuario, no. Los `Link` del sidebar y del dashboard llevan `prefetch={false}` por lo mismo. Funciones en `cdg1` (`vercel.json`), cerca de Supabase (eu-west-3).
 - Credentials are never stored in this repo. To test a flow that needs a login, ask the user to enter it themselves.
 
 ### Delegation Context

@@ -12,7 +12,7 @@ MCM Bank is a Next.js 16 financial dashboard web application for managing income
 ```bash
 pnpm install          # Install dependencies (requires Node >= 20, .nvmrc targets 24)
 pnpm dev              # Start dev server at http://localhost:3000
-pnpm build            # Production build (TypeScript errors are ignored via next.config.mjs)
+pnpm build            # Production build
 pnpm start            # Serve production build
 ```
 
@@ -20,6 +20,8 @@ pnpm start            # Serve production build
 ```bash
 pnpm lint             # oxlint (.oxlintrc.json; sustituye a ESLint desde el 07/12/2026)
 pnpm lint:fix         # oxlint con autofix
+pnpm typecheck        # tsc --noEmit
+pnpm test             # Vitest (una pasada; `pnpm test:watch` en continuo)
 ```
 
 ### Node Version
@@ -63,7 +65,7 @@ Always import the appropriate client based on component type (client vs server c
 ### Authentication Flow
 - **AuthContext** (`contexts/auth-context.tsx`): Client-side auth state management; auto-creates user profile on sign-in
 - **Middleware** (`proxy.ts` → `lib/supabase/middleware.ts`): Session refresh on every request
-- Protected routes: `/transacciones`, `/categorias`, `/cuentas`, `/delegaciones`, `/movimientos` — redirect to `/auth/login` if unauthenticated
+- Protected routes (`protectedRoutes` in `lib/supabase/middleware.ts`, plus the dashboard `/`): `/transacciones`, `/categorias`, `/cuentas`, `/contactos`, `/pagos-mcm`, `/facturas`, `/configuracion`, `/propuestas`, `/informes`, `/subvenciones` — redirect to `/auth/login` if unauthenticated
 - Authenticated users accessing `/auth` pages are redirected to `/`
 - Server actions for auth in `lib/actions/auth.ts`
 - **El proxy hace una llamada de red a Supabase por petición** (`getUser`), así que su `matcher` deja fuera lo que se autentica de otra forma: `/api/v1`, `/api/mcp`, `/api/oauth/{token,registro,revocar}`, `/api/facturas/entrantes`, `.well-known`, `sw.js`, manifest, `offline.html`, `llms.txt` y `/info`. Una ruta nueva con clave, token o firma va ahí; las de sesión de usuario, no. Los `Link` del sidebar y del dashboard llevan `prefetch={false}` por lo mismo. Funciones en `cdg1` (`vercel.json`), cerca de Supabase (eu-west-3).
@@ -95,7 +97,7 @@ Also includes: `ThemeStateWatcher`, `ConnectionMonitor`, `Toaster` (Sonner).
   - `improvement-proposals.ts`: Proposal CRUD, voting, and comments
 - **Query utilities** (`lib/db/`): Query execution with timeout handling (`query.ts`) and telemetry (`telemetry.ts`)
 - **Caching**: TTL-based caching in hooks (e.g., `useCuentas` uses 30s TTL); `useMovimientos` handles its own pagination/abort/dedupe internally
-- **Performance**: Debounced state updates, query revalidation on focus with jitter, pagination support (100 items default)
+- **Performance**: Debounced state updates, revalidation when the tab regains focus (one `focusVersion` bump, at most one every `MIN_REVALIDATE_INTERVAL_MS`, in `hooks/use-app-status.ts`), pagination support (100 items default)
 
 ### Core Hooks
 | Hook | Purpose |
@@ -114,10 +116,9 @@ Also includes: `ThemeStateWatcher`, `ConnectionMonitor`, `Toaster` (Sonner).
 | `use-saldo-contactos.ts` | Per-provider balance for a period, filtered by activity (category) |
 | `use-movimiento-archivos.ts` | Transaction file attachments |
 | `use-delegation-counts.ts` | Counts of items per delegation |
-| `use-app-status.ts` | App status with debounced revalidation |
+| `use-app-status.ts` | Online/focus status and revalidation on focus |
 | `use-local-storage.ts` | Persistent localStorage state |
 | `use-debounced-state.ts` | Debounced state updates |
-| `use-debug-calls.ts` | Debug excessive hook calls |
 
 ### Category System
 Categories have a sophisticated override system:
@@ -502,15 +503,15 @@ Always prefer absolute imports with `@/` over relative imports (`../../`).
 ```
 app/                        # Next.js App Router pages
   auth/                     # Login, sign-up, callback, error pages
-  transacciones/            # Transaction management page
-  cuentas/                  # Account management page
-  categorias/               # Category management page
-  configuracion/            # Configuration/settings page
-  diagnostico/              # Diagnostic center page
-  propuestas/               # Improvement proposals page
-  api/                      # API routes (admin/users, supabase-sanity)
+  (app)/                    # Authenticated pages (layout with sidebar/topbar): dashboard, transacciones, cuentas,
+                            # categorias, contactos, facturas, pagos-mcm, informes, subvenciones, configuracion,
+                            # propuestas, resumen, balance, analisis
+  oauth/                    # OAuth consent screen for MCP connectors
+  docs/api/                 # Human-readable API docs
+  api/                      # API routes (admin, avisos, bank-sync, contactos, facturas, google, informes, mcp,
+                            # oauth, v1, well-known, supabase-sanity…)
 components/                 # Reusable React components
-  ui/                       # 41 UI primitives (Radix UI + custom styling), incl. PageHeader,
+  ui/                       # 43 UI primitives (Radix UI + custom styling), incl. PageHeader,
                              # FilterTabs, ListRow (+ ListHeaderRow), ActionMenu, FileThumbnail
   auth/                     # Login/sign-up forms, animated background
   dashboard/                # Dashboard widgets (overview, charts, trends, insights)
@@ -519,9 +520,8 @@ components/                 # Reusable React components
   categories/               # Category management (list, edit form, delete dialog)
   improvement-proposals/    # Proposals system (board, cards, comments, creation)
   avisos/                   # Notices & tasks (floating widget, panel, composer, item)
-  configuracion/            # Configuration page component
-  diagnostics/              # Diagnostic center component
-  debug/                    # Debug call stats viewer
+  configuracion/            # Configuration page (config-page.tsx, Enable Banking health, MCP connections, memoria template)
+  contactos/, facturas/, pagos-mcm/, informes/, subvenciones/   # One folder per module
 lib/                        # Business logic, utilities, types
   supabase/                 # Supabase clients (client, server, admin, middleware, redirect)
   services/                 # Data service layer (database, server-database, file-service, avisos)
@@ -531,10 +531,9 @@ lib/                        # Business logic, utilities, types
   utils/                    # Utilities (format, category-colors, export-to-excel, date-input, etc.)
   db/                       # Query execution and telemetry (query.ts, telemetry.ts)
   actions/                  # Server actions (auth.ts)
-contexts/                   # React Context providers (auth, delegation, cache, app-providers)
-hooks/                      # Custom React hooks (15+ hooks for data, state, and debugging)
+contexts/                   # React Context providers (auth, delegation, query, app-providers)
+hooks/                      # Custom React hooks (about 40: data, state, helpers)
 public/                     # Static assets (logos, bank-logos/)
-styles/                     # Global CSS (Tailwind configured)
 scripts/                    # SQL migrations and debug utilities
 docs/                       # End-user documentation in Spanish
 ```
@@ -547,7 +546,8 @@ docs/                       # End-user documentation in Spanish
 | `/cuentas` | Account management (protected) |
 | `/categorias` | Category management (protected) |
 | `/configuracion` | Settings and configuration |
-| `/diagnostico` | Diagnostic center |
+| `/contactos`, `/facturas`, `/pagos-mcm`, `/informes` | Contacts, invoices, MCM payments, annual reports |
+| `/resumen`, `/balance`, `/analisis` | Dashboard sub-pages |
 | `/propuestas` | Improvement proposals |
 | `/auth/login` | Login page |
 | `/auth/sign-up` | Registration page |
@@ -558,7 +558,6 @@ docs/                       # End-user documentation in Spanish
 | `/api/facturas/entrantes` | Resend inbound webhook: the per-delegation invoice mailbox |
 | `/api/facturas/ia` | Reads an invoice with AI / accepts its category suggestion (session-authenticated) |
 | `/api/contactos/[id]/logo` | POST finds a provider's logo on its website, PUT uploads one by hand, DELETE removes it |
-| `/api/contactos/logos-pendientes` | Finds the logo of every provider that has none (max 20 per call) |
 | `/api/admin/users` | Admin user management API |
 | `/api/supabase-sanity` | Supabase health check API |
 | `/api/v1/*` | External REST API (see below) |
@@ -700,14 +699,14 @@ Docs: `docs/manual/21.-api-externa-solo-pros.md`,
   - Las reglas del React Compiler (`set-state-in-effect`, `refs`, `purity`…) van en warn: oxlint las aplica más a fondo que el plugin de ESLint y saca casos que antes no salían
   - Los comentarios `eslint-disable` siguen valiendo (oxlint los entiende)
   - Ignora `.next/`, `scripts/`, `*.min.js`
-- No test runner configured yet (use React Testing Library + Vitest if adding tests)
+- Tests: **Vitest** (`pnpm test`, `vitest.config.ts`), `*.test.ts` next to the code. Typecheck: `pnpm typecheck`. CI in `.github/workflows/ci.yml`
 
 ## Configuration Notes
 
-- **`next.config.mjs`**: TypeScript build errors are ignored (`ignoreBuildErrors: true`), images are unoptimized
+- **`next.config.mjs`**: Turbopack root, images unoptimized, rewrites for `/info` and the OAuth `.well-known` documents. TypeScript errors are no longer ignored in the build
 - **`components.json`**: shadcn/ui configuration with RSC enabled
 - **Vercel Analytics**: Integrated via `@vercel/analytics`
-- **Husky + lint-staged**: Listed in devDependencies but git hooks are not yet installed
+- **Husky + lint-staged**: the `pre-commit` hook (`.husky/pre-commit`) runs `lint-staged`
 
 ## Environment Variables
 

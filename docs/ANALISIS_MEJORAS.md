@@ -39,7 +39,7 @@
   sin apretar, y añadir un botón opcional para pasar el panel a pantalla
   completa. No es urgente, pero anotado para no perderlo.
 - **Terminar la migración a TanStack Query** — *priorizado para otro momento.*
-  10 de 36 hooks. El resto sigue con `useState`/`useEffect` y gestión manual de
+  12 de unos 40 ficheros de `hooks/`. El resto sigue con `useState`/`useEffect` y gestión manual de
   abort y caché que React Query ya cubre. Mismo contrato de salida, hook a hook.
 
 ## Auto-categorización
@@ -101,16 +101,9 @@ extracto.
 
 ## Deuda técnica
 
-- **Trocear `category-list.tsx`** — 1.248 líneas. Solo se extrajo `CategoryCard`.
+- **Trocear `category-list.tsx`** — unas 1.270 líneas. Solo se extrajo `CategoryCard`.
   Separar tipos, helpers, diálogos y formularios, dejando el fichero como
   orquestador (<400 líneas). Refactor mecánico, sin cambio de comportamiento.
-- **Agrupar las revalidaciones al volver el foco** — `hooks/use-app-status.ts`
-  las dispara en ráfaga con un jitter individual de 90-220 ms. Un
-  `scheduleRevalidation` con ventana de ~500 ms las escalonaría.
-- **`components/configuration/configuration-manager.tsx` es código muerto** — no
-  lo importa nadie y arrastra los bugs que ya se corrigieron en
-  `components/configuracion/config-page.tsx` (entre ellos el doble envío).
-  Borrarlo.
 - **Extender `describirError()`** — `lib/utils/describir-error.ts` ya enseña el
   mensaje real de Postgres/PostgREST (con `details`, `hint` y código) y está
   puesto en las acciones en lote de movimientos. Falta llevarlo al resto de

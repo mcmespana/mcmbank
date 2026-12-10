@@ -77,6 +77,10 @@ pnpm lint
 
 # Linter con autofix
 pnpm lint:fix
+
+# Tipos y tests
+pnpm typecheck
+pnpm test
 ```
 
 ## 🧭 Estructura esencial del proyecto
@@ -89,13 +93,13 @@ pnpm lint:fix
 
 ## 📚 Recursos útiles
 - Manual funcional: `docs/README.md` y capítulos numerados para cada módulo.
-- Guía rápida de categorías, cuentas y movimientos en `docs/03-categorias.md`, `docs/04-cuentas.md` y `docs/06-movimientos.md`.
+- Guía rápida de categorías, cuentas y movimientos en `docs/manual/3.-categorias.md`, `docs/manual/4.-cuentas/README.md` y `docs/manual/5.-movimientos.md`.
 - Configuración detallada del proyecto y convenciones internas en `AGENTS.md`.
 
 ## 🤝 Cómo contribuir
 1. Crea una rama descriptiva (`git checkout -b feat/nueva-funcionalidad`).
 2. Sigue las convenciones de código descritas en `AGENTS.md` (TypeScript estricto, Tailwind + `cn`).
-3. Verifica el linting y documenta cualquier comando/test que ejecutes.
+3. Verifica `pnpm lint`, `pnpm typecheck` y `pnpm test`, y documenta cualquier comando/test que ejecutes.
 4. Abre un PR incluyendo contexto, capturas si hay cambios de UI y pasos de QA.
 
 ¡Gracias por aportar a la transparencia financiera del movimiento! 💙

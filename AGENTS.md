@@ -3,13 +3,13 @@
 Este documento reúne las normas de trabajo para todo el repositorio. Si editas archivos en subcarpetas con su propio `AGENTS.md`, respeta primero el más específico.
 
 ## 📦 Arquitectura del proyecto
-- `app/`: Rutas del App Router de Next.js (`layout.tsx`, `page.tsx` y features como `auth/`, `cuentas/`, `transacciones/`).
+- `app/`: Rutas del App Router de Next.js (`layout.tsx`, `auth/`, `api/` y, dentro del grupo `(app)/`, las pantallas: `cuentas/`, `transacciones/`, `facturas/`…).
 - `components/`: Componentes reutilizables (UI base, dashboards, formularios, etc.).
 - `lib/`: Lógica de negocio (`services/`, `utils/`, `supabase/`, `types/`). Usa siempre el alias `@/` (ej. `@/lib/utils`).
 - `hooks/`, `contexts/`: Hooks personalizados y providers de React.
 - `public/`: Assets estáticos (logos, placeholders).
 - `scripts/`: Utilidades y SQL para inicializar/diagnosticar datos.
-- `styles/`: Estilos globales; Tailwind configurado en `tailwind.config.ts`.
+- Estilos globales en `app/globals.css`; Tailwind configurado en `tailwind.config.ts`.
 
 ## 🧰 Comandos esenciales
 - Instalar dependencias: `pnpm install` (o `npm install`). El proyecto requiere Node `>= 20`; puedes usar `.nvmrc` → `nvm use`.
@@ -17,7 +17,8 @@ Este documento reúne las normas de trabajo para todo el repositorio. Si editas 
 - Desarrollo local: `pnpm dev` (Next.js en `http://localhost:3000`).
 - Build de producción: `pnpm build`.
 - Servir la build: `pnpm start`.
-- Linter: `pnpm lint` (oxlint, `.oxlintrc.json`).
+- Linter: `pnpm lint` (oxlint, `.oxlintrc.json`); con arreglo automático, `pnpm lint:fix`.
+- Tipos: `pnpm typecheck`. Tests: `pnpm test` (Vitest).
 
 ## ✨ Estilo de código
 - TypeScript estricto, componentes de React como funciones.
@@ -27,10 +28,9 @@ Este documento reúne las normas de trabajo para todo el repositorio. Si editas 
 - Indentación de 2 espacios.
 
 ## 🧪 Testing
-- Todavía no hay runner configurado. Si agregas tests, usa React Testing Library + Vitest.
-- Ubica las pruebas junto al archivo (`*.test.tsx`) o bajo `components/__tests__/`.
-- Enfócate en paths críticos (auth, transacciones, servicios en `lib/`).
-- Una vez configurado, ejecuta con `pnpm test` (añade `"test": "vitest"` al package.json cuando corresponda).
+- El runner es **Vitest** (`vitest.config.ts`). Ejecuta `pnpm test` (una pasada) o `pnpm test:watch`.
+- Las pruebas van junto al archivo (`*.test.ts`), como `lib/utils/format.test.ts`.
+- Enfócate en paths críticos (auth, movimientos, servicios en `lib/`).
 
 ## 📦 Commits y PRs
 - Mensajes cortos e imperativos (≤72 caracteres). Puedes usar Convencional Commits (`feat(cuentas): resumen`) pero no es obligatorio.

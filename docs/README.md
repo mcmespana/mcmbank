@@ -23,6 +23,7 @@ se usa la aplicación.
 | [9. Pagos MCM](manual/9.-pagos-mcm.md) | Pagos internos pendientes |
 | [10. Informes anuales](manual/10.-informes-anuales.md) | La memoria económica del curso |
 | [11. Avisos y tareas](manual/11.-avisos-y-tareas.md) | Notas entre la oficina técnica y las delegaciones |
+| [12. Subvenciones](manual/12.-subvenciones.md) | Solo oficina técnica |
 | [20. Configuración](manual/20.-configuracion-solo-administradores.md) | Solo administradores |
 | [21. API externa](manual/21.-api-externa-solo-pros.md) · [22. Servidor MCP](manual/22.-servidor-mcp.md) | Integraciones |
 

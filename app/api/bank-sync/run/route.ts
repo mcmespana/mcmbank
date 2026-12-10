@@ -1,3 +1,4 @@
+import { timingSafeEqualString } from "@/lib/api/external-auth"
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   const cuentaId = url.searchParams.get("cuenta_id")
 
   const cronSecret = process.env.CRON_SECRET
-  const isCron = !!cronSecret && authHeader === `Bearer ${cronSecret}`
+  const isCron = !!cronSecret && timingSafeEqualString(authHeader, `Bearer ${cronSecret}`)
 
   const admin = createAdminClient()
 

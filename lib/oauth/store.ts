@@ -270,6 +270,22 @@ export interface TokenValido {
 }
 
 /**
+ * ¿Sigue siendo `gestor_central`? Solo la oficina técnica puede consentir (`lib/oauth/sesion.ts`), y el servidor MCP
+ * salta la RLS: quitarle el rol a alguien, o borrarlo, tiene que cerrar también lo que ya conectó.
+ */
+async function esGestorCentral(usuarioId: string): Promise<boolean> {
+  const filas = unwrap(
+    await (admin() as any)
+      .from("membresia")
+      .select("rol")
+      .eq("usuario_id", usuarioId)
+      .eq("rol", "gestor_central")
+      .limit(1),
+  ) as any[] | null
+  return Array.isArray(filas) && filas.length > 0
+}
+
+/**
  * Valida un token de acceso. Devuelve `null` si no vale (no lanza: quien llama
  * decide si eso es un 401 o simplemente "no era un token OAuth").
  */
@@ -288,6 +304,8 @@ export async function validarAccessToken(token: string): Promise<TokenValido | n
   if (fila.tipo !== "access") return null
   if (fila.revocado_en) return null
   if (new Date(fila.expira_en).getTime() < Date.now()) return null
+  // El token vale lo que valga la persona hoy: si ya no es de la oficina técnica (o se borró), no entra.
+  if (!(await esGestorCentral(fila.usuario_id))) return null
 
   // Sello de último uso, sin bloquear la respuesta si falla.
   void (admin() as any)
@@ -337,6 +355,10 @@ export async function refrescarTokens(params: {
   }
   if (fila.client_id !== params.clientId) {
     throw errorOAuth("invalid_grant", "El token de refresco no pertenece a esta aplicación.")
+  }
+  if (!(await esGestorCentral(fila.usuario_id))) {
+    await revocarTokensDe(fila.client_id, fila.usuario_id)
+    throw errorOAuth("invalid_grant", "Ya no tienes permiso de oficina técnica para conectar aplicaciones.")
   }
 
   // El cliente puede pedir menos permisos, nunca más (RFC 6749 §6).

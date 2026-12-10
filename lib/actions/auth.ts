@@ -38,9 +38,10 @@ export async function signUp(prevState: any, formData: FormData) {
     return { error: "Necesitamos tu correo y la delegación que quieres visitar." }
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  // Sin `<>"'` ni longitudes absurdas: los dos textos acaban en el HTML de un correo a la oficina, con respuesta al que escribe.
+  const emailRegex = /^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/
 
-  if (!emailRegex.test(email)) {
+  if (email.length > 254 || delegation.length > 120 || !emailRegex.test(email)) {
     return { error: "El correo no tiene pinta de ser válido. Revísalo, porfa." }
   }
 
@@ -54,7 +55,9 @@ export async function signUp(prevState: any, formData: FormData) {
     }
   }
 
-  const subject = `✨ Nueva solicitud de acceso - ${delegation}`
+  const subject = `✨ Nueva solicitud de acceso - ${delegation.replace(/[\r\n]+/g, " ")}`
+  const emailHtml = escapeHtml(email)
+  const delegationHtml = escapeHtml(delegation)
   const html = `
     <div style="background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%); padding: 32px; font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937;">
       <div style="max-width: 520px; margin: 0 auto; background: #ffffffdd; border-radius: 20px; box-shadow: 0 20px 45px rgba(255, 105, 180, 0.25); overflow: hidden;">
@@ -66,8 +69,8 @@ export async function signUp(prevState: any, formData: FormData) {
             Hola equipo MCM Bank,
           </p>
           <p style="font-size: 16px; line-height: 1.6; margin-bottom: 16px;">
-            <strong style="color: #7c3aed;">${email}</strong> está pidiendo acceso para la delegación
-            <strong style="color: #ea580c;">${delegation}</strong>.
+            <strong style="color: #7c3aed;">${emailHtml}</strong> está pidiendo acceso para la delegación
+            <strong style="color: #ea580c;">${delegationHtml}</strong>.
           </p>
           <p style="font-size: 16px; line-height: 1.6; margin-bottom: 24px;">
             ¿Le damos la bienvenida con purpurina virtual? 💌
@@ -120,4 +123,8 @@ export async function signOut() {
   const supabase = createClient()
   await supabase.auth.signOut()
   redirect("/auth/login")
+}
+
+function escapeHtml(texto: string): string {
+  return texto.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
 }

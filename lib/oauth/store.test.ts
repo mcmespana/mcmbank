@@ -30,6 +30,7 @@ function tablas(extra: Partial<Tablas> = {}): Tablas {
     mcp_oauth_cliente: [],
     mcp_oauth_codigo: [],
     mcp_oauth_token: [],
+    membresia: [{ usuario_id: USUARIO_ID, delegacion_id: "d1", rol: "gestor_central" }],
     ...extra,
   }
 }
@@ -200,6 +201,22 @@ describe("crearCodigo / canjearCodigo", () => {
     ).rejects.toMatchObject({ codigoOAuth: "invalid_grant" })
     // Y el código sigue sin canjear: se puede reintentar con el verifier bueno.
     expect(fakeAdmin.tablas.mcp_oauth_codigo[0].usado_en).toBeFalsy()
+  })
+})
+
+describe("el token vale lo que valga la persona hoy", () => {
+  it("si ya no es gestor_central, ni el access ni el refresh valen, y el refresh cierra sus sesiones", async () => {
+    const { emitirTokens, validarAccessToken, refrescarTokens } = await import("@/lib/oauth/store")
+    const tokens = await emitirTokens({ clientId: CLIENT_ID, usuarioId: USUARIO_ID, scope: SCOPES.LEER, resource: null })
+    expect(await validarAccessToken(tokens.accessToken)).not.toBeNull()
+
+    // Le quitan el rol (o lo borran: la membresía se va con él).
+    fakeAdmin.tablas.membresia[0].rol = "tesorero"
+    expect(await validarAccessToken(tokens.accessToken)).toBeNull()
+    await expect(
+      refrescarTokens({ refreshToken: tokens.refreshToken, clientId: CLIENT_ID, scopePedido: null }),
+    ).rejects.toMatchObject({ codigoOAuth: "invalid_grant" })
+    expect(fakeAdmin.tablas.mcp_oauth_token.every((t: any) => t.revocado_en)).toBe(true)
   })
 })
 
@@ -390,6 +407,7 @@ describe("revocarToken / revocarTokensDe", () => {
   })
 
   it("revocarTokensDe solo afecta al cliente y usuario indicados", async () => {
+    fakeAdmin.tablas.membresia.push({ usuario_id: "otro-usuario", delegacion_id: "d1", rol: "gestor_central" })
     const { emitirTokens, revocarTokensDe, validarAccessToken } = await import("@/lib/oauth/store")
     const deA = await emitirTokens({
       clientId: CLIENT_ID,

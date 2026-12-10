@@ -111,6 +111,20 @@ describe("signUp · envío del correo", () => {
     vi.unstubAllGlobals()
   })
 
+  it("lo que escribe la persona va escapado en el HTML y un correo con etiquetas se rechaza", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, text: async () => "" }))
+    const { signUp } = await import("@/lib/actions/auth")
+    const malo = await signUp(null, formData({ email: '<a href="x">pincha</a>@b.com', delegation: "Sevilla" }))
+    expect(malo.error).toBeDefined()
+    expect(fetch).not.toHaveBeenCalled()
+
+    await signUp(null, formData({ email: "a@b.com", delegation: '<a href="https://phish.example">Sevilla</a>' }))
+    const cuerpo = JSON.parse((fetch as any).mock.calls[0][1].body)
+    expect(cuerpo.html).not.toContain('<a href="https://phish.example">')
+    expect(cuerpo.html).toContain("&lt;a href=&quot;https://phish.example&quot;&gt;")
+    vi.unstubAllGlobals()
+  })
+
   it("si Resend responde con error, avisa sin reventar", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, text: async () => "clave inválida" }))
     const { signUp } = await import("@/lib/actions/auth")

@@ -64,6 +64,13 @@ describe("updateSession · rutas protegidas", () => {
     expect(destino.pathname).toBe("/auth/login")
   })
 
+  it("las páginas del dashboard (resumen, balance, análisis) también exigen sesión", async () => {
+    const { updateSession } = await import("@/lib/supabase/middleware")
+    for (const ruta of ["/resumen", "/balance", "/analisis"]) {
+      expect((await updateSession(req(ruta))).headers.get("location")).toContain("/auth/login")
+    }
+  })
+
   it("el dashboard ('/') también exige sesión", async () => {
     const { updateSession } = await import("@/lib/supabase/middleware")
     const res = await updateSession(req("/"))

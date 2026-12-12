@@ -626,6 +626,9 @@ Rules this code keeps, and that a change must not break:
   fatal-vs-redirigible, and both the page and the POST run the same validator.
 - **Only `gestor_central` may consent** — the MCP server bypasses RLS across all
   delegations.
+  A token stops working as soon as its user is no longer `gestor_central`.
+- **https redirect URIs only to claude.ai / claude.com** (plus `MCP_OAUTH_REDIRECT_HOSTS`),
+  checked at registration and again at authorize; the consent screen shows the return host.
 - **Codes are single-use; refresh tokens rotate.** Reuse of either revokes every
   token for that client+user.
 - **Only SHA-256 of codes/tokens is stored.** The three tables have RLS on with

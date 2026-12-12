@@ -127,6 +127,11 @@ export default async function AutorizarPage({
             Vas a darle acceso a la tesorería de todas las delegaciones. Firmará con tu cuenta:{" "}
             <strong className="text-foreground">{quienAutoriza}</strong>.
           </CardDescription>
+          {/* El nombre lo pone quien registra la aplicación; a dónde vuelve, no se puede falsear. */}
+          <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+            Volverá a <strong className="text-foreground">{destinoLegible(validacion.redirectUri)}</strong>. Si no
+            es la web que esperas, cancela.
+          </p>
         </CardHeader>
 
         <CardContent className="space-y-6">
@@ -175,4 +180,14 @@ export default async function AutorizarPage({
       </Card>
     </div>
   )
+}
+
+/** El dominio (o el esquema de la app) al que vuelve la autorización, para que la persona lo reconozca. */
+function destinoLegible(redirectUri: string): string {
+  try {
+    const url = new URL(redirectUri)
+    return url.protocol === "https:" || url.protocol === "http:" ? url.host : url.protocol.replace(/:$/, "")
+  } catch {
+    return redirectUri
+  }
 }

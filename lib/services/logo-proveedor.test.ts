@@ -10,6 +10,10 @@ import {
   resolverLogoProveedor,
 } from "@/lib/services/logo-proveedor"
 
+// Los dominios de prueba resuelven a una IP pública: aquí no se mira la red de verdad.
+vi.mock("node:dns/promises", () => ({ lookup: async () => [{ address: "93.184.216.34", family: 4 }] }))
+const ok200 = (cuerpo: ArrayBufferLike | Uint8Array) => new Response(new Uint8Array(cuerpo as ArrayBuffer) as unknown as BodyInit, { status: 200 })
+
 /**
  * Logo de un proveedor: se descarga una vez de una de cuatro fuentes
  * externas y se guarda en nuestro bucket. Lo que hay que vigilar es lo que
@@ -130,25 +134,22 @@ describe("descargarLogo · seguridad y validación", () => {
   it("descarta un 'logo' que es en realidad una página de error HTML", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        arrayBuffer: async () => HTML_ERROR.buffer,
-      }),
+      vi.fn().mockResolvedValue(ok200(HTML_ERROR.buffer)),
     )
     expect(await descargarLogo(["proveedor.example"])).toBeNull()
   })
 
   it("descarta una imagen demasiado pequeña (1x1 de seguimiento)", async () => {
     const minuscula = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0])
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => minuscula.buffer }))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ok200(minuscula.buffer)))
     expect(await descargarLogo(["proveedor.example"])).toBeNull()
   })
 
   it("una respuesta que no es 200 pasa a la siguiente fuente", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce({ ok: false })
-      .mockResolvedValue({ ok: true, arrayBuffer: async () => grande(PNG) })
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValue(ok200(grande(PNG)))
     vi.stubGlobal("fetch", fetchMock)
     const resultado = await descargarLogo(["proveedor.example"])
     expect(resultado?.tipoMime).toBe("image/png")
@@ -156,10 +157,7 @@ describe("descargarLogo · seguridad y validación", () => {
   })
 
   it("si una fuente lanza (timeout, DNS roto), prueba la siguiente sin romper", async () => {
-    const fetchMock = vi.fn().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue({
-      ok: true,
-      arrayBuffer: async () => grande(PNG),
-    })
+    const fetchMock = vi.fn().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue(ok200(grande(PNG)))
     vi.stubGlobal("fetch", fetchMock)
     const resultado = await descargarLogo(["proveedor.example"])
     expect(resultado).not.toBeNull()
@@ -167,8 +165,8 @@ describe("descargarLogo · seguridad y validación", () => {
 
   it("encuentra el logo en el segundo dominio si el primero no da nada", async () => {
     const fetchMock = vi.fn().mockImplementation(async (url: string) => {
-      if (url.includes("bueno.example")) return { ok: true, arrayBuffer: async () => grande(PNG) }
-      return { ok: false }
+      if (url.includes("bueno.example")) return ok200(grande(PNG))
+      return new Response(null, { status: 404 })
     })
     vi.stubGlobal("fetch", fetchMock)
     const resultado = await descargarLogo(["malo.example", "bueno.example"])
@@ -176,7 +174,7 @@ describe("descargarLogo · seguridad y validación", () => {
   })
 
   it("sin ningún candidato válido, devuelve null (no lanza)", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })))
     expect(await descargarLogo(["nada.example"])).toBeNull()
   })
 })
@@ -289,7 +287,7 @@ describe("resolverLogoProveedor", () => {
         contacto: [{ id: "con-1", nombre: "Mercadona", dominio: "mercadona.es", logo_url: "https://x/viejo.png", logo_fuente: "manual" }],
       }),
     )
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => grande(PNG) }))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ok200(grande(PNG))))
     const resultado = await resolverLogoProveedor("con-1", { forzar: true })
     expect(resultado.fuente).toBe("unavatar")
     expect(fakeAdmin.tablas.contacto[0].logo_fuente).toBe("auto")
@@ -297,7 +295,7 @@ describe("resolverLogoProveedor", () => {
 
   it("sin nada encontrado, devuelve los dominios que se intentaron", async () => {
     admin(tablas({ contacto: [{ id: "con-1", nombre: "Proveedor Inventado SL", dominio: null, logo_fuente: null }] }))
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })))
     const resultado = await resolverLogoProveedor("con-1", { dominio: "proveedor-inventado.example" })
     expect(resultado.encontrado).toBe(false)
     expect(resultado.intentados).toContain("proveedor-inventado.example")
@@ -317,7 +315,7 @@ describe("resolverLogoProveedor", () => {
         ],
       }),
     )
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => grande(PNG) }))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ok200(grande(PNG))))
 
     const resultado = await resolverLogoProveedor("con-1", { dominio: "iberdrola.es" })
 

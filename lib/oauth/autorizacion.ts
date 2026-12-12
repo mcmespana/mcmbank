@@ -5,6 +5,7 @@ import {
 } from "@/lib/oauth/config"
 import {
   obtenerCliente,
+  redirectUriAceptable,
   redirectUriRegistrada,
   type ClienteOAuth,
   type CodigoErrorOAuth,
@@ -91,7 +92,8 @@ export async function validarAutorizacion(
   if (!redirectUri) {
     return { ok: false, tipo: "fatal", mensaje: "La petición no indica a dónde volver (falta 'redirect_uri')." }
   }
-  if (!redirectUriRegistrada(cliente, redirectUri)) {
+  // También las registradas antes de acotar los destinos: si hoy no se aceptarían, no se sigue.
+  if (!redirectUriRegistrada(cliente, redirectUri) || !redirectUriAceptable(redirectUri)) {
     return {
       ok: false,
       tipo: "fatal",

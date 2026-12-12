@@ -78,6 +78,14 @@ describe("validarAutorizacion", () => {
   })
 
   // El resto son errores que sí se devuelven por la redirección, ya validada.
+  it("es fatal si la vuelta registrada es una web que hoy no se acepta (registros de antes de acotarlo)", async () => {
+    const MALA = "https://claude-ai.example/api/mcp/auth_callback"
+    vi.mocked(obtenerCliente).mockResolvedValue({ ...CLIENTE, redirect_uris: [MALA] })
+    const r = await validarAutorizacion(peticion({ redirect_uri: MALA }), ORIGEN)
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.tipo).toBe("fatal")
+  })
+
   it("rechaza response_type distinto de code", async () => {
     const r = await validarAutorizacion(peticion({ response_type: "token" }), ORIGEN)
     expect(r).toMatchObject({ ok: false, tipo: "redirigible", error: "invalid_request" })

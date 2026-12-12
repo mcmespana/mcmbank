@@ -54,6 +54,19 @@ describe("redirectUriAceptable", () => {
     expect(redirectUriAceptable("http://atacante.example/cb")).toBe(false)
     expect(redirectUriAceptable("javascript:alert(1)")).toBe(false)
   })
+
+  it("https solo hacia claude.ai y claude.com, o lo que se añada en MCP_OAUTH_REDIRECT_HOSTS", async () => {
+    const { redirectUriAceptable } = await import("@/lib/oauth/store")
+    expect(redirectUriAceptable("https://claude.com/api/mcp/auth_callback")).toBe(true)
+    expect(redirectUriAceptable("https://atacante.example/cb")).toBe(false)
+    expect(redirectUriAceptable("https://claude.ai.atacante.example/cb")).toBe(false)
+    process.env.MCP_OAUTH_REDIRECT_HOSTS = "otro-cliente.example"
+    try {
+      expect(redirectUriAceptable("https://otro-cliente.example/cb")).toBe(true)
+    } finally {
+      delete process.env.MCP_OAUTH_REDIRECT_HOSTS
+    }
+  })
 })
 
 describe("registrarCliente / obtenerCliente / redirectUriRegistrada", () => {

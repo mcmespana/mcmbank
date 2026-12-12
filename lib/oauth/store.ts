@@ -60,6 +60,16 @@ export interface ClienteOAuth {
  * nativas. Lo que no se acepta es `http://` a un dominio externo: ahí el código
  * viajaría en claro.
  */
+const HOSTS_HTTPS_DE_SERIE = ["claude.ai", "claude.com"]
+
+function hostsHttpsPermitidos(): string[] {
+  const extra = (process.env.MCP_OAUTH_REDIRECT_HOSTS ?? "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean)
+  return [...HOSTS_HTTPS_DE_SERIE, ...extra]
+}
+
 export function redirectUriAceptable(uri: string): boolean {
   let url: URL
   try {
@@ -70,7 +80,9 @@ export function redirectUriAceptable(uri: string): boolean {
 
   if (url.hash) return false // el fragmento no se envía al servidor: señal de mal uso
 
-  if (url.protocol === "https:") return true
+  // https solo hacia quien se conecta de verdad: el registro es abierto, y con cualquier web valdría registrar un «Claude»
+  // falso que se quede con el código al que un gestor le dé «Autorizar». Otros, con MCP_OAUTH_REDIRECT_HOSTS (comas).
+  if (url.protocol === "https:") return hostsHttpsPermitidos().includes(url.hostname.toLowerCase())
   if (url.protocol === "http:") {
     return url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]"
   }

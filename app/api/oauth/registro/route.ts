@@ -48,11 +48,14 @@ export async function POST(request: Request) {
     if (invalidas.length > 0) {
       throw errorOAuth(
         "invalid_request",
-        `Estas redirect_uris no valen: ${invalidas.join(", ")}. Se admite https, http solo en localhost, o un esquema propio de aplicación.`,
+        `Estas redirect_uris no valen: ${invalidas.join(", ")}. Se admite https hacia claude.ai, http solo en localhost, o un esquema propio de aplicación.`,
       )
     }
 
-    const nombre = String(cuerpo.client_name ?? "").trim() || "Aplicación sin nombre"
+    const nombre = String(cuerpo.client_name ?? "").trim().slice(0, 80) || "Aplicación sin nombre"
+    if (JSON.stringify(cuerpo).length > 8_000) {
+      throw errorOAuth("invalid_request", "Los datos de registro son demasiado grandes.")
+    }
 
     const cliente = await registrarCliente({
       nombre,

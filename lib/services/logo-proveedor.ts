@@ -11,6 +11,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin"
 import { dominiosCandidatos, limpiarDominio } from "@/lib/utils/proveedor-logo"
+import { descargarSeguro } from "@/lib/services/fetch-seguro"
 
 const BUCKET = "logos"
 
@@ -106,22 +107,18 @@ export async function descargarLogo(dominios: string[]): Promise<LogoDescargado 
 
     for (const fuente of FUENTES) {
       try {
-        const respuesta = await fetch(fuente.url(dominio), {
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-          redirect: "follow",
+        // El dominio lo escribe el usuario: nada de redirecciones a ciegas ni de IPs internas (fetch-seguro.ts).
+        const bytes = await descargarSeguro(fuente.url(dominio), {
+          maxBytes: TAMANO_MAXIMO,
+          timeoutMs: TIMEOUT_MS,
           headers: {
             // Sin User-Agent de navegador, unos cuantos sitios devuelven 403.
             "User-Agent": "Mozilla/5.0 (compatible; MCMBank/1.0; +https://mcmbank.vercel.app)",
             Accept: "image/*,*/*;q=0.8",
           },
         })
+        if (!bytes || bytes.byteLength < TAMANO_MINIMO) continue
 
-        if (!respuesta.ok) continue
-
-        const buffer = await respuesta.arrayBuffer()
-        if (buffer.byteLength < TAMANO_MINIMO || buffer.byteLength > TAMANO_MAXIMO) continue
-
-        const bytes = new Uint8Array(buffer)
         const identificado = identificarImagen(bytes)
         // Sin firma válida es un HTML de error disfrazado de imagen.
         if (!identificado) continue

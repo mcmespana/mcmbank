@@ -32,6 +32,7 @@ import { FacturaDropOverlay } from "./factura-drop-overlay"
 import { FacturaBuzonHint } from "./factura-buzon-hint"
 import { DeleteFacturaDialog } from "./delete-factura-dialog"
 import { describirError } from "@/lib/utils/describir-error"
+import { rutaVolverSegura } from "@/lib/utils/volver"
 
 type TabValue = "bandeja" | "sin_pagar" | "pagadas" | "todas"
 
@@ -161,8 +162,9 @@ export function FacturasManager() {
   const [deleting, setDeleting] = useState<FacturaConRelaciones | null>(null)
   // La factura que se ha pedido por URL y no está en la lista cargada.
   const [facturaSuelta, setFacturaSuelta] = useState<FacturaConRelaciones | null>(null)
-  // El movimiento del que se venía, si se llegó desde uno: permite volver a él.
-  const [volverMovimientoId, setVolverMovimientoId] = useState<string | null>(null)
+  // De dónde se venía (un movimiento, un pago MCM…), si se llegó desde otra
+  // pantalla: cerrar la factura devuelve ahí en vez de dejar en la lista.
+  const [volverHref, setVolverHref] = useState<string | null>(null)
   // Id de la última petición de factura suelta en curso: evita que una
   // respuesta tardía de una petición ya abandonada pise el estado.
   const facturaSueltaRequestRef = useRef<string | null>(null)
@@ -178,11 +180,14 @@ export function FacturasManager() {
   // suelta.
   const facturaEnUrl = searchParams.get("factura")
   const movEnUrl = searchParams.get("mov")
+  const volverEnUrl = searchParams.get("volver")
   useEffect(() => {
     if (!facturaEnUrl) return
     setDetailId(facturaEnUrl)
     setDetailOpen(true)
-    setVolverMovimientoId(movEnUrl)
+    setVolverHref(
+      rutaVolverSegura(volverEnUrl) ?? (movEnUrl ? `/transacciones?mov=${encodeURIComponent(movEnUrl)}` : null),
+    )
 
     if (!facturas.some((f) => f.id === facturaEnUrl)) {
       // No se usa un flag de limpieza de efecto aquí a propósito: el propio
@@ -236,6 +241,17 @@ export function FacturasManager() {
     },
     [subirFacturas],
   )
+
+  // Cerrar el detalle. Si se llegó desde otra pantalla se vuelve a ella (con
+  // `replace`: la entrada de Facturas que se abrió solo para esto no debe
+  // quedarse en el historial, o "atrás" volvería a una lista que nadie pidió).
+  const cerrarDetalle = useCallback(() => {
+    setDetailOpen(false)
+    setDetailId(null)
+    setFacturaSuelta(null)
+    setVolverHref(null)
+    if (volverHref) router.replace(volverHref)
+  }, [volverHref, router])
 
   const openCreate = () => {
     setDetailId(null)
@@ -454,14 +470,10 @@ export function FacturasManager() {
         factura={detailFactura}
         open={detailOpen}
         onOpenChange={(open) => {
-          setDetailOpen(open)
-          if (!open) {
-            setDetailId(null)
-            setFacturaSuelta(null)
-            setVolverMovimientoId(null)
-          }
+          if (open) setDetailOpen(true)
+          else cerrarDetalle()
         }}
-        volverHref={volverMovimientoId ? `/transacciones?mov=${volverMovimientoId}` : null}
+        volverHref={volverHref}
         delegacionId={selectedDelegation}
         contactos={contactos}
         categorias={categorias}
@@ -481,8 +493,7 @@ export function FacturasManager() {
         // aquí además el diálogo sería pedirla dos veces.
         onDelete={async (factura) => {
           await deleteFactura(factura.id)
-          setDetailOpen(false)
-          setDetailId(null)
+          cerrarDetalle()
           toast.success("Factura eliminada")
         }}
       />

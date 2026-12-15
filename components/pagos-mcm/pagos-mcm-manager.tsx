@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { CheckCircle2, Copy, Plus, Search, Wallet } from "lucide-react"
 import { toast } from "sonner"
 import { describirError } from "@/lib/utils/describir-error"
+import { rutaVolverSegura } from "@/lib/utils/volver"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -123,8 +124,12 @@ export function PagosMcmManager() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const pagoEnUrl = searchParams.get("pago")
+  const volverEnUrl = searchParams.get("volver")
+  // De dónde se venía (una factura, p. ej.): cerrar el pago devuelve ahí.
+  const [volverHref, setVolverHref] = useState<string | null>(null)
   useEffect(() => {
     if (!pagoEnUrl) return
+    setVolverHref(rutaVolverSegura(volverEnUrl))
     const enLista = pagos.find((p) => p.id === pagoEnUrl)
     if (enLista) {
       setDetailPago(enLista)
@@ -209,6 +214,8 @@ export function PagosMcmManager() {
   }
 
   const openDetail = (pago: PagoMcmConRelaciones) => {
+    // Abierto desde la lista, no desde otra pantalla: cerrarlo no vuelve a ninguna.
+    setVolverHref(null)
     setDetailPago(pago)
     setDetailOpen(true)
   }
@@ -542,7 +549,14 @@ export function PagosMcmManager() {
       <PagoMcmDetailSheet
         pago={detailPago}
         open={detailOpen}
-        onOpenChange={setDetailOpen}
+        onOpenChange={(open) => {
+          setDetailOpen(open)
+          if (!open && volverHref) {
+            const destino = volverHref
+            setVolverHref(null)
+            router.replace(destino)
+          }
+        }}
         delegacionId={selectedDelegation}
         canEdit={canEdit}
         onEdit={openEdit}

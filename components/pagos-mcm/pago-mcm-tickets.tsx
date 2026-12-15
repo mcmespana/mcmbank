@@ -12,6 +12,7 @@ import { formatCurrency, formatDate } from "@/lib/utils/format"
 import { cn } from "@/lib/utils"
 import type { FacturaConRelaciones } from "@/lib/types/database"
 import { describirError } from "@/lib/utils/describir-error"
+import { paramVolver } from "@/lib/utils/volver"
 
 interface PagoMcmTicketsProps {
   facturas: FacturaConRelaciones[]
@@ -23,6 +24,8 @@ interface PagoMcmTicketsProps {
   onFiles: (files: File[]) => void
   onEliminar: (facturaId: string) => Promise<void>
   readOnly?: boolean
+  /** Pago al que pertenecen: si se da, el ticket abierto en Facturas vuelve a él al cerrarse. */
+  pagoId?: string
 }
 
 /**
@@ -43,6 +46,7 @@ export function PagoMcmTickets({
   onFiles,
   onEliminar,
   readOnly,
+  pagoId,
 }: PagoMcmTicketsProps) {
   const [eliminando, setEliminando] = useState<string | null>(null)
   const bloqueado = !listo || uploading || leyendo || Boolean(readOnly)
@@ -151,7 +155,9 @@ export function PagoMcmTickets({
                   className="h-7 w-7 shrink-0 text-muted-foreground"
                   title="Abrir en Facturas"
                 >
-                  <Link href={`/facturas?factura=${factura.id}`} aria-label="Abrir el ticket en Facturas">
+                  <Link
+                    href={`/facturas?factura=${factura.id}${pagoId ? `&${paramVolver(`/pagos-mcm?pago=${pagoId}`)}` : ""}`}
+                    aria-label="Abrir el ticket en Facturas">
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 </Button>

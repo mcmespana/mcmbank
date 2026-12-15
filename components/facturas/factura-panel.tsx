@@ -36,6 +36,7 @@ import type {
   FacturaUpdate,
 } from "@/lib/types/database"
 import { describirError } from "@/lib/utils/describir-error"
+import { etiquetaVolver, paramVolver } from "@/lib/utils/volver"
 
 export interface FacturaPanelSubmit {
   insert?: Omit<FacturaInsert, "creado_en" | "actualizado_en">
@@ -60,7 +61,7 @@ interface FacturaPanelProps {
   onClose: () => void
   /** Avisa de que se está rebuscando entre movimientos (el panel pide ancho). */
   onModoBusquedaChange?: (buscando: boolean) => void
-  /** Si se llegó aquí desde un movimiento, la URL para volver a él. */
+  /** Si se llegó aquí desde otra pantalla (un movimiento, un pago…), la URL para volver a ella. */
   volverHref?: string | null
   className?: string
 }
@@ -329,11 +330,11 @@ export function FacturaPanel({
             variant="ghost"
             size="icon"
             className="-ml-1 h-8 w-8 shrink-0 text-muted-foreground"
-            title="Volver al movimiento"
+            title={etiquetaVolver(volverHref)}
           >
             <Link href={volverHref}>
               <ArrowLeft className="h-4 w-4" />
-              <span className="sr-only">Volver al movimiento</span>
+              <span className="sr-only">{etiquetaVolver(volverHref)}</span>
             </Link>
           </Button>
         )}
@@ -474,7 +475,7 @@ export function FacturaPanel({
               veces y el proveedor de la factura sigue siendo el protagonista. */}
           {factura?.pago_mcm && (
             <Link
-              href={`/pagos-mcm?pago=${factura.pago_mcm.id}`}
+              href={`/pagos-mcm?pago=${factura.pago_mcm.id}&${paramVolver(`/facturas?factura=${factura.id}`)}`}
               className="flex items-center gap-1.5 rounded-md px-1 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
             >
               <Wallet className="h-3 w-3 shrink-0" aria-hidden />

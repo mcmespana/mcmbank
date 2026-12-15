@@ -207,6 +207,7 @@ export function PagoMcmDetailSheet({
                     onFiles={() => undefined}
                     onEliminar={async () => undefined}
                     readOnly
+                    pagoId={pago.id}
                   />
                 </div>
                 <Separator />

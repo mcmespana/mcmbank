@@ -1258,6 +1258,9 @@ export function CategoryList() {
 
       <RelatedMovementsSheet
         category={viewingCategory}
+        // El mismo periodo que el saldo de la tarjeta: si no, la lista no lo explica.
+        from={dateFrom}
+        to={dateTo}
         open={!!viewingCategory}
         onOpenChange={(open) => {
           if (!open) setViewingCategory(null)

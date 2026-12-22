@@ -1419,6 +1419,60 @@ export type Database = {
           },
         ]
       }
+      movimiento_eliminado: {
+        Row: {
+          archivos: Json
+          concepto: string | null
+          cuenta_id: string
+          cuenta_nombre: string | null
+          datos: Json
+          delegacion_id: string | null
+          eliminado_en: string
+          eliminado_por: string | null
+          external_id: string | null
+          fecha: string
+          id: string
+          importe: number
+          movimiento_id: string
+          restaurado_en: string | null
+          restaurado_por: string | null
+        }
+        Insert: {
+          archivos?: Json
+          concepto?: string | null
+          cuenta_id: string
+          cuenta_nombre?: string | null
+          datos: Json
+          delegacion_id?: string | null
+          eliminado_en?: string
+          eliminado_por?: string | null
+          external_id?: string | null
+          fecha: string
+          id?: string
+          importe: number
+          movimiento_id: string
+          restaurado_en?: string | null
+          restaurado_por?: string | null
+        }
+        Update: {
+          archivos?: Json
+          concepto?: string | null
+          cuenta_id?: string
+          cuenta_nombre?: string | null
+          datos?: Json
+          delegacion_id?: string | null
+          eliminado_en?: string
+          eliminado_por?: string | null
+          external_id?: string | null
+          fecha?: string
+          id?: string
+          importe?: number
+          movimiento_id?: string
+          restaurado_en?: string | null
+          restaurado_por?: string | null
+        }
+        Relationships: []
+      }
       organizacion: {
         Row: {
           codigo: string | null
@@ -1925,6 +1979,10 @@ export type Database = {
         }[]
       }
       is_gestor_central: { Args: never; Returns: boolean }
+      mcm_restaurar_movimientos: {
+        Args: { p_movimiento_ids: string[] }
+        Returns: number
+      }
       trigger_bank_sync_cron: { Args: never; Returns: number }
     }
     Enums: {

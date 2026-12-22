@@ -22,6 +22,7 @@ export type CategoriaConOrdenEfectivo = Categoria & {
 export type Membresia = Database["public"]["Tables"]["membresia"]["Row"]
 export type Perfil = Database["public"]["Tables"]["perfil"]["Row"]
 export type MovimientoArchivo = Database["public"]["Tables"]["movimiento_archivo"]["Row"]
+export type MovimientoEliminado = Database["public"]["Tables"]["movimiento_eliminado"]["Row"]
 export type PropuestaMejora = Database["public"]["Tables"]["propuesta_mejora"]["Row"]
 export type PropuestaMejoraComentario = Database["public"]["Tables"]["propuesta_mejora_comentario"]["Row"]
 export type PropuestaMejoraVoto = Database["public"]["Tables"]["propuesta_mejora_voto"]["Row"]

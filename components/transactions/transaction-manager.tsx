@@ -503,7 +503,8 @@ export function TransactionManager() {
 
     setBulkDeleting(true)
     try {
-      const borrados = await deleteMovimientos(selectedMovementIds)
+      const borrados = [...selectedMovementIds]
+      await deleteMovimientos(borrados)
       if (selectedMovementId && selectedMovementIds.includes(selectedMovementId)) {
         setSelectedMovementId(null)
         setSelectedMovementSnapshot(null)
@@ -512,23 +513,18 @@ export function TransactionManager() {
       clearSelection()
       setBulkDeleteOpen(false)
 
-      // Deshacer, que es la acción más destructiva de la app y hasta ahora no
-      // tenía vuelta atrás. Se reinsertan con su id original, así que lo que
-      // vuelve es el movimiento y no una copia. Doce segundos porque darse
-      // cuenta de que has borrado el mes equivocado lleva más de cinco.
+      // Doce segundos porque darse cuenta de que has borrado el mes equivocado
+      // lleva más de cinco. Pasados, se recuperan en Movimientos eliminados.
       toast.success(`Has eliminado ${cuantos} ${cuantos === 1 ? "movimiento" : "movimientos"}`, {
         duration: 12000,
-        action:
-          borrados.length > 0
-            ? {
-                label: "Deshacer",
-                onClick: () => {
-                  restoreMovimientos(borrados)
-                    .then(() => toast.success("Recuperadas. Los archivos adjuntos no vuelven."))
-                    .catch((err) => toast.error(describirError(err, "No se han podido recuperar")))
-                },
-              }
-            : undefined,
+        action: {
+          label: "Deshacer",
+          onClick: () => {
+            restoreMovimientos(borrados)
+              .then(() => toast.success(cuantos === 1 ? "Movimiento recuperado" : "Movimientos recuperados"))
+              .catch((err) => toast.error(describirError(err, "No se han podido recuperar")))
+          },
+        },
       })
     } catch (error) {
       console.error("Error deleting movements in bulk", error)
@@ -1342,15 +1338,14 @@ export function TransactionManager() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            {/* Título con el qué y botón con el verbo (design.md §3.6). El
-                texto anterior decía que no había vuelta atrás, y sí la hay:
-                el aviso de después trae «Deshacer» durante 12 s. */}
+            {/* Título con el qué y botón con el verbo (design.md §3.6). */}
             <DialogTitle className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden />
               Eliminar {selectionCount} {selectionCount === 1 ? "movimiento" : "movimientos"}
             </DialogTitle>
             <DialogDescription>
-              Tendrás 12 segundos para deshacerlo. Los archivos adjuntos no se recuperan.
+              Dejarán de contar en los saldos. Puedes recuperarlos cuando quieras en «Movimientos eliminados», al final de
+              los filtros.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

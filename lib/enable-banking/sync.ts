@@ -533,7 +533,25 @@ export async function syncCuenta(
 
       const existentesSet = new Set((existentes || []).map((r) => r.external_id))
       duplicadas = existentesSet.size
-      const nuevas = rows.filter((r) => !existentesSet.has(r.external_id))
+
+      // Lo que alguien ha borrado sigue saliendo del banco mientras esté dentro
+      // de la ventana de días: sin esto volvería solo a la mañana siguiente.
+      const { data: eliminados, error: eliminadosErr } = await admin
+        .from("movimiento_eliminado")
+        .select("external_id")
+        .eq("cuenta_id", cuenta.id)
+        .is("restaurado_en", null)
+        .in("external_id", externalIds)
+      if (eliminadosErr) logger.warn("No se pudieron consultar los eliminados", { error: eliminadosErr.message })
+
+      const eliminadosSet = new Set(
+        (eliminados || []).map((r) => r.external_id).filter((id) => !existentesSet.has(id as string)),
+      )
+      if (eliminadosSet.size > 0) {
+        logger.info("Se dejan fuera movimientos eliminados en la app", { cuantos: eliminadosSet.size })
+      }
+
+      const nuevas = rows.filter((r) => !existentesSet.has(r.external_id) && !eliminadosSet.has(r.external_id))
 
       if (nuevas.length > 0) {
         const { error: insertErr, count } = await admin

@@ -40,6 +40,7 @@ The app uses Supabase with a hierarchical structure:
 - **membresia**: User-delegation role assignments
 - **perfil**: User profiles (auto-created on sign-in via AuthContext)
 - **movimiento_archivo**: File attachments for transactions
+- **movimiento_eliminado**: Archive of deleted movements, filled by a trigger (see Acciones en lote)
 - **factura**: Invoices inbox per delegation (upload, email intake, AI reading, reconciliation)
 - **factura_email**: Log of emails received in the per-delegation invoice mailbox
 - **contacto_delegacion**: Which delegations use each shared contact, plus that delegation's overrides (see Proveedores below)
@@ -115,6 +116,7 @@ Also includes: `ThemeStateWatcher`, `ConnectionMonitor`, `Toaster` (Sonner).
 | `use-subvenciones.ts` | Grants with their summary, and one grant with its imputed movements |
 | `use-saldo-contactos.ts` | Per-provider balance for a period, filtered by activity (category) |
 | `use-movimiento-archivos.ts` | Transaction file attachments |
+| `use-movimientos-eliminados.ts` | Deleted movements of a delegation, and recovering them |
 | `use-delegation-counts.ts` | Counts of items per delegation |
 | `use-app-status.ts` | Online/focus status and revalidation on focus |
 | `use-local-storage.ts` | Persistent localStorage state |
@@ -543,6 +545,7 @@ docs/                       # End-user documentation in Spanish
 |-------|---------|
 | `/` | Dashboard with financial overview |
 | `/transacciones` | Transaction management (protected) |
+| `/transacciones/eliminados` | Deleted movements, with who and when, and a button to recover them |
 | `/cuentas` | Account management (protected) |
 | `/categorias` | Category management (protected) |
 | `/configuracion` | Settings and configuration |
@@ -771,11 +774,19 @@ la pantalla, la API externa, el MCP y el correo entrante. Solo apaga, nunca
 enciende: que un movimiento necesite factura es un juicio de quien lleva las
 cuentas.
 
-**El borrado en lote se puede deshacer** durante 12 segundos. `deleteMovimientos()`
-lee las filas antes de borrarlas y `restoreMovimientos()` las reinserta **con su
-id original**, así que lo que vuelve es el movimiento y no una copia. Los
-adjuntos no vuelven (`movimiento_archivo` cae por cascada y los ficheros de
-Storage se borran aparte), y el toast lo dice.
+**Un movimiento borrado no se pierde** (`scripts/079`). Un trigger lo copia a
+`movimiento_eliminado` —fila, adjuntos, quién y cuándo— venga de donde venga el
+borrado, y se recupera con «Deshacer» (12 s) o en `/transacciones/eliminados`.
+
+- Es una tabla aparte y no una columna «eliminado»: los saldos, informes, API y
+  MCP suman desde `movimiento` por decenas de sitios, y un filtro olvidado
+  volvería a contarlo.
+- Recuperar es siempre `mcm_restaurar_movimientos()`, nunca un `insert` desde el
+  cliente: `concepto_hash` es calculada y Postgres rechaza la fila. Vuelve con su
+  id, sus adjuntos y su pago MCM; lo que ya no exista vuelve vacío.
+- La sincronización bancaria **no reimporta lo eliminado** (`syncCuenta`). Antes sí,
+  si caía en la ventana de diez días.
+- La app solo puede leer el archivo; nadie lo vacía desde la interfaz.
 
 ### Errores: `describirError()`
 

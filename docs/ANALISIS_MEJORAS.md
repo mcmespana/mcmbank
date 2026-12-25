@@ -26,12 +26,12 @@
 - **Informe PDF por periodo** — *priorizado.* Portada, resumen, desglose mensual
   y por categorías, exportable desde el dashboard. Hoy solo hay Excel, y un
   Excel no se manda a una junta.
-- **Deshacer, en el resto de borrados** — el borrado en lote de movimientos ya
-  tiene toast con "Deshacer" (se reinsertan con su id original,
-  `restoreMovimientos()` en `hooks/use-movimientos.ts`). Falta llevarlo al
-  borrado de un movimiento suelto y al de facturas, que son los otros dos que
-  duelen. Aviso: los adjuntos no vuelven, porque `movimiento_archivo` cae por
-  cascada y los ficheros de Storage se borran aparte.
+- **Deshacer, en el borrado de facturas** — los movimientos ya se archivan al
+  borrarse y se recuperan (`movimiento_eliminado`, scripts/079). Las facturas no.
+- **Avisar cuando el saldo no cuadra con el del banco** — en cada sincronización,
+  pedir también el saldo (`getBalances()`, hoy solo se usa en la primera),
+  guardarlo y compararlo con el de la app. En octubre de 2026 faltaron 2.834,90 €
+  en Castellón durante dos meses sin que nada lo dijera.
 - **Rediseño del panel de avisos y tareas** — `components/avisos/` ha ido
   creciendo tarjeta a tarjeta hasta quedarse grande e incómodo de leer en el
   panel flotante actual (`avisos-widget.tsx`, `w-[27.25rem]` en escritorio).

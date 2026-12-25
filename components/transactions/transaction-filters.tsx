@@ -1,5 +1,6 @@
 "use client"
-import { X, Tag, Building2, PiggyBank, Search, AlertTriangle } from "lucide-react"
+import Link from "next/link"
+import { X, Tag, Building2, PiggyBank, Search, AlertTriangle, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -255,6 +256,15 @@ export function TransactionFiltersComponent({
             onFiltersChange({ ...filters, amountFrom, amountTo })
           }}
         />
+      </div>
+
+      <div className="border-t pt-4">
+        <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground" asChild>
+          <Link href="/transacciones/eliminados" prefetch={false}>
+            <Trash2 className="h-4 w-4" aria-hidden />
+            Movimientos eliminados
+          </Link>
+        </Button>
       </div>
     </div>
   )

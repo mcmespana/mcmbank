@@ -197,6 +197,28 @@ describe("syncCuenta · importa transacciones", () => {
     expect(admin.tablas.movimiento).toHaveLength(1) // sigue siendo solo la que ya había
   })
 
+  it("lo que alguien borró en la app no vuelve, salvo que ya se recuperara", async () => {
+    const borrado = (n: string, restaurado_en: string | null) => ({
+      id: `el-${n}`,
+      movimiento_id: `mov-${n}`,
+      cuenta_id: CUENTA_ID,
+      external_id: `tid:${n}`,
+      restaurado_en,
+    })
+    const { admin, syncCuenta, enableBanking } = await setup(
+      tablas({ movimiento_eliminado: [borrado("t1", null), borrado("t2", "2026-03-09T00:00:00Z")] }),
+    )
+    enableBanking.getSession.mockResolvedValue(sesionValida())
+    enableBanking.getAllTransactions.mockResolvedValue(
+      paginaUnica([tx({ transaction_id: "t1" }), tx({ transaction_id: "t2" }), tx({ transaction_id: "t3" })]),
+    )
+
+    const res = await syncCuenta(admin, CUENTA_ID)
+
+    expect(res.insertadas).toBe(2)
+    expect(admin.tablas.movimiento.map((m: any) => m.external_id)).toEqual(["tid:t2", "tid:t3"])
+  })
+
   it("una paginación truncada se marca 'parcial' en vez de perder movimientos en silencio", async () => {
     const { admin, syncCuenta, enableBanking } = await setup()
     enableBanking.getSession.mockResolvedValue(sesionValida())

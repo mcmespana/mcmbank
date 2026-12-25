@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { supabase } from "@/lib/supabase/client"
-import type { Movimiento, MovimientoConRelaciones } from "@/lib/types/database"
+import type { MovimientoConRelaciones } from "@/lib/types/database"
 import { useRevalidateOnFocusJitter } from "./use-app-status"
 import { registerAC, unregisterAC } from "@/lib/db/in-flight"
 import { applyAbsoluteAmountFilter } from "@/lib/db/amount-filter"
+import { restaurarMovimientos } from "@/lib/services/movimientos-eliminados"
 
 interface MovimientosFilters {
   fechaDesde?: string
@@ -526,48 +527,26 @@ export function useMovimientos(
   }
 
   /**
-   * Borra movimientos y devuelve las filas tal cual estaban.
-   *
-   * Se leen **antes** de borrar precisamente para poder deshacer: un borrado en
-   * lote es la acción más destructiva de la aplicación y hasta ahora no tenía
-   * vuelta atrás ninguna. Con las filas en la mano, `restoreMovimientos()` las
-   * vuelve a insertar con su mismo `id`, así que lo que se recupera es el
-   * movimiento original y no una copia nueva.
+   * Borra movimientos. Un trigger los archiva en `movimiento_eliminado`
+   * (scripts/079), de donde los saca `restoreMovimientos()` ahora o la pantalla
+   * de Movimientos eliminados cuando sea.
    */
-  const deleteMovimientos = async (movimientoIds: string[]): Promise<Movimiento[]> => {
-    if (movimientoIds.length === 0) return []
+  const deleteMovimientos = async (movimientoIds: string[]): Promise<void> => {
+    if (movimientoIds.length === 0) return
 
-    try {
-      const { data: filas, error: readError } = await (supabase as any)
-        .from("movimiento")
-        .select("*")
-        .in("id", movimientoIds)
-      if (readError) throw readError
+    const { error } = await (supabase as any).from("movimiento").delete().in("id", movimientoIds)
+    if (error) throw error
 
-      const { error } = await (supabase as any).from("movimiento").delete().in("id", movimientoIds)
-      if (error) throw error
-
-      // Optimistically remove from local state
-      const idsSet = new Set(movimientoIds)
-      setMovimientos(prev => prev.filter(mov => !idsSet.has(mov.id)))
-      setTotal(prev => Math.max(0, prev - movimientoIds.length))
-      return (filas ?? []) as Movimiento[]
-    } catch (err) {
-      throw err
-    }
+    // Optimistically remove from local state
+    const idsSet = new Set(movimientoIds)
+    setMovimientos(prev => prev.filter(mov => !idsSet.has(mov.id)))
+    setTotal(prev => Math.max(0, prev - movimientoIds.length))
   }
 
-  /**
-   * Vuelve a insertar movimientos borrados, con su id original.
-   *
-   * No recupera los archivos adjuntos: `movimiento_archivo` cae por cascada y
-   * los ficheros de Storage se borran aparte. Quien llame a esto tiene que
-   * decirlo si el movimiento los tenía.
-   */
-  const restoreMovimientos = async (filas: Movimiento[]): Promise<void> => {
-    if (filas.length === 0) return
-    const { error } = await (supabase as any).from("movimiento").insert(filas)
-    if (error) throw error
+  /** Devuelve movimientos borrados tal como estaban, adjuntos incluidos. */
+  const restoreMovimientos = async (movimientoIds: string[]): Promise<void> => {
+    if (movimientoIds.length === 0) return
+    await restaurarMovimientos(movimientoIds)
     lastFetchKeyRef.current = ""
     await fetchMovimientos(0, false)
   }

@@ -148,6 +148,14 @@ definida y vacía, no hay reenvíos). Manda sobre las delegaciones. Si el envío
 falla, la fila queda como `error` y se avisa a la oficina técnica con el
 documento adjunto. Requiere `RESEND_API_KEY` y `scripts/076`.
 
+### Otros buzones en la misma cuenta de Resend
+
+Resend manda **todo** lo que recibe la cuenta a este webhook, también lo de otras
+aplicaciones. Lo que va solo a `cantoral@` (el correo del cantoral) se contesta con
+`ignorado` y no se registra ni avisa. La lista es `FACTURAS_OTROS_BUZONES`, nombres
+separados por comas (por defecto `cantoral`). Cualquier otra dirección desconocida
+sigue avisando como `sin_delegacion`.
+
 ### Aviso automático de "sin delegación"
 
 Cuando llega algo a `facturas@` sin ninguna etiqueta `+alias` reconocible, además

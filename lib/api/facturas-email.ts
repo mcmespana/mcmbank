@@ -172,6 +172,27 @@ export function aliasesDeDestinatarios(direcciones: (string | null | undefined)[
   return encontrados
 }
 
+/**
+ * Otros buzones que reciben por la misma cuenta de Resend y no son de facturas
+ * (`cantoral@` es el del cantoral, que lo lee su propio editor). Resend manda
+ * todos los correos recibidos a todos los webhooks, así que sin esto cada
+ * canción que alguien envía llegaría aquí como «factura sin delegación».
+ *
+ * Se nombran uno a uno en `FACTURAS_OTROS_BUZONES`, separados por comas: una
+ * dirección que no se reconoce sigue avisando a la oficina técnica.
+ */
+const OTROS_BUZONES_POR_DEFECTO = "cantoral"
+
+/** `true` si el correo va solo a buzones que no son de facturas. */
+export function esDeOtroBuzon(destinatarios: string[]): boolean {
+  const otros = (process.env.FACTURAS_OTROS_BUZONES ?? OTROS_BUZONES_POR_DEFECTO)
+    .split(",")
+    .map((b) => b.trim().toLowerCase())
+    .filter(Boolean)
+  const locales = destinatarios.map((d) => soloDireccion(d).split("@")[0]).filter(Boolean)
+  return locales.length > 0 && locales.every((local) => otros.includes(local))
+}
+
 export interface DelegacionBuzon {
   id: string
   nombre: string

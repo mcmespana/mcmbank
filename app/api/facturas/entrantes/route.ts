@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { resolveActor } from "@/lib/api/actor"
 import { extraerDatosFactura } from "@/lib/api/factura-ia"
 import {
+  esDeOtroBuzon,
   parsearEventoResend,
   procesarCorreoEntrante,
   verificarFirmaResend,
@@ -60,6 +61,10 @@ export async function POST(request: Request) {
   const evento = parsearEventoResend(payload)
   if (!evento) {
     // Otro tipo de evento (entregas, rebotes…): ni error ni trabajo.
+    return NextResponse.json({ ok: true, ignorado: true })
+  }
+  if (esDeOtroBuzon(evento.destinatarios)) {
+    // Comparte la cuenta de Resend, pero no es de facturas: ni se registra.
     return NextResponse.json({ ok: true, ignorado: true })
   }
 

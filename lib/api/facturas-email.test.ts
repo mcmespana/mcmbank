@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto"
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import {
   aliasesDeDestinatarios,
+  esDeOtroBuzon,
   parsearEventoResend,
   renderNotificacionSinDelegacion,
   verificarFirmaResend,
@@ -143,6 +144,32 @@ describe("aliasesDeDestinatarios", () => {
   it("respeta FACTURAS_EMAIL_LOCAL", () => {
     process.env.FACTURAS_EMAIL_LOCAL = "recibos"
     expect(aliasesDeDestinatarios(["recibos+nules@movimientoconsolacion.com"])).toEqual(["nules"])
+  })
+})
+
+describe("esDeOtroBuzon", () => {
+  afterEach(() => {
+    delete process.env.FACTURAS_OTROS_BUZONES
+  })
+
+  it("deja pasar de largo lo que va solo al cantoral", () => {
+    expect(esDeOtroBuzon(["cantoral@id.resend.app"])).toBe(true)
+    expect(esDeOtroBuzon(["Cantoral <CANTORAL@movimientoconsolacion.com>", "cantoral@id.resend.app"])).toBe(true)
+  })
+
+  it("no suelta nada que pueda ser una factura", () => {
+    expect(esDeOtroBuzon(["facturas@id.resend.app"])).toBe(false)
+    expect(esDeOtroBuzon(["cantoral@id.resend.app", "facturas+onda@movimientoconsolacion.com"])).toBe(false)
+    expect(esDeOtroBuzon(["factura@id.resend.app"])).toBe(false)
+    expect(esDeOtroBuzon([])).toBe(false)
+  })
+
+  it("FACTURAS_OTROS_BUZONES cambia la lista y, vacía, la apaga", () => {
+    process.env.FACTURAS_OTROS_BUZONES = "coro, tienda"
+    expect(esDeOtroBuzon(["tienda@id.resend.app"])).toBe(true)
+    expect(esDeOtroBuzon(["cantoral@id.resend.app"])).toBe(false)
+    process.env.FACTURAS_OTROS_BUZONES = ""
+    expect(esDeOtroBuzon(["cantoral@id.resend.app"])).toBe(false)
   })
 })
 

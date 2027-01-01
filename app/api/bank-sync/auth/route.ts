@@ -8,7 +8,7 @@ import { enableBanking, EnableBankingError } from "@/lib/enable-banking/client"
 export const runtime = "nodejs"
 
 const Body = z.object({
-  cuenta_id: z.string().uuid(),
+  cuenta_id: z.guid(),
   aspsp_name: z.string().min(1),
   aspsp_country: z.string().length(2),
   psu_type: z.enum(["personal", "business"]).default("business"),

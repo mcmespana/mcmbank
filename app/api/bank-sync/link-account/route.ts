@@ -8,8 +8,8 @@ import type { EBAccountResource } from "@/lib/enable-banking/types"
 export const runtime = "nodejs"
 
 const Body = z.object({
-  banco_conexion_id: z.string().uuid(),
-  cuenta_id: z.string().uuid(),
+  banco_conexion_id: z.guid(),
+  cuenta_id: z.guid(),
   account_uid: z.string().min(1),
 })
 

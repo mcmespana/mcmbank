@@ -15,6 +15,13 @@ const nextConfig = {
     unoptimized: true,
   },
 
+  // Desde Next 16.4, `next dev` añade a AGENTS.md instrucciones para que los
+  // agentes sigan sus avisos de actualización. Las dependencias se actualizan
+  // a propósito, no porque lo pida la CLI.
+  experimental: {
+    agentUpgrade: false,
+  },
+
   // El enrutador de Next ignora las carpetas que empiezan por punto, así que
   // los documentos `.well-known` de OAuth viven bajo /api/well-known y se
   // exponen desde aquí. Se publican también con el sufijo de la ruta del MCP

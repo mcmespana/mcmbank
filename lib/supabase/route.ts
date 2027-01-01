@@ -16,6 +16,7 @@ type PendingCookie = { name: string; value: string; options?: Record<string, unk
 export async function createRouteClient() {
   const store = await cookies()
   const pending: PendingCookie[] = []
+  const pendingHeaders: Record<string, string> = {}
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -23,7 +24,8 @@ export async function createRouteClient() {
     {
       cookies: {
         getAll: () => store.getAll(),
-        setAll: (cookiesToSet) => {
+        setAll: (cookiesToSet, headers) => {
+          Object.assign(pendingHeaders, headers)
           for (const c of cookiesToSet) {
             pending.push(c as PendingCookie)
             try {
@@ -39,6 +41,7 @@ export async function createRouteClient() {
 
   const applyCookies = (res: NextResponse) => {
     for (const c of pending) res.cookies.set(c.name, c.value, c.options as never)
+    for (const [name, value] of Object.entries(pendingHeaders)) res.headers.set(name, value)
   }
 
   return { supabase, applyCookies }

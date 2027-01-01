@@ -43,6 +43,9 @@ Este documento reúne las normas de trabajo para todo el repositorio. Si editas 
 
 ¡Gracias por mantener coherente el proyecto! 💙
 
+## 🎨 Skills de diseño y animación
+Cuál usar, cuándo, y cuándo preguntar antes: sección «Skills de diseño y animación» de [`CLAUDE.md`](CLAUDE.md).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

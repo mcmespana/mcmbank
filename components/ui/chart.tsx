@@ -4,7 +4,6 @@ import * as React from "react"
 import {
   ResponsiveContainer,
   Tooltip,
-  TooltipProps,
 } from "recharts"
 
 import { cn } from "@/lib/utils"
@@ -50,7 +49,7 @@ function useChartContext() {
   return context
 }
 
-export function ChartTooltip(props: TooltipProps<number, string>) {
+export function ChartTooltip(props: React.ComponentProps<typeof Tooltip>) {
   return <Tooltip {...props} />
 }
 

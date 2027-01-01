@@ -4,7 +4,7 @@
 
 ## 🚀 TL;DR para arrancar
 1. Clona el repo y entra en la carpeta del proyecto.
-2. Asegura Node.js 20 (`nvm use` si tienes el archivo `.nvmrc`).
+2. Asegura Node.js 24 (`nvm use` si tienes el archivo `.nvmrc`).
 3. Instala dependencias con `pnpm install` (habilita pnpm ejecutando `corepack enable` una vez).
 4. Crea `.env.local` con tus claves de Supabase (ver más abajo).
 5. Ejecuta `pnpm dev` y abre `http://localhost:3000`.
@@ -14,8 +14,8 @@
 > en el repositorio**.
 
 ## 📋 Requisitos
-- **Node.js ≥ 20** (el repo incluye `.nvmrc`).
-- **pnpm ≥ 8** (viene con Node 20 usando Corepack).
+- **Node.js ≥ 22.22.1**; recomendado 24, el de `.nvmrc`.
+- **pnpm 10** (Corepack usa la versión fijada en `packageManager`).
 - **Cuenta Supabase** para obtener `URL` y `anon key`.
 
 ## 🛠️ Instalación paso a paso

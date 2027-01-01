@@ -10,7 +10,7 @@ MCM Bank is a Next.js 16 financial dashboard web application for managing income
 
 ### Development
 ```bash
-pnpm install          # Install dependencies (requires Node >= 20, .nvmrc targets 24)
+pnpm install          # Install dependencies (requires Node >= 22.22.1, .nvmrc targets 24)
 pnpm dev              # Start dev server at http://localhost:3000
 pnpm build            # Production build
 pnpm start            # Serve production build
@@ -25,7 +25,7 @@ pnpm test             # Vitest (una pasada; `pnpm test:watch` en continuo)
 ```
 
 ### Node Version
-The project requires Node.js >= 20 (`.nvmrc` specifies Node 24). Use `nvm use` to activate.
+The project requires Node.js >= 22.22.1 (`.nvmrc` specifies Node 24). Use `nvm use` to activate.
 
 ### Dependency Management
 The project uses **pnpm** as its package manager. If you make dependency changes with npm, always run `npx pnpm install` afterwards to keep `pnpm-lock.yaml` in sync (Vercel uses it for deployment).

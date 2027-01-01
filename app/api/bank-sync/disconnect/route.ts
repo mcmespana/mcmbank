@@ -7,7 +7,7 @@ import { enableBanking, EnableBankingError } from "@/lib/enable-banking/client"
 export const runtime = "nodejs"
 
 const Body = z.object({
-  cuenta_id: z.string().uuid(),
+  cuenta_id: z.guid(),
   revoke_consent: z.boolean().default(true),
 })
 

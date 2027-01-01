@@ -97,10 +97,11 @@ async function noLock<R>(
 export const supabase = createBrowserClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
     lock: noLock,
-    // Avoids parallel refreshSession() calls firing on tab resume from
-    // throttled timers piling up. We refresh on demand via runQuery's
-    // auth-error retry path.
-    autoRefreshToken: false,
+    // Aquí hubo un `false` que nunca llegó a aplicarse: hasta @supabase/ssr
+    // 0.10 el cliente de navegador forzaba `true`, así que producción siempre
+    // ha renovado el token sola. Desde 0.10 la opción se respeta, y se deja en
+    // `true` para que todo siga igual.
+    autoRefreshToken: true,
   },
 })
 

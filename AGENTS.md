@@ -12,7 +12,7 @@ Este documento reúne las normas de trabajo para todo el repositorio. Si editas 
 - Estilos globales en `app/globals.css`; Tailwind configurado en `tailwind.config.ts`.
 
 ## 🧰 Comandos esenciales
-- Instalar dependencias: `pnpm install` (o `npm install`). El proyecto requiere Node `>= 20`; puedes usar `.nvmrc` → `nvm use`.
+- Instalar dependencias: `pnpm install` (o `npm install`). El proyecto requiere Node `>= 22.22.1`; puedes usar `.nvmrc` → `nvm use`.
   > **IMPORTANTE:** Si realizas cambios importantes en dependencias usando `npm`, ejecuta SIEMPRE `npx pnpm install` después para sincronizar el archivo `pnpm-lock.yaml`, ya que Vercel lo prioriza para el despliegue.
 - Desarrollo local: `pnpm dev` (Next.js en `http://localhost:3000`).
 - Build de producción: `pnpm build`.
@@ -43,9 +43,12 @@ Este documento reúne las normas de trabajo para todo el repositorio. Si editas 
 
 ¡Gracias por mantener coherente el proyecto! 💙
 
+## 🎨 Skills de diseño y animación
+Cuál usar, cuándo, y cuándo preguntar antes: sección «Skills de diseño y animación» de [`CLAUDE.md`](CLAUDE.md).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
